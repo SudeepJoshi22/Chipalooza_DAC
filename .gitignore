@@ -1,0 +1,9 @@
+ref/
+**/sim/
+**/net/
+*.log
+__pycache__/
+*.png.tmp
+# the proposal PDF is committed on purpose; LaTeX build junk is not
+proposal/*.aux
+proposal/*.out

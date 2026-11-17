@@ -1,0 +1,21 @@
+.param mc_mm_switch=0
+.param mc_pr_switch=0
+.lib /foss/pdks/sky130A/libs.tech/combined/sky130.lib.spice tt
+.include /foss/designs/ref/sky130_ef_ip__samplehold/netlist/schematic/follower_amp.spice
+Vdd vdd 0 3.3
+Vss vss 0 0
+Vena ena 0 3.3
+Vsub vsub 0 0
+Vin in 0 1.65
+Xf vdd out ena vss in vsub follower_amp
+Rl out 0 100Meg
+Cl out 0 100f
+.dc Vin 0.02 3.28 0.02
+.control
+ run
+ let off = v(out) - v(in)
+ meas dc idd find i(vdd) at=1.65
+ print idd
+ wrdata /foss/designs/buffers/follower_mc/nom_off.txt off
+.endc
+.end
