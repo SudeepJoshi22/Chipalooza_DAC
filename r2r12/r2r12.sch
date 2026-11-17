@@ -11,9 +11,9 @@ C {devices/lab_pin.sym} 250 -20 0 0 {name=l1 lab=vss}
 N 0 0 220 0 {lab=n0}
 N 280 0 500 0 {lab=n1}
 N 0 0 0 60 {lab=n0}
-C {sky130_fd_pr/res_xhigh_po.sym} 0 90 0 0 {name=R2 W=1 L=9.5 model=res_xhigh_po spiceprefix=X mult=1}
+C {sky130_fd_pr/res_xhigh_po.sym} 0 90 0 0 {name=R2 W=1 L=9.26 model=res_xhigh_po spiceprefix=X mult=1}
 C {devices/lab_pin.sym} -20 90 0 0 {name=l6 lab=vss}
-C {sky130_fd_pr/res_xhigh_po.sym} 0 150 0 0 {name=R3 W=1 L=9.5 model=res_xhigh_po spiceprefix=X mult=1}
+C {sky130_fd_pr/res_xhigh_po.sym} 0 150 0 0 {name=R3 W=1 L=9.26 model=res_xhigh_po spiceprefix=X mult=1}
 C {devices/lab_pin.sym} -20 150 0 0 {name=l8 lab=vss}
 N 0 120 0 120 {lab=lm0}
 C {devices/lab_pin.sym} 0 120 0 0 {name=l10 lab=lm0}
@@ -56,9 +56,9 @@ C {devices/lab_pin.sym} 750 -20 0 0 {name=l46 lab=vss}
 N 500 0 720 0 {lab=n1}
 N 780 0 1000 0 {lab=n2}
 N 500 0 500 60 {lab=n1}
-C {sky130_fd_pr/res_xhigh_po.sym} 500 90 0 0 {name=R5 W=1 L=9.5 model=res_xhigh_po spiceprefix=X mult=1}
+C {sky130_fd_pr/res_xhigh_po.sym} 500 90 0 0 {name=R5 W=1 L=9.26 model=res_xhigh_po spiceprefix=X mult=1}
 C {devices/lab_pin.sym} 480 90 0 0 {name=l51 lab=vss}
-C {sky130_fd_pr/res_xhigh_po.sym} 500 150 0 0 {name=R6 W=1 L=9.5 model=res_xhigh_po spiceprefix=X mult=1}
+C {sky130_fd_pr/res_xhigh_po.sym} 500 150 0 0 {name=R6 W=1 L=9.26 model=res_xhigh_po spiceprefix=X mult=1}
 C {devices/lab_pin.sym} 480 150 0 0 {name=l53 lab=vss}
 N 500 120 500 120 {lab=lm1}
 C {devices/lab_pin.sym} 500 120 0 0 {name=l55 lab=lm1}
@@ -101,9 +101,9 @@ C {devices/lab_pin.sym} 1250 -20 0 0 {name=l91 lab=vss}
 N 1000 0 1220 0 {lab=n2}
 N 1280 0 1500 0 {lab=n3}
 N 1000 0 1000 60 {lab=n2}
-C {sky130_fd_pr/res_xhigh_po.sym} 1000 90 0 0 {name=R8 W=1 L=9.5 model=res_xhigh_po spiceprefix=X mult=1}
+C {sky130_fd_pr/res_xhigh_po.sym} 1000 90 0 0 {name=R8 W=1 L=9.26 model=res_xhigh_po spiceprefix=X mult=1}
 C {devices/lab_pin.sym} 980 90 0 0 {name=l96 lab=vss}
-C {sky130_fd_pr/res_xhigh_po.sym} 1000 150 0 0 {name=R9 W=1 L=9.5 model=res_xhigh_po spiceprefix=X mult=1}
+C {sky130_fd_pr/res_xhigh_po.sym} 1000 150 0 0 {name=R9 W=1 L=9.26 model=res_xhigh_po spiceprefix=X mult=1}
 C {devices/lab_pin.sym} 980 150 0 0 {name=l98 lab=vss}
 N 1000 120 1000 120 {lab=lm2}
 C {devices/lab_pin.sym} 1000 120 0 0 {name=l100 lab=lm2}
@@ -146,9 +146,9 @@ C {devices/lab_pin.sym} 1750 -20 0 0 {name=l136 lab=vss}
 N 1500 0 1720 0 {lab=n3}
 N 1780 0 2000 0 {lab=n4}
 N 1500 0 1500 60 {lab=n3}
-C {sky130_fd_pr/res_xhigh_po.sym} 1500 90 0 0 {name=R11 W=1 L=9.5 model=res_xhigh_po spiceprefix=X mult=1}
+C {sky130_fd_pr/res_xhigh_po.sym} 1500 90 0 0 {name=R11 W=1 L=9.26 model=res_xhigh_po spiceprefix=X mult=1}
 C {devices/lab_pin.sym} 1480 90 0 0 {name=l141 lab=vss}
-C {sky130_fd_pr/res_xhigh_po.sym} 1500 150 0 0 {name=R12 W=1 L=9.5 model=res_xhigh_po spiceprefix=X mult=1}
+C {sky130_fd_pr/res_xhigh_po.sym} 1500 150 0 0 {name=R12 W=1 L=9.26 model=res_xhigh_po spiceprefix=X mult=1}
 C {devices/lab_pin.sym} 1480 150 0 0 {name=l143 lab=vss}
 N 1500 120 1500 120 {lab=lm3}
 C {devices/lab_pin.sym} 1500 120 0 0 {name=l145 lab=lm3}
@@ -191,9 +191,9 @@ C {devices/lab_pin.sym} 2250 -20 0 0 {name=l181 lab=vss}
 N 2000 0 2220 0 {lab=n4}
 N 2280 0 2500 0 {lab=n5}
 N 2000 0 2000 60 {lab=n4}
-C {sky130_fd_pr/res_xhigh_po.sym} 2000 90 0 0 {name=R14 W=1 L=9.5 model=res_xhigh_po spiceprefix=X mult=1}
+C {sky130_fd_pr/res_xhigh_po.sym} 2000 90 0 0 {name=R14 W=1 L=9.26 model=res_xhigh_po spiceprefix=X mult=1}
 C {devices/lab_pin.sym} 1980 90 0 0 {name=l186 lab=vss}
-C {sky130_fd_pr/res_xhigh_po.sym} 2000 150 0 0 {name=R15 W=1 L=9.5 model=res_xhigh_po spiceprefix=X mult=1}
+C {sky130_fd_pr/res_xhigh_po.sym} 2000 150 0 0 {name=R15 W=1 L=9.26 model=res_xhigh_po spiceprefix=X mult=1}
 C {devices/lab_pin.sym} 1980 150 0 0 {name=l188 lab=vss}
 N 2000 120 2000 120 {lab=lm4}
 C {devices/lab_pin.sym} 2000 120 0 0 {name=l190 lab=lm4}
@@ -236,9 +236,9 @@ C {devices/lab_pin.sym} 2750 -20 0 0 {name=l226 lab=vss}
 N 2500 0 2720 0 {lab=n5}
 N 2780 0 3000 0 {lab=n6}
 N 2500 0 2500 60 {lab=n5}
-C {sky130_fd_pr/res_xhigh_po.sym} 2500 90 0 0 {name=R17 W=1 L=9.5 model=res_xhigh_po spiceprefix=X mult=1}
+C {sky130_fd_pr/res_xhigh_po.sym} 2500 90 0 0 {name=R17 W=1 L=9.26 model=res_xhigh_po spiceprefix=X mult=1}
 C {devices/lab_pin.sym} 2480 90 0 0 {name=l231 lab=vss}
-C {sky130_fd_pr/res_xhigh_po.sym} 2500 150 0 0 {name=R18 W=1 L=9.5 model=res_xhigh_po spiceprefix=X mult=1}
+C {sky130_fd_pr/res_xhigh_po.sym} 2500 150 0 0 {name=R18 W=1 L=9.26 model=res_xhigh_po spiceprefix=X mult=1}
 C {devices/lab_pin.sym} 2480 150 0 0 {name=l233 lab=vss}
 N 2500 120 2500 120 {lab=lm5}
 C {devices/lab_pin.sym} 2500 120 0 0 {name=l235 lab=lm5}
@@ -281,9 +281,9 @@ C {devices/lab_pin.sym} 3250 -20 0 0 {name=l271 lab=vss}
 N 3000 0 3220 0 {lab=n6}
 N 3280 0 3500 0 {lab=n7}
 N 3000 0 3000 60 {lab=n6}
-C {sky130_fd_pr/res_xhigh_po.sym} 3000 90 0 0 {name=R20 W=1 L=9.5 model=res_xhigh_po spiceprefix=X mult=1}
+C {sky130_fd_pr/res_xhigh_po.sym} 3000 90 0 0 {name=R20 W=1 L=9.26 model=res_xhigh_po spiceprefix=X mult=1}
 C {devices/lab_pin.sym} 2980 90 0 0 {name=l276 lab=vss}
-C {sky130_fd_pr/res_xhigh_po.sym} 3000 150 0 0 {name=R21 W=1 L=9.5 model=res_xhigh_po spiceprefix=X mult=1}
+C {sky130_fd_pr/res_xhigh_po.sym} 3000 150 0 0 {name=R21 W=1 L=9.26 model=res_xhigh_po spiceprefix=X mult=1}
 C {devices/lab_pin.sym} 2980 150 0 0 {name=l278 lab=vss}
 N 3000 120 3000 120 {lab=lm6}
 C {devices/lab_pin.sym} 3000 120 0 0 {name=l280 lab=lm6}
@@ -326,9 +326,9 @@ C {devices/lab_pin.sym} 3750 -20 0 0 {name=l316 lab=vss}
 N 3500 0 3720 0 {lab=n7}
 N 3780 0 4000 0 {lab=n8}
 N 3500 0 3500 60 {lab=n7}
-C {sky130_fd_pr/res_xhigh_po.sym} 3500 90 0 0 {name=R23 W=1 L=9.5 model=res_xhigh_po spiceprefix=X mult=1}
+C {sky130_fd_pr/res_xhigh_po.sym} 3500 90 0 0 {name=R23 W=1 L=9.26 model=res_xhigh_po spiceprefix=X mult=1}
 C {devices/lab_pin.sym} 3480 90 0 0 {name=l321 lab=vss}
-C {sky130_fd_pr/res_xhigh_po.sym} 3500 150 0 0 {name=R24 W=1 L=9.5 model=res_xhigh_po spiceprefix=X mult=1}
+C {sky130_fd_pr/res_xhigh_po.sym} 3500 150 0 0 {name=R24 W=1 L=9.26 model=res_xhigh_po spiceprefix=X mult=1}
 C {devices/lab_pin.sym} 3480 150 0 0 {name=l323 lab=vss}
 N 3500 120 3500 120 {lab=lm7}
 C {devices/lab_pin.sym} 3500 120 0 0 {name=l325 lab=lm7}
@@ -371,9 +371,9 @@ C {devices/lab_pin.sym} 4250 -20 0 0 {name=l361 lab=vss}
 N 4000 0 4220 0 {lab=n8}
 N 4280 0 4500 0 {lab=n9}
 N 4000 0 4000 60 {lab=n8}
-C {sky130_fd_pr/res_xhigh_po.sym} 4000 90 0 0 {name=R26 W=1 L=9.5 model=res_xhigh_po spiceprefix=X mult=1}
+C {sky130_fd_pr/res_xhigh_po.sym} 4000 90 0 0 {name=R26 W=1 L=9.26 model=res_xhigh_po spiceprefix=X mult=1}
 C {devices/lab_pin.sym} 3980 90 0 0 {name=l366 lab=vss}
-C {sky130_fd_pr/res_xhigh_po.sym} 4000 150 0 0 {name=R27 W=1 L=9.5 model=res_xhigh_po spiceprefix=X mult=1}
+C {sky130_fd_pr/res_xhigh_po.sym} 4000 150 0 0 {name=R27 W=1 L=9.26 model=res_xhigh_po spiceprefix=X mult=1}
 C {devices/lab_pin.sym} 3980 150 0 0 {name=l368 lab=vss}
 N 4000 120 4000 120 {lab=lm8}
 C {devices/lab_pin.sym} 4000 120 0 0 {name=l370 lab=lm8}
@@ -416,9 +416,9 @@ C {devices/lab_pin.sym} 4750 -20 0 0 {name=l406 lab=vss}
 N 4500 0 4720 0 {lab=n9}
 N 4780 0 5000 0 {lab=n10}
 N 4500 0 4500 60 {lab=n9}
-C {sky130_fd_pr/res_xhigh_po.sym} 4500 90 0 0 {name=R29 W=1 L=9.5 model=res_xhigh_po spiceprefix=X mult=1}
+C {sky130_fd_pr/res_xhigh_po.sym} 4500 90 0 0 {name=R29 W=1 L=9.26 model=res_xhigh_po spiceprefix=X mult=1}
 C {devices/lab_pin.sym} 4480 90 0 0 {name=l411 lab=vss}
-C {sky130_fd_pr/res_xhigh_po.sym} 4500 150 0 0 {name=R30 W=1 L=9.5 model=res_xhigh_po spiceprefix=X mult=1}
+C {sky130_fd_pr/res_xhigh_po.sym} 4500 150 0 0 {name=R30 W=1 L=9.26 model=res_xhigh_po spiceprefix=X mult=1}
 C {devices/lab_pin.sym} 4480 150 0 0 {name=l413 lab=vss}
 N 4500 120 4500 120 {lab=lm9}
 C {devices/lab_pin.sym} 4500 120 0 0 {name=l415 lab=lm9}
@@ -461,9 +461,9 @@ C {devices/lab_pin.sym} 5250 -20 0 0 {name=l451 lab=vss}
 N 5000 0 5220 0 {lab=n10}
 N 5280 0 5500 0 {lab=n11}
 N 5000 0 5000 60 {lab=n10}
-C {sky130_fd_pr/res_xhigh_po.sym} 5000 90 0 0 {name=R32 W=1 L=9.5 model=res_xhigh_po spiceprefix=X mult=1}
+C {sky130_fd_pr/res_xhigh_po.sym} 5000 90 0 0 {name=R32 W=1 L=9.26 model=res_xhigh_po spiceprefix=X mult=1}
 C {devices/lab_pin.sym} 4980 90 0 0 {name=l456 lab=vss}
-C {sky130_fd_pr/res_xhigh_po.sym} 5000 150 0 0 {name=R33 W=1 L=9.5 model=res_xhigh_po spiceprefix=X mult=1}
+C {sky130_fd_pr/res_xhigh_po.sym} 5000 150 0 0 {name=R33 W=1 L=9.26 model=res_xhigh_po spiceprefix=X mult=1}
 C {devices/lab_pin.sym} 4980 150 0 0 {name=l458 lab=vss}
 N 5000 120 5000 120 {lab=lm10}
 C {devices/lab_pin.sym} 5000 120 0 0 {name=l460 lab=lm10}
@@ -502,13 +502,13 @@ C {devices/lab_pin.sym} 5070 420 0 0 {name=l492 lab=vdd}
 C {devices/lab_pin.sym} 5070 450 0 0 {name=l493 lab=vdd}
 C {devices/ipin.sym} 5000 560 0 0 {name=p10 lab=b10}
 N 5500 0 5500 60 {lab=n11}
-C {sky130_fd_pr/res_xhigh_po.sym} 5500 90 0 0 {name=R34 W=1 L=9.5 model=res_xhigh_po spiceprefix=X mult=1}
+C {sky130_fd_pr/res_xhigh_po.sym} 5500 90 0 0 {name=R34 W=1 L=9.26 model=res_xhigh_po spiceprefix=X mult=1}
 C {devices/lab_pin.sym} 5480 90 0 0 {name=l497 lab=vss}
-C {sky130_fd_pr/res_xhigh_po.sym} 5500 150 0 0 {name=R35 W=1 L=9.5 model=res_xhigh_po spiceprefix=X mult=1}
+C {sky130_fd_pr/res_xhigh_po.sym} 5500 150 0 0 {name=R35 W=1 L=9.26 model=res_xhigh_po spiceprefix=X mult=1}
 C {devices/lab_pin.sym} 5480 150 0 0 {name=l499 lab=vss}
 N 5500 120 5500 120 {lab=lm11}
 C {devices/lab_pin.sym} 5500 120 0 0 {name=l501 lab=lm11}
-C {devices/lab_pin.sym} 5500 0 1 0 {name=l502 lab=n11}
+C {devices/lab_pin.sym} 5500 0 1 0 {name=l502 lab=out}
 N 5500 180 5500 210 {lab=l11}
 C {devices/lab_pin.sym} 5500 210 1 0 {name=l504 lab=l11}
 C {sky130_fd_pr/nfet_g5v0d10v5.sym} 5350 300 0 0 {name=M67 L=0.5 W=3 nf=1 mult=1 model=nfet_g5v0d10v5 spiceprefix=X}

@@ -26,6 +26,7 @@ ap.add_argument('--W', type=float, default=1.0, help='unit resistor width  [um]'
 ap.add_argument('--L', type=float, default=9.5, help='unit resistor length [um]')
 ap.add_argument('--wn', type=float, default=3.0, help='switch NMOS width [um]')
 ap.add_argument('--wp', type=float, default=6.0, help='switch PMOS width [um]')
+ap.add_argument('--leg_dL', type=float, default=0.0, help='shorten each switched-leg resistor by this length [um] to absorb the switch Ron')
 ap.add_argument('--out', default='.')
 args = ap.parse_args()
 N = args.bits
@@ -42,10 +43,10 @@ def label(x, y, net, rot=0):
     sch.append('C {devices/lab_pin.sym} %g %g %d 0 {name=l%d lab=%s}' % (x, y, rot, len(sch), net))
 
 _n = {'R': 0, 'M': 0}
-def res(cx, cy, rot, bulk='vss'):
+def res(cx, cy, rot, bulk='vss', dL=0.0):
     _n['R'] += 1
     sch.append('C {sky130_fd_pr/res_xhigh_po.sym} %g %g %d 0 {name=R%d W=%g L=%g model=res_xhigh_po spiceprefix=X mult=1}'
-               % (cx, cy, rot, _n['R'], args.W, args.L))
+               % (cx, cy, rot, _n['R'], args.W, round(args.L - dL, 4)))
     bx, by = rot_xy(-20, 0, rot); label(cx + bx, cy + by, bulk, rot=0)
     p = rot_xy(0, -30, rot); m = rot_xy(0, 30, rot)
     return (cx + p[0], cy + p[1]), (cx + m[0], cy + m[1])
@@ -74,11 +75,11 @@ for k in range(N):
         wire(max(p[0], m[0]), Y0, xk + PITCH, Y0, 'n%d' % (k + 1))
     # 2R leg = two unit resistors in series
     wire(xk, Y0, xk, 60, 'n%d' % k)
-    a_p, a_m = res(xk, 90, 0)
-    b_p, b_m = res(xk, 150, 0)
+    a_p, a_m = res(xk, 90, 0, dL=args.leg_dL)
+    b_p, b_m = res(xk, 150, 0, dL=args.leg_dL)
     wire(a_m[0], a_m[1], b_p[0], b_p[1], 'lm%d' % k)
     label(xk, 120, 'lm%d' % k, rot=0)
-    label(xk, Y0, 'n%d' % k, rot=1)
+    label(xk, Y0, 'out' if k == N - 1 else 'n%d' % k, rot=1)
     # leg bottom node l<k> -> switch
     wire(b_m[0], b_m[1], xk, 210, 'l%d' % k)
     label(xk, 210, 'l%d' % k, rot=1)
