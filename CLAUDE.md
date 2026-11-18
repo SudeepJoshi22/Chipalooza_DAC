@@ -105,7 +105,8 @@ row interleaving), seg.py (segmented string with/without leapfrog).
 - Evidence gaps: lpopamp offset Monte Carlo unfinished; no current-steering evaluation; all numbers are PDK-model
   simulations, none silicon. See docs/findings.md and docs/r2r12_results.md.
 - Candidate C (current steering) reading notes and first-pass analysis: `docs/design_exploration.md`. The ICAPC 2023 paper
-  (DOI 10.1109/ICAPC61546.2023.00090) could NOT be fetched (IEEE Xplore empty page); ask the user for abstract/figures.
+  (DOI 10.1109/ICAPC61546.2023.00090, Li et al.) could not be fetched; the user pasted its first part (abstract to Fig. 2
+  caption): 12-bit, 200 MS/s, 5+3+4 segmentation, random-walk layout, node number lost in the paste, NO results included.
   ADI tutorial (Mercer, wiki.analog.com cmos-dac-chapter) was read. Main C risks: output range vs headroom, gain vs bias/R spread.
 - 8-bit baseline facts: limits INL/DNL +-2 LSB, offset -2..+1 %FS, gain +-2 %FS, Idd typ 170 / max 250 uA;
   simulated worst INL 4.0 LSB (1.56 %FS), offset 10.2 %FS, gain 4.2 %FS; load 100 Mohm / 100 fF; area 0.0132 mm^2.

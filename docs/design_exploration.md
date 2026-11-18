@@ -7,10 +7,27 @@ Status: reading notes plus first-pass analysis. **Nothing here was simulated.** 
 | source | status |
 |---|---|
 | A. D. Mercer (Analog Devices), "Current Steering Digital-to-Analog Converters", ADI university tutorial, https://wiki.analog.com/university/courses/tutorials/cmos-dac-chapter (revision 21 Jan 2021) | **Read in full.** Its equations are images and were not readable; only the surrounding text is used below. |
-| DOI 10.1109/ICAPC61546.2023.00090 (12-bit current-steering DAC, ICAPC 2023) | **NOT read.** The DOI redirects to IEEE Xplore document 10497956, which served an empty page to the fetch tool; a web search did not find it either. No claim below comes from this paper. |
+| DOI 10.1109/ICAPC61546.2023.00090: S. Li, L. Zhang, X. Qin, Q. Han, "Design of a 12-bit segmented current-steering DAC" (ICAPC 2023) | The fetch tool got an empty page from IEEE Xplore (document 10497956), so the user **pasted the first part of the text** (abstract, Introduction, Related Works, start of Methods, ending at the Fig. 2 caption). **The results are not in the pasted part.** |
 
-**Needed from the user for the paper:** title, abstract and, if possible, the architecture figure and results table
-(process node, supply, segmentation such as "6 unary + 6 binary", unit-cell size, INL/DNL, area, output type).
+**Still needed for the paper:** the rest of the text, especially the results (INL/DNL numbers, area, power, layout figure),
+the circuit schematic of the unit cell, and the technology node (see the note below).
+
+## What the pasted part of the paper says
+- 12-bit DAC, **200 MS/s**, in a TSMC CMOS process. The node number was lost in the copy (the PDF's font encoding
+  turned "TSMC ... um CMOS" into symbols and the number vanished), so it is **not known**.
+- Segmentation **5+3+4**: top 5 bits thermometer-coded, middle 3 bits thermometer-coded (a second, separate thermometer
+  code), lowest 4 bits binary. In unit-LSB weights that is 31 cells of 128, 7 cells of 16 and binary cells of 1, 2, 4, 8
+  (31x128 + 7x16 + 15 = 4095, checked).
+- Layout optimised with a **random-walk** placement of the current sources to improve INL and DNL. The abstract says
+  both "were improved" but the pasted text gives **no numbers**.
+- Described structure: a bank of current sources plus switches; the output current becomes a voltage in a **load resistor**;
+  the current is described as proportional to a reference voltage and a resistor value, i.e. the reference-over-resistor
+  idea we listed as the way to make gain ratiometric.
+- **Inconsistencies in the text itself:** the abstract and title say 12-bit, but the Introduction says "10-bit segmented
+  current-steering DAC", and the Related Works paragraph describes a plain binary-weighted scheme while the Methods
+  and abstract describe a segmented one. The paper is a high-speed design for an MCU, not a DC reference DAC. Treat its
+  segmentation as one data point, and wait for the results before drawing conclusions.
+- Not in the pasted part: process node, supply voltage, unit-cell size, matching achieved, INL/DNL, SFDR, area, power.
 
 ## What the ADI tutorial says that matters for us
 - 8 to 16 bit current-steering DACs are "almost universally" segmented: the MSBs are unit-weighted and
@@ -40,13 +57,26 @@ switching, data-pattern noise shaping (tutorial Sec 2.5 to 2.10). These exist to
 They would only matter if a dynamic spec (SFDR, THD) is added later.
 
 ## Candidate C against our spec (first pass, my own analysis, to be verified)
-1. **Segmentation and matching (back of envelope).** With 6 unary MSBs (63 cells, each 64 LSB) and 6 binary LSBs
-   (unit cell = 1 LSB, relative mismatch sigma_u): the largest binary carry error is about sqrt(63) x sigma_u LSB,
-   so DNL <= 0.5 LSB at 3 sigma needs sigma_u about 2% or better. Each unary cell has relative mismatch sigma_u/8
-   (area x64), error about 8 x sigma_u LSB per cell, INL about 0.6 LSB sigma at mid-scale for sigma_u = 2%
-   (3 sigma about 1.9 LSB), before gradients and output-impedance effects. So +-4 LSB INL looks plausible
-   *if* a unit cell with about 2% current matching is affordable. The cell area for 2% in Sky130 is unknown:
-   it needs the PDK's MOS mismatch (A_VT) for the chosen device and overdrive. **First task if C is pursued.**
+1. **Segmentation and matching (back of envelope, corrected 2026-11-18).** Let every 1-LSB unit element have relative
+   current mismatch sigma_u (bigger cells are built from units, so they average). Switching a cell of weight Wc while
+   the lower segments (total weight Wl) switch off gives a carry error of sqrt(Wc + Wl) x sigma_u LSB. INL at mid-scale
+   is about sqrt(4096)/2 = 32 x sigma_u LSB sigma, whatever the segmentation (a random walk of the whole array).
+
+   | top thermometer bits | largest cell | worst carry DNL sigma | sigma_u needed for DNL <= 0.5 LSB at 3 sigma |
+   |---|---|---|---|
+   | 12 binary (no segmentation) | 2048 | 64 x sigma_u | 0.26 % |
+   | 5 (paper's 5+3+4, and 5+7) | 128 | 16 x sigma_u | 1.04 % |
+   | 6 (6+6) | 64 | 11.3 x sigma_u | 1.48 % |
+   | 7 | 32 | 7.9 x sigma_u | 2.10 % |
+   | paper's 3-bit ISB vs 4 binary bits | 16 | 5.6 x sigma_u | 2.99 % |
+
+   My first version of this note said "about 2%" for 6+6; that used the binary-only carry (7.9 x sigma_u) and missed the
+   larger binary-to-unary carry (11.3 x sigma_u), so **about 1.5% is the right figure for 6+6**. At sigma_u = 1.5% the
+   mid-scale INL is about 0.5 LSB sigma (3 sigma about 1.4 LSB), before gradients and output-impedance effects, so
+   +-4 LSB INL is plausible and DNL is the tighter constraint. The cell area for 1 to 1.5% current matching in Sky130
+   is unknown: it needs the PDK's MOS mismatch (A_VT) for the chosen device and overdrive. **First task if C is pursued.**
+   The paper's 5+3+4 split is more demanding than 6+6 on this measure (1.04%), and its advantage is fewer cells
+   (31 + 7 + 4 against 63 + 6), not better matching.
 2. **Current to voltage.** The output must be a voltage. A resistive load from PMOS sources to ground needs headroom
    (switch + cascode + source Vdsat), so the output cannot reach avdd - 0.1 V. That conflicts with the spec's linear
    range of 0.1 V to avdd - 0.1 V. Options: (a) accept a reduced range for C (spec decision), (b) a transimpedance
@@ -72,7 +102,7 @@ They would only matter if a dynamic spec (SFDR, THD) is added later.
 - Settling is dominated by the output load and the I-to-V stage, not by the segmentation.
 
 ## Next steps (not started; simulation paused by request)
-1. Get the paper's abstract/figures from the user; record its segmentation, process, supply, area, INL/DNL here.
+1. Get the rest of the paper (results, schematic, process node) from the user; record process, supply, area, INL/DNL here.
 2. Monte Carlo a Sky130 unit current cell (PDK MOS mismatch on): sigma(I)/I versus W x L and overdrive, for 1.8 V and 5 V devices.
 3. Estimate unit-cell area for sigma_u of 2%, hence the C area; compare with A and B (estimates in `model/area.py`; buffers dominate).
 4. Decide the I-to-V approach and the reference servo; re-check the spec rows above.
