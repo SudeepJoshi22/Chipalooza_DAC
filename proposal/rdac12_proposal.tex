@@ -1,11 +1,11 @@
 % Chipalooza Challenge #4 (Chip Foundry Sky130) -- IP block proposal
-% 12-bit resistor-string DAC
+% 12-bit voltage-output DAC.  Version 2: specification first, architecture still open.
 %
 % Personal and institutional details are deliberately left out: the
 % Challenge #4 rules require them to be sent as separate attachments,
 % because this document becomes part of the block's public documentation.
 %
-% Compile with: pdflatex rdac12_proposal.tex
+% Compile with: pdflatex rdac12_proposal.tex   (run twice)
 
 \documentclass[11pt,a4paper]{article}
 
@@ -24,11 +24,13 @@
 \newcommand{\pin}[1]{\texttt{#1}}
 \newcommand{\uA}{\,$\mu$A}
 \newcommand{\us}{\,$\mu$s}
+\newcommand{\uV}{\,$\mu$V}
 \newcommand{\ohm}{\,$\Omega$}
+\newcommand{\fsr}{\,\%\,FS}
 \newcolumntype{L}{>{\raggedright\arraybackslash}X}
 \renewcommand{\arraystretch}{1.15}
 
-\title{12-bit Resistor DAC for Sky130\\[4pt]
+\title{12-bit DAC for Sky130\\[4pt]
   \large Proposal for Chipalooza Challenge \#4 (Chip Foundry Sky130)}
 \author{}
 \date{}
@@ -39,26 +41,45 @@
 
 \section*{Summary}
 
-A 12-bit voltage-output DAC built as a single string of 4,096 matched
-resistors with a buffered output. A resistor string is monotonic by
-construction, so every code is guaranteed to produce a higher voltage than
-the one below it, regardless of process variation.
+A 12-bit voltage-output digital-to-analog converter with a buffered output,
+a 3.3\,V analog supply and 1.8\,V digital inputs. It is the higher-resolution
+successor of the existing 8-bit resistor DAC from Chipalooza test chip~2
+(\pin{sky130\_ef\_ip\_\_rdac3v\_8bit}), and it fills the ``12-bit resistive
+DAC'' entry of the 2024 Sky130 analog IP list, which no participant
+delivered, as well as the ``data converters'' gap named in the Challenge~\#4
+rules.
 
-The block fills the ``12-bit resistive DAC'' entry of the 2024 Sky130 analog
-IP list, which no participant delivered, and falls under the ``data
-converters'' gap named in the Challenge~\#4 rules. It extends the existing
-8-bit resistor DAC from Chipalooza test chip~2 and reuses an existing
-open-source rail-to-rail op-amp as its output buffer.
+This proposal fixes the \emph{specification} of the block. The internal
+architecture is deliberately not fixed yet: three candidates are being
+evaluated against the specification (Section~\ref{sec:arch}) and the choice
+will be made, and documented in the repository, before the schematic review
+gate. Every target below was checked against what an open-source Sky130 flow
+can actually deliver (Appendix~\ref{app:evidence}); where the evidence is
+incomplete, the text says so.
 
-It uses two dedicated pads, one shared analog line and 15 of the 24 digital
-control bits.
+The three headline improvements over the 8-bit block are:
+\begin{itemize}
+\item \textbf{Resolution:} 12 bits instead of 8 (16 times finer steps).
+\item \textbf{Absolute accuracy:} the 8-bit block's simulated worst-case INL is
+  4.0\,LSB, which is 1.6\fsr; this block targets $\pm$4\,LSB at 12 bits,
+  which is 0.10\fsr. Offset and gain error, which fail their own limits in
+  the 8-bit block's characterisation, are specified over the full
+  temperature and corner range.
+\item \textbf{A specified, usable output:} the 8-bit block is characterised
+  into a 100\,M$\Omega$, 100\,fF load and has no speed, noise or output-range
+  specification. This block is specified into 100\,k$\Omega$ and 30\,pF, with
+  a settling time, a linear output range and an output noise limit.
+\end{itemize}
+Power is \emph{not} an improvement: driving a real load needs a stronger
+output buffer, so the enabled supply current is higher than the 8-bit block's
+(Section~\ref{sec:spec}).
 
 %-------------------------------------------------------------------------
 \section{Type of IP block}
 
-Data converter: 12-bit resistor-string digital-to-analog converter with
-buffered voltage output, 3.3\,V analog supply, 1.8\,V digital inputs, and an
-enable for power-down.
+Data converter: 12-bit digital-to-analog converter, voltage output, buffered,
+with reference select, enable for power-down and a test path to an unbuffered
+internal node.
 
 Proposed repository name: \pin{sky130\_<initials>\_ip\_\_rdac3v\_12bit}.
 
@@ -76,139 +97,142 @@ Existing block & What this block takes from it & What this block adds \\
 \midrule
 \href{https://github.com/fossi-foundation/sky130_ef_ip__rdac3v_8bit}{\pin{sky130\_ef\_ip\_\_rdac3v\_8bit}}
   (test chip 2)
-  & Same architecture family, switch cell style and CACE test scripts for
+  & Interface style (digital code, enable, reference pins), 5\,V
+    transmission-gate switch cell, level shifters, and the CACE scripts for
     INL, DNL, offset and gain
-  & 16$\times$ finer resolution; a specified linear output range; a separate
-    unbuffered test path \\
+  & 16$\times$ finer resolution; specified linear output range, load drive,
+    settling and noise; a test path that separates the core from the output
+    buffer; a documented, unambiguous enable polarity \\
 \href{https://github.com/fossi-foundation/sky130_rodovalho_ip__lpopamp}{\pin{sky130\_rodovalho\_ip\_\_lpopamp}}
   (test chip 1)
-  & Rail-to-rail input and output op-amp, used as the output buffer
-  & Characterisation of the op-amp in a DAC context \\
+  & Candidate output buffer (rail-to-rail input and output)
+  & Characterisation of the amplifier's offset in a DAC context \\
 \bottomrule
 \end{tabularx}
 \end{center}
 
-The 2024 Sky130 analog IP specification list sets aggressive targets for
-this block (below 1\,LSB INL, 1\us{} settling, 4\,mA output drive). This
-proposal keeps 12-bit resolution and guaranteed monotonicity but targets
-10-bit-equivalent accuracy and slower settling, which are achievable without
-trimming in the challenge schedule.
+The 2024 Sky130 analog IP specification list sets aggressive targets for a
+12-bit resistive DAC (below 1\,LSB INL, 1\us{} settling, 4\,mA output drive).
+This proposal keeps 12-bit resolution and targets 10-bit-equivalent accuracy,
+slower settling and a lighter load, which is what the open Sky130 devices
+support without trimming (Appendix~\ref{app:evidence}).
 
 %-------------------------------------------------------------------------
 \section{Functional description}
 
-The output voltage is the code's fraction of the reference, where
-$V_\mathrm{ref}$ is \pin{avdd} or the external \pin{vrefh}:
-\begin{equation}
-  V_\mathrm{out} = \frac{\mathrm{code}}{4096}\, V_\mathrm{ref}
-\end{equation}
-
 \begin{figure}[ht]
 \centering
-\resizebox{\linewidth}{!}{%
+\resizebox{0.95\linewidth}{!}{%
 \begin{tikzpicture}[
     font=\small,
     blk/.style={draw, rounded corners=3pt, align=center, inner sep=5pt,
                 minimum height=0.9cm},
-    main/.style={blk, draw=blue!60!black, fill=blue!8, thick},
+    core/.style={blk, draw=blue!60!black, fill=blue!8, thick},
     lbl/.style={font=\footnotesize, text=black!65},
     arr/.style={-{Stealth[length=2.2mm]}, black!60}]
-
-  % top row
   \node[blk, align=left] (ctrl) at (0,0)
     {\textbf{Control bits (1.8\,V)}\\[-1pt]
-     {\footnotesize\pin{d[11:0]} code}\\[-1pt]
-     {\footnotesize\pin{ena}, \pin{ref\_sel}, \pin{buf\_byp}}};
-  \node[blk] (ls) at (4.6,0)
-    {\textbf{Level shifters}\\[-1pt]{\footnotesize 1.8\,V to 3.3\,V}};
-
-  % decoders
-  \node[blk] (rowdec) at (4.6,-1.8) {Row decoder, 6 to 64};
-  \node[blk] (coldec) at (9.0,-1.8) {Column decoder, 6 to 64};
-
-  % signal row
-  \node[blk, align=left] (ref) at (0,-4.1)
-    {\textbf{Reference select}\\[-1pt]
-     {\footnotesize \pin{avdd} or \pin{vrefh} pad}\\[-1pt]
-     {\footnotesize chosen by \pin{ref\_sel}}};
-  \node[main, align=left] (str) at (4.6,-4.1)
-    {\textbf{Resistor string}\\[-1pt]
-     {\footnotesize 4,096 equal resistors}\\[-1pt]
-     {\footnotesize about 1\,M$\Omega$ in total}\\[-1pt]
-     {\footnotesize 64\,$\times$\,64 switch matrix}};
-  \node[blk] (mux) at (9.0,-4.1)
-    {\textbf{Column mux}\\[-1pt]{\footnotesize 64 to 1}};
-
-  % buffer triangle
-  \coordinate (bufin) at (11.0,-4.1);
+     {\footnotesize\pin{d[11:0]}, \pin{ena}, \pin{ref\_sel}, \pin{buf\_byp}}};
+  \node[blk] (ls) at (5.2,0) {\textbf{Level shifters}\\[-1pt]{\footnotesize 1.8\,V to 3.3\,V}};
+  \node[core, align=left] (core) at (5.2,-2.4)
+    {\textbf{12-bit DAC core}\\[-1pt]{\footnotesize architecture open:}\\[-1pt]
+     {\footnotesize A, B or C, Section~\ref{sec:arch}}};
+  \node[blk, align=left] (ref) at (0,-2.4)
+    {\textbf{Reference select}\\[-1pt]{\footnotesize \pin{avdd} or \pin{vrefh}}};
+  \coordinate (bufin) at (9.2,-2.4);
   \draw[black!70] (bufin) ++(0,0.55) -- ++(1.1,-0.55) -- ++(-1.1,-0.55) -- cycle;
-  \coordinate (bufout) at (12.1,-4.1);
-  \node[align=left, anchor=north west] at (10.9,-4.8)
-    {\textbf{Output buffer}\\[-1pt]{\footnotesize existing rail-to-rail op-amp}};
-  \node[blk] (out) at (13.6,-4.1) {\pin{out} pad};
-
-  % test path
-  \node[blk, align=left] (test) at (10.6,-6.7)
-    {\textbf{Test path}\\[-1pt]
-     {\footnotesize \pin{out\_unbuf} to shared line 0}\\[-1pt]
+  \coordinate (bufout) at (10.3,-2.4);
+  \node[align=left, anchor=north west] at (9.1,-3.1)
+    {\textbf{Output buffer}\\[-1pt]{\footnotesize 100\,k$\Omega$, 30\,pF}};
+  \node[blk] (out) at (12.0,-2.4) {\pin{out} pad};
+  \node[blk, align=left] (test) at (8.2,-4.9)
+    {\textbf{Test path}\\[-1pt]{\footnotesize \pin{out\_unbuf} to shared line 0,}\\[-1pt]
      {\footnotesize switched in by \pin{buf\_byp}}};
-
-  % connectors
   \draw[arr] (ctrl) -- (ls);
-  \draw[arr] (ls) -- (rowdec);
-  \draw[arr] (ls.east) -| (coldec.north);
-  \draw[arr] (rowdec) -- node[lbl, right] {64 row selects} (str);
-  \draw[arr] (coldec) -- node[lbl, right] {64 selects} (mux);
-  \draw[arr] (ref) -- (str);
-  \draw[arr] (str) -- (mux);
-  \draw[arr] (mux.east) -- (bufin);
+  \draw[arr] (ls) -- (core);
+  \draw[arr] (ref) -- (core);
+  \draw[arr] (core) -- (bufin);
   \draw[arr] (bufout) -- (out);
-  \coordinate (tap) at ($(mux.east)!0.5!(bufin)$);
+  \coordinate (tap) at ($(core.east)!0.5!(bufin)$);
   \fill[black!60] (tap) circle (1.2pt);
-  \draw[arr] (tap) -- (tap |- test.north);
-  \draw[arr] (11.55,-2.9) node[lbl, above] {\pin{ibias}} -- (11.55,-3.83);
-  \draw[black!60] (str.south) -- ++(0,-0.5) node[lbl, below] {\pin{avss}};
+  \draw[arr] (tap) |- (test.west);
+  \draw[arr] (10.0,-0.9) node[lbl, above] {\pin{ibias}} -- (10.0,-1.85);
 \end{tikzpicture}}
-\caption{Signal path and test path. The code selects one of 4,096 string
-taps and a buffer drives the pad.}
+\caption{Top-level blocks. Everything left of the output buffer, including
+the architecture of the core, is still being decided.}
 \label{fig:block}
 \end{figure}
 
+The output voltage is the code's fraction of the reference, where
+$V_\mathrm{ref}$ is \pin{avdd} (\pin{ref\_sel}~=~0) or the external
+\pin{vrefh} (\pin{ref\_sel}~=~1):
+\begin{equation}
+  V_\mathrm{out} = \frac{\mathrm{code}}{4096}\, V_\mathrm{ref}
+  \qquad\text{(one LSB $= V_\mathrm{ref}/4096 = 0.806$\,mV at 3.3\,V)}
+\end{equation}
+
 \begin{itemize}
-\item \textbf{Resistor string.} 4,096 equal resistors connect the reference
-  to ground, giving 4,096 tap voltages one LSB apart. Because each tap is
-  physically above the one before it in the same chain, the output can only
-  rise as the code rises: the DAC is monotonic by construction.
-\item \textbf{Switch matrix and decoders.} The taps are laid out as 64 rows
-  of 64. The upper six code bits select a row, which connects that row's 64
-  taps to 64 column lines; the lower six bits select one column line through
-  the column multiplexer. Rows run in alternating directions so the string
-  stays continuous, and the decoder reverses the column order on alternate
-  rows.
-\item \textbf{Gradient cancellation.} Rows are placed in an order
-  interleaved from both edges of the array, so a resistance gradient across
-  the die bends the transfer curve symmetrically instead of accumulating
-  along it.
-\item \textbf{Output buffer.} A rail-to-rail op-amp in unity gain drives the
-  pad and an external load of 5\,k$\Omega$ and 30\,pF. It is the existing
-  Sky130 low-power op-amp, biased from the harness current source.
 \item \textbf{Level shifting.} The 1.8\,V control bits are shifted to 3.3\,V
-  before decoding, so the switches can pass any tap voltage from ground to
-  \pin{avdd}.
-\item \textbf{Enable.} With \pin{ena} low, the string is disconnected from
-  the reference and the buffer is powered down, so the block draws only
-  leakage.
-\item \textbf{Test path.} With \pin{buf\_byp} high, the unbuffered tap
-  voltage is switched onto a shared analog line. This separates the string's
-  own linearity from the buffer's offset and output swing.
+  before they drive the core, as in the 8-bit block.
+\item \textbf{Output buffer.} A unity-gain rail-to-rail buffer drives the pad
+  and an external load of 100\,k$\Omega$ and 30\,pF, biased from the harness
+  current source \pin{ibias}.
+\item \textbf{Enable.} \pin{ena} is \textbf{active high}: with \pin{ena} low
+  the core is disconnected from the reference and every amplifier is powered
+  down, so only leakage flows. (The 8-bit block's documentation and
+  schematic disagree on this polarity; this block's documentation, schematic
+  and testbenches will be checked against each other.)
+\item \textbf{Test path.} With \pin{buf\_byp} high, the output buffer is
+  powered down and the unbuffered core output is switched onto shared analog
+  line~0, so the core's linearity can be measured separately from the
+  buffer's offset and output swing.
 \end{itemize}
+
+\subsection{Architectures under evaluation}
+\label{sec:arch}
+
+All three candidates meet the same pin list and specification. They will be
+compared by simulation on yield against the specification (Monte Carlo, 200
+runs) and on layout area, and the winner will be documented in the
+repository.
+
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{@{}p{2.9cm}LL@{}}
+\toprule
+Candidate & Idea & Main risk (current evidence in Appendix~\ref{app:evidence}) \\
+\midrule
+\textbf{A. Segmented string with leapfrog buffers}
+  & A 64-resistor coarse string selects two adjacent taps; two buffers (one on
+    even taps, one on odd taps) feed a 64-resistor fine string that
+    interpolates between them
+  & Offset difference of the two inner buffers appears directly as INL.
+    The fine string itself is monotonic with DNL below 0.15\,LSB in
+    simulation even with poor resistor matching \\
+\textbf{B. Coarse string with R-2R interpolator}
+  & Same coarse stage and buffers, but the fine bits come from a voltage-mode
+    R-2R ladder. The division between string bits and ladder bits (6+6, 5+7,
+    7+5) is not fixed
+  & The ladder needs about 1\% resistor matching for its bits and its switch
+    on-resistance must be absorbed into the legs; in simulation a plain
+    12-bit ladder was non-monotonic until the legs were trimmed \\
+\textbf{C. Current-steering}
+  & Unary-weighted current cells for the upper bits and binary cells for the
+    lower bits, summed into a resistive load and buffered
+  & Not yet simulated here. Linearity is set by current-source matching,
+    which in Sky130 costs area, and a stable output-referred reference is
+    needed \\
+\bottomrule
+\end{tabularx}
+\end{center}
 
 %-------------------------------------------------------------------------
 \section{List of I/O, including test ports}
 
-The block uses 2 of the 3 dedicated pads, 1 of the 4 shared analog lines, 15
-of the 24 control bits, no status bits, and one harness bias current. The
-third dedicated pad is left free for the harness to reassign.
+The block uses 2 of the 3 dedicated pads, 1 of the 4 shared analog lines, up
+to 18 of the 24 control bits (15 are certain: the others are reserved for
+architecture-specific test controls), no status bits, and one harness bias
+current. The third dedicated pad is left free for the harness to reassign.
 
 \begin{center}
 \small
@@ -216,35 +240,68 @@ third dedicated pad is left free for the harness to reassign.
 \toprule
 Pin & Direction & Type and domain & Function & Harness connection \\
 \midrule
-\pin{avdd} & supply & power, 3.3\,V & Analog supply for string, switches and buffer & Slot 3.3\,V supply \\
-\pin{avss} & supply & ground & Analog ground; also the low end of the string & Slot ground \\
+\pin{avdd} & supply & power, 3.3\,V & Analog supply & Slot 3.3\,V supply \\
+\pin{avss} & supply & ground & Analog ground & Slot ground \\
 \pin{dvdd} & supply & power, 1.8\,V & Digital supply for input logic & Slot 1.8\,V supply \\
 \pin{dvss} & supply & ground & Digital ground & Slot ground \\
 \pin{d[11:0]} & input & digital, 1.8\,V & DAC code & 12 control bits \\
-\pin{ena} & input & digital, 1.8\,V & Enable; low turns off string current and buffer & 1 control bit \\
-\pin{ref\_sel} & input & digital, 1.8\,V & 0: string top connects to \pin{avdd}; 1: string top connects to \pin{vrefh} & 1 control bit \\
-\pin{buf\_byp} & input & digital, 1.8\,V, test & 1: buffer powered down and \pin{out\_unbuf} routed to the shared line & 1 control bit \\
-\pin{vrefh} & input & analog, 3.3\,V & External top reference, 1.0\,V to \pin{avdd} & Dedicated analog pad 1. \textbf{Needs a low-resistance path:} string current flows through it. \\
-\pin{out} & output & analog, 3.3\,V & Buffered DAC output & Dedicated analog pad 2 \\
-\pin{out\_unbuf} & output & analog, 3.3\,V, test & Unbuffered string tap, high impedance; for DC measurement only & Shared analog line 0 \\
-\pin{ibias} & input & analog current & Bias for the output buffer, nominal 10\uA & Harness current source \\
+\pin{ena} & input & digital, 1.8\,V & Enable, active high; low powers the block down & 1 control bit \\
+\pin{ref\_sel} & input & digital, 1.8\,V & 0: reference is \pin{avdd}; 1: reference is \pin{vrefh} & 1 control bit \\
+\pin{buf\_byp} & input & digital, 1.8\,V, test & 1: output buffer powered down and \pin{out\_unbuf} routed to the shared line & 1 control bit \\
+\pin{tst[2:0]} & input & digital, 1.8\,V, test & Reserved for architecture-specific test routing (for example access to an inner node); fixed when the architecture is chosen & up to 3 control bits \\
+\pin{vrefh} & input & analog, 3.3\,V & External top reference, 1.0\,V to \pin{avdd} & Dedicated analog pad 1. \textbf{Needs a low-resistance path:} the core's reference current flows through it. \\
+\pin{out} & output & analog, 3.3\,V & Buffered DAC output & Dedicated analog pad 2. \textbf{Needs a low-resistance path:} it drives the load. \\
+\pin{out\_unbuf} & output & analog, 3.3\,V, test & Unbuffered core output, high impedance; for DC measurement only & Shared analog line 0 \\
+\pin{ibias} & input & analog current & Bias for the amplifiers, nominal 10\uA & Harness current source \\
 \bottomrule
 \end{tabularx}
 \end{center}
 
 \paragraph{Multiplexing.} \pin{out} and \pin{vrefh} must not be shared, since
-series switch resistance on \pin{vrefh} becomes a gain error and the
-buffered output drives the pad and board load. \pin{out\_unbuf} can be shared
-because it is used only for DC readings with a high-impedance meter.
+series switch resistance on \pin{vrefh} becomes a gain error and the buffered
+output drives the pad and board load. \pin{out\_unbuf} can be shared because
+it is used only for DC readings with a high-impedance meter.
 
 %-------------------------------------------------------------------------
 \section{Target specification}
+\label{sec:spec}
 
 All values are targets to be met after layout with extracted parasitics,
-across process corners, the supply ranges below, and $-40$ to 110\,\textdegree C.
-Typical values are at the typical corner, \pin{avdd}~=~3.3\,V,
-\pin{ref\_sel}~=~0, 27\,\textdegree C. Random mismatch limits are $3\sigma$
-from Monte Carlo simulation.
+across the process corners (ss, tt, ff), the supply ranges and the
+temperature range below. Typical values are at the typical corner,
+\pin{avdd}~=~3.3\,V, \pin{ref\_sel}~=~0, 27\,\textdegree C. Random mismatch
+limits are $3\sigma$ from Monte Carlo simulation with 200 runs (the 8-bit
+block uses 50). INL and DNL use the endpoint method, the same as the 8-bit
+block's scripts.
+
+\subsection*{Comparison with the 8-bit block}
+
+The 8-bit columns are from its CACE characterisation in the public
+repository (schematic netlist): the limit it was written against, and the
+worst value its own simulation produced. Percentages are of full scale (FS),
+so the two blocks can be compared directly.
+
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{@{}L p{2.6cm} p{3.0cm} p{3.0cm}@{}}
+\toprule
+Parameter & 8-bit: limit & 8-bit: worst simulated & \textbf{This block: limit} \\
+\midrule
+Resolution & 8 bit & & \textbf{12 bit} \\
+LSB at 3.3\,V & 12.9\,mV & & 0.806\,mV \\
+DNL & $\pm$2\,LSB (0.78\fsr) & $-1.0$ to 0\,LSB (0.39\fsr) & $\pm$\textbf{1\,LSB} (0.024\fsr) \\
+INL, endpoint & $\pm$2\,LSB (0.78\fsr) & 4.0\,LSB (1.56\fsr), fails & $\pm$\textbf{4\,LSB} (0.098\fsr) \\
+INL, Monte Carlo & $\pm$2\,LSB at $3\sigma$ & 4.6\,LSB (1.8\fsr), fails & $\pm$4\,LSB at $3\sigma$ \\
+Offset error & $-2$ to $+1$\fsr & 10.2\fsr, fails & $\pm$\textbf{10\,mV} (0.30\fsr) \\
+Gain error & $\pm$2\fsr & 4.2\fsr, fails & $\pm$\textbf{1\fsr} \\
+Output load & 100\,M$\Omega$, $\le$100\,fF & & $\ge$\textbf{100\,k$\Omega$}, $\le$\textbf{30\,pF} \\
+Settling, noise, linear range & not specified & & \textbf{specified} (below) \\
+Supply current, enabled & 170\uA{} typ, 250\uA{} max & 4 to 111\uA & 250\uA{} typ, 500\uA{} max \\
+Supply current, disabled & 170\uA{} typ, 250\uA{} max & 0.04\uA & \textbf{1\uA} max \\
+Layout area & not specified & 0.013\,mm$^2$ & 0.12\,mm$^2$ max \\
+\bottomrule
+\end{tabularx}
+\end{center}
 
 \subsection*{Operating conditions}
 \begin{center}
@@ -257,9 +314,9 @@ Analog supply \pin{avdd} & 3.0 & 3.3 & 3.6 & V & \\
 Digital supply \pin{dvdd} & 1.62 & 1.8 & 1.98 & V & \\
 Temperature & $-40$ & 27 & 110 & \textdegree C & 125\,\textdegree C as a stretch goal \\
 External reference \pin{vrefh} & 1.0 & & \pin{avdd} & V & \pin{ref\_sel} = 1 \\
-Buffer bias \pin{ibias} & 8 & 10 & 12 & $\mu$A & From the harness current source \\
-Output load resistance & 5 & & & k$\Omega$ & To ground or mid-supply \\
-Output load capacitance & & & 30 & pF & Includes pad and board \\
+Amplifier bias \pin{ibias} & 8 & 10 & 12 & $\mu$A & From the harness current source \\
+Output load resistance & 100 & & & k$\Omega$ & To ground or mid-supply \\
+Output load capacitance & & & 30 & pF & Includes pad, board and a 10$\times$ probe \\
 \bottomrule
 \end{tabularx}
 \end{center}
@@ -286,19 +343,30 @@ Analog pins & \pin{avss} $-$ 0.3 & \pin{avdd} + 0.3 & V \\
 Parameter & Min & Typ & Max & Unit & Conditions \\
 \midrule
 Resolution & 12 & & & bits & \\
-LSB size & & 0.806 & & mV & Reference 3.3\,V; equals reference / 4096 \\
-Monotonicity & \multicolumn{3}{c}{Guaranteed} & & All 4096 codes; by architecture \\
-Differential nonlinearity (DNL) & $-0.5$ & $\pm0.1$ & 0.5 & LSB & All codes \\
-Integral nonlinearity (INL), buffered & $-4$ & $\pm1$ & 4 & LSB & Endpoint fit, codes 128 to 3967 \\
-INL, unbuffered (\pin{out\_unbuf}) & $-2$ & $\pm0.5$ & 2 & LSB & Endpoint fit, all codes, no load \\
+Monotonicity & \multicolumn{3}{c}{All 4096 codes} & & Verified in Monte Carlo and corners \\
+DNL & $-1$ & $\pm0.4$ & 1 & LSB & All codes, buffered \\
+INL, buffered & $-4$ & $\pm1.5$ & 4 & LSB & Endpoint fit, codes 128 to 3967 \\
+INL, core (\pin{out\_unbuf}) & $-3$ & $\pm1$ & 3 & LSB & Endpoint fit, all codes, no load \\
 Offset error & $-10$ & $\pm2$ & 10 & mV & Buffered, at code 128 \\
-Gain error & $-1$ & $\pm0.2$ & 1 & \% FS & Buffered, codes 128 to 3967 \\
-Linear output range & 0.1 & & \pin{avdd}\,$-$\,0.1 & V & Buffered, 5\,k$\Omega$ load \\
+Gain error & $-1$ & $\pm0.2$ & 1 & \%\,FS & Buffered, codes 128 to 3967 \\
+Linear output range & 0.1 & & \pin{avdd}\,$-$\,0.1 & V & Buffered, 100\,k$\Omega$ load \\
 \bottomrule
 \end{tabularx}
 \end{center}
 
-\subsection*{Dynamic}
+The accuracy targets are set for 10-bit-equivalent linearity ($\pm4$\,LSB at
+12 bits is $\pm1$\,LSB at 10 bits). The buffered INL is specified over codes
+128 to 3967 because a rail-to-rail buffer loses accuracy within about 0.1\,V
+of each supply rail. The core INL row covers all codes, so the core's own
+linearity is reported separately from the buffer's.
+
+\paragraph{Fallback commitment.} If post-layout Monte Carlo shows that the
+buffered INL cannot meet $\pm4$\,LSB at $3\sigma$, the buffered INL is
+re-specified at $\pm8$\,LSB (9-bit equivalent), the monotonicity and DNL
+limits above are kept, and the core INL row carries the 12-bit claim. This
+decision is taken at the schematic review gate, not after layout.
+
+\subsection*{Dynamic and noise}
 \begin{center}
 \small
 \begin{tabularx}{\linewidth}{@{}L r r r l L@{}}
@@ -308,6 +376,8 @@ Parameter & Min & Typ & Max & Unit & Conditions \\
 Settling time & & 5 & 20 & $\mu$s & Code 128 to 3967 step, to $\pm0.5$\,LSB, 30\,pF \\
 Update rate & & & 50 & kS/s & Limited by settling time \\
 Wake-up time & & 5 & 20 & $\mu$s & \pin{ena} rising to output settled \\
+Major-carry glitch, peak & & 4 & 10 & LSB & Code 2047 to 2048, reported not guaranteed on the bench \\
+Output noise, integrated & & 20 & 50 & $\mu$V rms & 10\,Hz to 100\,kHz, code 2048 \\
 \bottomrule
 \end{tabularx}
 \end{center}
@@ -319,19 +389,19 @@ Wake-up time & & 5 & 20 & $\mu$s & \pin{ena} rising to output settled \\
 \toprule
 Parameter & Min & Typ & Max & Unit & Conditions \\
 \midrule
-String current & & 3.3 & 5 & $\mu$A & Total string resistance about 1\,M$\Omega$ \\
-Supply current, enabled & & 150 & 350 & $\mu$A & No load; dominated by the buffer \\
-Supply current, disabled & & 0.01 & 1 & $\mu$A & \pin{ena} = 0; maximum at 110\,\textdegree C \\
-Layout area & & 0.10 & 0.12 & mm$^2$ & Standalone block; to be confirmed against the slot size \\
+Supply current, enabled & & 250 & 500 & $\mu$A & No load, code 2048 \\
+Supply current, disabled & & 0.02 & 1 & $\mu$A & \pin{ena} = 0; maximum at 110\,\textdegree C \\
+Layout area & & 0.08 & 0.12 & mm$^2$ & Standalone block; to be confirmed against the slot size \\
 \bottomrule
 \end{tabularx}
 \end{center}
 
-The accuracy targets are set for 10-bit-equivalent linearity ($\pm4$\,LSB at
-12 bits is $\pm1$\,LSB at 10 bits). The buffered INL is specified over codes
-128 to 3967 because a rail-to-rail buffer loses accuracy within about 0.1\,V
-of each supply rail. The unbuffered INL row covers all codes, so the string's
-own linearity is reported separately from the buffer's.
+The enabled current is higher than the 8-bit block's because the output buffer
+now drives a real load: the existing low-power amplifier measured 266\uA{}
+at its bias point in simulation. The area limit is set from the IHP slot
+estimate of about 0.13\,mm$^2$, because the Sky130 slot size is not yet
+published. A full 4,096-resistor string, which would need about 0.2\,mm$^2$
+for the array alone, is excluded by this limit.
 
 %-------------------------------------------------------------------------
 \section{Test plan outline}
@@ -351,11 +421,12 @@ Step & Verifies & Setup & Instrument \\
 1. Alive check & Output follows the code & Write codes 0, 2048, 4095 & Multimeter on \pin{out} \\
 2. Supply current & Enabled and disabled current & Toggle \pin{ena}; read slot supply current through the harness power switch & Ammeter or source-measure unit \\
 3. Transfer curve, buffered & INL, DNL, offset, gain, monotonicity & Step all 4096 codes; read \pin{out} after 10\,ms per code; repeat 3 times and average & Multimeter, script \\
-4. Transfer curve, unbuffered & String-only INL and DNL & \pin{buf\_byp} = 1; same sweep on \pin{out\_unbuf} via shared analog line & Multimeter at high input impedance (10\,G$\Omega$ setting) \\
+4. Transfer curve, core & Core INL and DNL, independent of the buffer & \pin{buf\_byp} = 1; same sweep on \pin{out\_unbuf} via the shared analog line & Multimeter at high input impedance (10\,G$\Omega$ setting) \\
 5. External reference & Ratiometric operation, gain error & \pin{ref\_sel} = 1, \pin{vrefh} from a precision source at 1.0, 2.0 and 3.0\,V; repeat step 3 at selected codes & Multimeter, precision source \\
 6. Supply sensitivity & Gain and offset versus \pin{avdd} & Repeat step 3 at 64 codes for \pin{avdd} = 3.0, 3.3, 3.6\,V & Multimeter \\
-7. Settling time & Settling and wake-up & Alternate codes 128 and 3967 using the harness sequencer, or toggle \pin{ena}; capture the edge & Oscilloscope, 10$\times$ probe \\
-8. Temperature & INL, offset, gain drift & Repeat step 3 at 64 codes at room temperature and at the highest temperature available & Hot plate or chamber with thermocouple \\
+7. Settling and glitch & Settling, wake-up, major-carry glitch & Alternate codes 128 and 3967, and 2047 and 2048, using the harness sequencer, or toggle \pin{ena}; capture the edge & Oscilloscope, 10$\times$ probe \\
+8. Noise & Integrated output noise & Hold code 2048; record 1\,s of samples and compute the standard deviation, or use a spectrum analyser & Multimeter in sampling mode or analyser \\
+9. Temperature & INL, offset, gain drift & Repeat step 3 at 64 codes at room temperature and at the highest temperature available & Hot plate or chamber with thermocouple \\
 \bottomrule
 \end{tabularx}
 \end{center}
@@ -367,8 +438,9 @@ are directly comparable.
 \paragraph{Known limits.} Settling to $\pm0.5$\,LSB (403\,$\mu$V) on a 3.2\,V
 step is below what an oscilloscope resolves directly, so the measured value
 will be settling to about 1\% and the fine settling will be inferred from
-simulation. Without a temperature chamber, drift is reported only at the
-temperatures actually reached.
+simulation. Output noise of tens of microvolts is at the limit of a bench
+multimeter, so a lower bound may be reported. Without a temperature chamber,
+drift is reported only at the temperatures actually reached.
 
 %-------------------------------------------------------------------------
 \section{Verification and deliverables}
@@ -385,7 +457,7 @@ licence.
 Review gate & Date & Deliverables \\
 \midrule
 Proposal review & Week of 23 Nov 2026 & This proposal; public repository created from the template \\
-Schematic and pre-layout simulation & Week of 28 Dec 2026 & Full schematic; CACE testbenches for every row of section~4 across corners and temperature; Monte Carlo INL and DNL over 200 runs \\
+Schematic and pre-layout simulation & Week of 28 Dec 2026 & Chosen architecture with the comparison of candidates A, B and C; full schematic; CACE testbenches for every row of Section~\ref{sec:spec} across corners and temperature; Monte Carlo INL and DNL over 200 runs; fallback decision for the buffered INL \\
 Layout and post-layout simulation & Week of 1 Feb 2027 & Standalone layout; Magic and KLayout DRC clean; Netgen LVS clean; CACE results on the extracted netlist \\
 Final design review & Week of 22 Feb 2027 & Block placed and wired in the slot wrapper; slot-level DRC and LVS; datasheet and test notes in the repository \\
 \bottomrule
@@ -394,15 +466,86 @@ Final design review & Week of 22 Feb 2027 & Block placed and wired in the slot w
 
 \paragraph{Schedule risks and fallbacks.}
 \begin{itemize}
-\item \textbf{Area.} A 4,096-resistor string with its switch matrix is
-  estimated at about 0.10\,mm$^2$. If the Sky130 slot is smaller, the
-  fallback is a segmented string (64 coarse and 64 fine resistors with an
-  interstage buffer), which is much smaller but needs careful offset control
-  to stay monotonic.
-\item \textbf{Buffer.} If the existing op-amp cannot meet the settling or
-  offset targets in this application, the fallback is to specify the
-  buffered output at 10-bit accuracy and rely on the unbuffered path for the
-  12-bit string characterisation.
+\item \textbf{Output buffer.} The two existing amplifiers do not fit as they
+  are: one is too inaccurate for this DAC and the other is too large
+  (Appendix~\ref{app:evidence}). A new or reduced buffer is part of the work
+  plan, and the buffered INL fallback above covers the case where it falls
+  short.
+\item \textbf{Area.} If the Sky130 slot is smaller than the limit, candidate~A
+  or~B with a smaller coarse string is the fallback, at the cost of accuracy
+  margin.
+\item \textbf{Matching.} Resistor and current-source matching is taken from
+  the PDK's own mismatch models. These are model values, not silicon
+  measurements; measured data from earlier test chips will replace them if
+  published.
 \end{itemize}
+
+%-------------------------------------------------------------------------
+\appendix
+\section{Evidence behind the targets}
+\label{app:evidence}
+
+All simulation numbers come from the Sky130A open PDK models run in
+ngspice, or from Monte Carlo models in Python, in the project repository. None
+is a silicon measurement.
+
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{@{}p{3.3cm}LL@{}}
+\toprule
+Observation & Basis & Consequence for this proposal \\
+\midrule
+8-bit block fails its own INL, offset and gain limits
+  & CACE results in its repository: INL up to 4.0\,LSB, offset up to
+    10.2\fsr, gain error up to 4.2\fsr
+  & Limits here are written against the same parameters and tightened in
+    absolute terms \\
+\midrule
+Poly resistor mismatch
+  & PDK model, \pin{res\_xhigh\_po}: $\sigma_R = 3.47\,\%\cdot\mu\text{m} /
+    \sqrt{W L}$, 2000\,$\Omega$/sq
+  & Matching to 0.3\% costs about 134\,$\mu$m$^2$ per unit resistor, about
+    0.011\,mm$^2$ for a 64-resistor string; matching to 0.1\% costs about
+    0.085\,mm$^2$ and is not affordable \\
+\midrule
+Fine section: string versus R-2R
+  & Python Monte Carlo, 200 chips per row, 6 fine bits, ideal coarse stage
+  & At 1\% unit mismatch the R-2R holds DNL $\le$0.5\,LSB in 92\% of chips and
+    DNL 99th percentile is 0.71\,LSB; the fine string keeps DNL below 0.15\,LSB
+    even at 3.5\% mismatch and is always monotonic. This is why DNL is
+    specified at $\pm$1\,LSB \\
+\midrule
+Plain 12-bit R-2R with real switches
+  & ngspice, 37 \pin{res\_xhigh\_po} resistors and 72 5\,V FETs, no
+    mismatch, typical corner
+  & Not monotonic until each leg is shortened by the nominal switch
+    resistance (DNL $-33$\,LSB at the MSB carry, 41 missing codes).
+    Trimmed: DNL $-0.7$ to $+1.4$\,LSB, INL 9\,LSB endpoint (6.5\,LSB best
+    fit), gain error $-0.02\%$, settling 41\,ns for the major carry and
+    364\,ns full scale at 2\,pF, 9\,nV/$\sqrt{\text{Hz}}$ output noise. A
+    plain ladder therefore does not meet $\pm$4\,LSB by itself \\
+\midrule
+Existing follower buffer (8-bit block)
+  & ngspice, schematic netlist, transistor mismatch on, 24 runs
+  & Systematic offset 0.7\,mV at 0\,V rising to 9\,mV at 2.5\,V, collapsing
+    above about 2.8\,V; random offset $\sigma\approx$13 to 15\,mV. Cannot meet
+    a $\pm$10\,mV offset or a 0.1\,V rail margin; this explains the 8-bit
+    block's offset and gain failures \\
+\midrule
+Existing low-power amplifier
+  & Layout and extracted netlist of \pin{lpopamp}
+  & 0.081\,mm$^2$ (444\,$\times$\,182\,$\mu$m) and 266\uA{} at 3.3\,V; nominal
+    offset $-57$\,$\mu$V at 1.65\,V. Mismatch Monte Carlo of its offset not
+    yet completed. Three of them do not fit the area limit; one as the output
+    buffer might \\
+\midrule
+Area reference
+  & Layout bounding box of the 8-bit block
+  & 84.6\,$\times$\,156\,$\mu$m = 0.013\,mm$^2$ for 256 resistors, 510
+    transmission gates and level shifters, about 24\,$\mu$m$^2$ per
+    transmission gate with routing \\
+\bottomrule
+\end{tabularx}
+\end{center}
 
 \end{document}

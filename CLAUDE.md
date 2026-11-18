@@ -91,6 +91,22 @@ row interleaving), seg.py (segmented string with/without leapfrog).
   The 8-bit **current** DAC capture in chipalooza_projects_2
   (firmware/chipalooza_test_idac/) shows backward steps (non-monotonic).
 
+## Update 2026-11-18: spec first, architecture open
+- Decision (user): freeze the SPEC first, choose the architecture afterwards. Candidates: A = 64R coarse string +
+  leapfrog buffers + 64R fine string; B = coarse string + R-2R interpolator (split 6+6 / 5+7 / 7+5 not fixed);
+  C = current-steering (not simulated yet). Items 3 above ("current choice") is therefore no longer a commitment.
+- `proposal/rdac12_proposal.tex` was rewritten (v2) around the spec table, with the 8-bit block as baseline
+  (limits and worst simulated values taken from its CACE yaml/summary) and an evidence appendix. NOT compiled
+  (no LaTeX on host or in the container): build it with `pdflatex` twice or on Overleaf.
+- Spec values proposed (12 bit, 3.3 V, 100 kohm || 30 pF load): DNL +-1 LSB, INL +-4 LSB buffered (codes 128..3967) /
+  +-3 LSB core, offset +-10 mV, gain +-1 %FS, linear range 0.1..avdd-0.1 V, settling 5/20 us typ/max, noise 20/50 uV rms,
+  Idd 250/500 uA enabled (worse than the 8-bit block; explained in the text), 1 uA disabled, area <= 0.12 mm^2.
+  Fallback if buffered INL fails at the schematic gate: re-specify at +-8 LSB, keep DNL, core INL carries the 12-bit claim.
+- Evidence gaps: lpopamp offset Monte Carlo unfinished; no current-steering evaluation; all numbers are PDK-model
+  simulations, none silicon. See docs/findings.md and docs/r2r12_results.md.
+- 8-bit baseline facts: limits INL/DNL +-2 LSB, offset -2..+1 %FS, gain +-2 %FS, Idd typ 170 / max 250 uA;
+  simulated worst INL 4.0 LSB (1.56 %FS), offset 10.2 %FS, gain 4.2 %FS; load 100 Mohm / 100 fF; area 0.0132 mm^2.
+
 ## Open questions (draft forum post exists; ask before finalising specs)
 1. Sky130 resistor mismatch coefficient for res_high_po / res_xhigh_po /
    res_generic_po; is per-instance resistor Monte Carlo fixed (open_pdks #445)?
