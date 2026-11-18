@@ -104,6 +104,9 @@ row interleaving), seg.py (segmented string with/without leapfrog).
   Fallback if buffered INL fails at the schematic gate: re-specify at +-8 LSB, keep DNL, core INL carries the 12-bit claim.
 - Evidence gaps: lpopamp offset Monte Carlo unfinished; no current-steering evaluation; all numbers are PDK-model
   simulations, none silicon. See docs/findings.md and docs/r2r12_results.md.
+- Candidate C (current steering) reading notes and first-pass analysis: `docs/design_exploration.md`. The ICAPC 2023 paper
+  (DOI 10.1109/ICAPC61546.2023.00090) could NOT be fetched (IEEE Xplore empty page); ask the user for abstract/figures.
+  ADI tutorial (Mercer, wiki.analog.com cmos-dac-chapter) was read. Main C risks: output range vs headroom, gain vs bias/R spread.
 - 8-bit baseline facts: limits INL/DNL +-2 LSB, offset -2..+1 %FS, gain +-2 %FS, Idd typ 170 / max 250 uA;
   simulated worst INL 4.0 LSB (1.56 %FS), offset 10.2 %FS, gain 4.2 %FS; load 100 Mohm / 100 fF; area 0.0132 mm^2.
 
