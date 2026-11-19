@@ -30,6 +30,14 @@ export DESIGNS=$HOME/github/chiplooza/chiplooza_dac    # the scripts mount $DESI
 Inside, the repo is at `/foss/designs`; the PDK is at `$PDK_ROOT/sky130A`. (`scripts/dk.sh` does its own mount, so it does not need `DESIGNS`.)
 
 ## 2. Open and edit a schematic (xschem GUI)
+Fastest way (no image pull, goes straight through WSLg; first window can take 30 to 40 s):
+```bash
+cd ~/github/chiplooza/chiplooza_dac
+scripts/gui.sh                      # opens r2r12/r2r12.sch
+scripts/gui.sh buffers/follower_mc ../../ref/sky130_ef_ip__samplehold/xschem/follower_amp.sch   # any other schematic
+```
+`start_x.sh` runs a silent `docker pull` first, which can take very long; if it hangs, Ctrl+C it and use `scripts/gui.sh`.
+The older route, if you want a full container with a terminal:
 ```bash
 export DESIGNS=$HOME/github/chiplooza/chiplooza_dac
 cd ~/iic-osic-tools && ./start_x.sh           # a terminal opens inside the container; there:
