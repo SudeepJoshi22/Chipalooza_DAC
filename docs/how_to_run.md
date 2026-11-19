@@ -23,15 +23,17 @@ load IHP libraries. Set it only for xschem, as below.
 **B. Interactive shell or GUI**
 ```bash
 cd ~/iic-osic-tools
+export DESIGNS=$HOME/github/chiplooza/chiplooza_dac    # the scripts mount $DESIGNS at /foss/designs (default: ~/eda/designs)
 ./start_shell.sh          # terminal inside the container (no GUI)
-./start_x.sh              # GUI over X11 (WSLg works)     |  ./start_vnc.sh  -> browser desktop
+./start_x.sh              # GUI over X11 (WSLg should work; not tested here)  |  ./start_vnc.sh  -> browser desktop
 ```
-Inside, your repo is wherever you mounted it (check the script's `-v` line); the PDK is at `$PDK_ROOT/sky130A`.
+Inside, the repo is at `/foss/designs`; the PDK is at `$PDK_ROOT/sky130A`. (`scripts/dk.sh` does its own mount, so it does not need `DESIGNS`.)
 
 ## 2. Open and edit a schematic (xschem GUI)
 ```bash
-./start_x.sh                                  # then, in the container terminal:
-cd /foss/designs/r2r12        # path may differ, see the mount
+export DESIGNS=$HOME/github/chiplooza/chiplooza_dac
+cd ~/iic-osic-tools && ./start_x.sh           # a terminal opens inside the container; there:
+cd /foss/designs/r2r12
 PDK=sky130A xschem r2r12.sch
 ```
 Keys: `Insert` place part, `w` wire, `q` edit properties, `m` move, `c` copy, `Del` delete, `f` zoom full,
