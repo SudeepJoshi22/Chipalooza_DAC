@@ -1,0 +1,449 @@
+<title>DAC Measurement Explorer</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap">
+<style>
+/* Layout: lab-notebook pages; each tab = controls rail + chart stack + equation table. Bench-instrument palette: paper, ink, scope trace. */
+:root{
+  --bg:#f2f4f6; --panel:#ffffff; --ink:#15222c; --muted:#5a6a77; --line:#d5dce2; --soft:#e9eef2;
+  --accent:#0a6d8c; --trace:#c2410c; --ideal:#8796a3; --band:rgba(10,109,140,.10);
+  --ok:#17784a; --bad:#b42318; --warn:#9a5b00;
+  --f-display:"Space Grotesk",system-ui,sans-serif; --f-body:"IBM Plex Sans",system-ui,sans-serif; --f-mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0e1418; --panel:#151f26; --ink:#e3eaef; --muted:#93a3af; --line:#27343d; --soft:#1b262e;
+  --accent:#4cc0de; --trace:#ff8a4c; --ideal:#71828f; --band:rgba(76,192,222,.12);
+  --ok:#48c58b; --bad:#ff7b6b; --warn:#f0b04a; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0e1418; --panel:#151f26; --ink:#e3eaef; --muted:#93a3af; --line:#27343d; --soft:#1b262e;
+  --accent:#4cc0de; --trace:#ff8a4c; --ideal:#71828f; --band:rgba(76,192,222,.12);
+  --ok:#48c58b; --bad:#ff7b6b; --warn:#f0b04a; color-scheme:dark}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.55;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 48px}
+.wrap{max-width:1180px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+h1,h2,h3{font-family:var(--f-display);font-weight:600;text-wrap:balance;margin:0}
+h1{font-size:1.9rem;letter-spacing:-.01em} h2{font-size:1.25rem} h3{font-size:1rem}
+p{margin:0;max-width:72ch} .muted{color:var(--muted)} code,.mono{font-family:var(--f-mono);font-size:.88em}
+header{display:flex;flex-direction:column;gap:8px}
+.lede{color:var(--muted)}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;border-bottom:1px solid var(--line);padding-bottom:0}
+.tabs button{font:500 .95rem var(--f-body);color:var(--muted);background:none;border:0;border-bottom:2px solid transparent;
+  padding:8px 12px;cursor:pointer;margin-bottom:-1px}
+.tabs button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--accent)}
+.tabs button:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.grid{display:grid;grid-template-columns:290px minmax(0,1fr);gap:18px;align-items:start}
+@media (max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+.rail{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px;display:flex;flex-direction:column;gap:12px}
+.ctl{display:flex;flex-direction:column;gap:3px}
+.ctl label{display:flex;justify-content:space-between;gap:8px;font-size:.86rem;color:var(--muted)}
+.ctl label b{font-family:var(--f-mono);font-weight:500;color:var(--ink);font-variant-numeric:tabular-nums}
+.ctl input[type=range]{width:100%;accent-color:var(--accent)}
+select,input[type=number]{font:inherit;color:var(--ink);background:var(--soft);border:1px solid var(--line);border-radius:6px;padding:6px 8px;width:100%}
+.btn{font:500 .9rem var(--f-body);color:var(--ink);background:var(--soft);border:1px solid var(--line);border-radius:6px;padding:7px 10px;cursor:pointer}
+.btn:hover{border-color:var(--accent)}
+.note{font-size:.82rem;color:var(--muted)}
+.stack{display:flex;flex-direction:column;gap:14px;min-width:0}
+.fig{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px 12px 8px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.fig .cap{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:baseline}
+.fig .cap span{font-size:.84rem;color:var(--muted)}
+canvas{width:100%;height:240px;display:block}
+canvas.tall{height:280px}
+.tblwrap{overflow-x:auto;background:var(--panel);border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:.9rem}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;font-size:.8rem;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);background:var(--soft)}
+tr:last-child td{border-bottom:0}
+td.eq{font-family:var(--f-mono);font-size:.82rem;white-space:nowrap}
+td.val{font-family:var(--f-mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+.chip{display:inline-block;font:500 .75rem var(--f-mono);padding:2px 7px;border-radius:999px;border:1px solid currentColor;white-space:nowrap}
+.chip.ok{color:var(--ok)} .chip.bad{color:var(--bad)} .chip.warn{color:var(--warn)} .chip.na{color:var(--muted)}
+.carries{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px}
+@media (max-width:620px){.carries{grid-template-columns:repeat(6,minmax(0,1fr))}}
+.carry{background:var(--soft);border-radius:6px;padding:5px 4px;text-align:center;font-family:var(--f-mono);font-size:.74rem;font-variant-numeric:tabular-nums}
+.carry i{display:block;font-style:normal;color:var(--muted);font-size:.7rem}
+.carry.bad{color:var(--bad)} .carry.warn{color:var(--warn)}
+.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.kv div{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+.kv small{display:block;color:var(--muted);font-size:.78rem;text-transform:uppercase;letter-spacing:.05em}
+.kv strong{font:500 1.15rem var(--f-mono);font-variant-numeric:tabular-nums}
+.section{display:flex;flex-direction:column;gap:12px}
+.levels{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+.level{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px 14px;display:flex;flex-direction:column;gap:4px}
+.level h3{font-size:.95rem}
+.src{font-size:.8rem;color:var(--muted)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<div class="wrap">
+<header>
+  <h1>DAC Measurement Explorer</h1>
+  <p class="lede">What the three testbenches in <code>r2r12/</code> measure, the exact equations <code>analyze.py</code> uses, and how much each number matters in a 12-bit DAC. Move the sliders: every number and plot recomputes with the same formulas as the analysis script. Reference values come from our own ngspice runs of the 12-bit R-2R (sky130, tt, 27&nbsp;&deg;C, 3.3&nbsp;V).</p>
+  <p class="mono muted">1 LSB = V<sub>ref</sub> / 2<sup>12</sup> = 3.3 V / 4096 = 0.8057 mV</p>
+</header>
+
+<nav class="tabs" role="tablist" aria-label="Sections">
+  <button role="tab" id="tab-static" aria-controls="p-static" data-v="static">Static (DC sweep)</button>
+  <button role="tab" id="tab-transient" aria-controls="p-transient" data-v="transient">Transient</button>
+  <button role="tab" id="tab-ac" aria-controls="p-ac" data-v="ac">AC and noise</button>
+  <button role="tab" id="tab-levels" aria-controls="p-levels" data-v="levels">Why it matters</button>
+</nav>
+
+<!-- ============================ STATIC ============================ -->
+<section id="p-static" class="section" role="tabpanel" aria-labelledby="tab-static">
+  <p><b>Testbench:</b> <code>tb.py static</code> sweeps the code 0&hellip;4095 with <code>.dc</code>; each code is a separate steady-state solve, and <code>v(out)</code> is saved per code. Everything on this tab is computed from that list of 4096 voltages.</p>
+  <div class="grid">
+    <div class="rail">
+      <div class="ctl"><label for="preset">Start from</label>
+        <select id="preset">
+          <option value="ideal">Ideal DAC</option>
+          <option value="r2r_raw">R-2R, untrimmed (shaped like our sim)</option>
+          <option value="r2r_trim" selected>R-2R, trimmed (shaped like our sim)</option>
+          <option value="string">Resistor string (tiny DNL, bow INL)</option>
+          <option value="mismatch">Random mismatch, 1 % per unit</option>
+        </select></div>
+      <div class="ctl"><label for="s_off">Offset <b id="o_off"></b></label><input type="range" id="s_off" min="-20" max="20" step="0.1"></div>
+      <div class="ctl"><label for="s_gain">Gain error <b id="o_gain"></b></label><input type="range" id="s_gain" min="-2" max="2" step="0.01"></div>
+      <div class="ctl"><label for="s_bow">INL bow (peak) <b id="o_bow"></b></label><input type="range" id="s_bow" min="-12" max="12" step="0.1"></div>
+      <div class="ctl"><label for="s_eps">Ladder ratio error &epsilon; <b id="o_eps"></b></label><input type="range" id="s_eps" min="-1.5" max="1.5" step="0.005"></div>
+      <div class="ctl"><label for="s_sig">Unit mismatch &sigma;<sub>u</sub> <b id="o_sig"></b></label><input type="range" id="s_sig" min="0" max="5" step="0.05"></div>
+      <button class="btn" id="b_chip" type="button">New random chip</button>
+      <div class="ctl"><label for="s_zc">Zoom: centre code <b id="o_zc"></b></label><input type="range" id="s_zc" min="0" max="4095" step="1"></div>
+      <div class="ctl"><label for="s_zw">Zoom: codes shown <b id="o_zw"></b></label><input type="range" id="s_zw" min="8" max="64" step="2"></div>
+      <p class="note">Model: V[k] = LSB&middot;(1+gain)&middot;&Sigma; b<sub>i</sub>&middot;w<sub>i</sub> + offset + bow&middot;4x(1&minus;x). Bit weights w<sub>i</sub> = 2048&middot;(&frac12;(1+&epsilon;))<sup>11&minus;i</sup>&middot;(1 + &sigma;<sub>u</sub>&middot;r<sub>i</sub>/&radic;2<sup>i</sup>), r<sub>i</sub> random normal. &epsilon; mimics switch resistance in the legs; &sigma;<sub>u</sub> is unit-element mismatch.</p>
+    </div>
+    <div class="stack">
+      <div class="fig"><div class="cap"><h3>Staircase, zoomed</h3><span>ideal steps dashed, this DAC solid</span></div><canvas id="c_stair"></canvas></div>
+      <div class="fig"><div class="cap"><h3>INL against code</h3><span>shaded: proposal limit &plusmn;4 LSB</span></div><canvas id="c_inl"></canvas></div>
+      <div class="fig"><div class="cap"><h3>DNL against code</h3><span>shaded: &plusmn;1 LSB; below &minus;1 a code is missing</span></div><canvas id="c_dnl"></canvas></div>
+      <div class="fig"><div class="cap"><h3>DNL at each major carry</h3><span>code 2<sup>b</sup>&minus;1 &rarr; 2<sup>b</sup>: shows which bit weight is wrong</span></div><div class="carries" id="carries"></div></div>
+    </div>
+  </div>
+  <div class="tblwrap"><table>
+    <thead><tr><th>Measure</th><th>Equation, with this DAC's numbers</th><th>Value</th><th>Proposal limit</th><th></th></tr></thead>
+    <tbody id="t_static"></tbody></table></div>
+  <p class="note">Our ngspice result for the trimmed R-2R (all 4096 codes): offset &minus;5.09 mV, gain error &minus;0.024 %, INL 9.18 LSB endpoint / 6.46 best fit, DNL &minus;0.69 / +1.41, monotonic, 0 missing codes. The proposal limits apply to the final buffered DAC over codes 128&ndash;3967; this page, like <code>analyze.py</code> today, fits over all codes.</p>
+</section>
+
+<!-- ============================ TRANSIENT ============================ -->
+<section id="p-transient" class="section" role="tabpanel" aria-labelledby="tab-transient" hidden>
+  <p><b>Testbench:</b> <code>tb.py tran</code> holds code A, then at 20 ns switches every bit to code B with 200 ps edges. Bits that turn off switch first and bits that turn on switch <i>skew</i> later, the worst case for a glitch. <code>v(out)</code> is saved against time.</p>
+  <div class="grid">
+    <div class="rail">
+      <div class="ctl"><label for="t_step">Code step</label>
+        <select id="t_step">
+          <option value="2047,2048">2047 &rarr; 2048 (major carry)</option>
+          <option value="0,4095">0 &rarr; 4095 (full scale)</option>
+          <option value="1023,1024">1023 &rarr; 1024</option>
+          <option value="2048,2047">2048 &rarr; 2047 (carry, downward)</option>
+        </select></div>
+      <div class="ctl"><label for="s_R">Output resistance R<sub>out</sub> <b id="o_R"></b></label><input type="range" id="s_R" min="1" max="100" step="0.1"></div>
+      <div class="ctl"><label for="s_C">Load capacitance C <b id="o_C"></b></label><input type="range" id="s_C" min="0.5" max="40" step="0.1"></div>
+      <div class="ctl"><label for="s_skew">Bit skew <b id="o_skew"></b></label><input type="range" id="s_skew" min="0" max="1000" step="10"></div>
+      <p class="note">First-order model: the output is the ideal DAC level seen through one RC pole, &tau; = R<sub>out</sub>&middot;C. During the skew the DAC briefly outputs the code made of the bits common to A and B (A AND B). R-2R output resistance is R = 20 k&Omega; for every code.</p>
+    </div>
+    <div class="stack">
+      <div class="kv" id="kv_tr"></div>
+      <div class="fig"><div class="cap"><h3>Output voltage around the step</h3><span>ideal input (thin) and output (thick), mV</span></div><canvas id="c_tv"></canvas></div>
+      <div class="fig"><div class="cap"><h3>Settling error, log scale</h3><span>|v &minus; v<sub>final</sub>| in LSB; settled when it stays below 0.5 LSB</span></div><canvas id="c_terr"></canvas></div>
+    </div>
+  </div>
+  <div class="tblwrap"><table>
+    <thead><tr><th>Measure</th><th>How analyze.py computes it</th><th>Hand estimate (this model)</th><th>Value</th></tr></thead>
+    <tbody id="t_tr"></tbody></table></div>
+  <p class="note">Our ngspice results (2 pF, 100 ps skew): 2047&rarr;2048 settles in 41 ns with a 5.58 LSB glitch peak; 0&rarr;4095 settles in 364 ns. The model reproduces the full-scale settling (about 360 ns) and the glitch size (about 5 LSB). It overestimates the recovery after the carry glitch (about 100 ns against 41 ns), because the real ladder is not a single pole.</p>
+</section>
+
+<!-- ============================ AC ============================ -->
+<section id="p-ac" class="section" role="tabpanel" aria-labelledby="tab-ac" hidden>
+  <p><b>Testbench:</b> <code>tb.py ac</code> holds a code and runs small-signal analyses: a 1 A AC test current into <code>out</code> gives |Z<sub>out</sub>| directly; 1 V AC on <code>vref</code> gives the reference-to-output transfer; 1 V AC on <code>vdd</code> gives supply rejection; <code>.noise</code> gives the output noise spectrum.</p>
+  <div class="grid">
+    <div class="rail">
+      <div class="ctl"><label for="a_R">Output resistance R <b id="o_aR"></b></label><input type="range" id="a_R" min="1" max="200" step="0.1"></div>
+      <div class="ctl"><label for="a_C">Load capacitance C <b id="o_aC"></b></label><input type="range" id="a_C" min="0.5" max="40" step="0.1"></div>
+      <div class="ctl"><label for="a_code">Code <b id="o_acode"></b></label><input type="range" id="a_code" min="0" max="4095" step="1"></div>
+      <div class="ctl"><label for="a_T">Temperature <b id="o_aT"></b></label><input type="range" id="a_T" min="-40" max="125" step="1"></div>
+      <div class="ctl"><label for="a_psrr">Supply rejection vdd&rarr;out <b id="o_apsrr"></b></label><input type="range" id="a_psrr" min="-100" max="0" step="0.5"></div>
+      <div class="ctl"><label for="a_rip">Ripple on vdd <b id="o_arip"></b></label><input type="range" id="a_rip" min="0" max="100" step="1"></div>
+      <p class="note">Dots on the plots are our ngspice results (code 2048, 2 pF). The noise model is thermal noise only; the simulation also shows 1/f noise below about 1 kHz, from the switch transistors.</p>
+    </div>
+    <div class="stack">
+      <div class="kv" id="kv_ac"></div>
+      <div class="fig"><div class="cap"><h3>Output impedance |Z<sub>out</sub>|</h3><span>ohm against Hz</span></div><canvas id="c_z"></canvas></div>
+      <div class="fig"><div class="cap"><h3>Reference to output |v<sub>out</sub>/v<sub>ref</sub>|</h3><span>sets bandwidth and multiplying-DAC use</span></div><canvas id="c_h"></canvas></div>
+      <div class="fig"><div class="cap"><h3>Output noise density</h3><span>nV/&radic;Hz against Hz</span></div><canvas id="c_n"></canvas></div>
+    </div>
+  </div>
+  <div class="tblwrap"><table>
+    <thead><tr><th>Measure</th><th>Equation, with these numbers</th><th>Value</th><th>Our ngspice result</th></tr></thead>
+    <tbody id="t_ac"></tbody></table></div>
+</section>
+
+<!-- ============================ LEVELS ============================ -->
+<section id="p-levels" class="section" role="tabpanel" aria-labelledby="tab-levels" hidden>
+  <p>Each number matters at four levels at once: what the <b>user</b> of the DAC notices, which <b>architecture</b> choice decides it, which <b>circuit or layout</b> knob moves it, and how it is <b>measured</b> on the bench. The table puts them side by side with our current result and the proposal limit.</p>
+  <div class="levels">
+    <div class="level"><h3>Must never fail</h3><p>Monotonicity and DNL &ge; &minus;1 LSB. A code that goes backwards breaks every control loop and SAR ADC that uses the DAC; it cannot be calibrated away.</p></div>
+    <div class="level"><h3>Defines the resolution claim</h3><p>INL and DNL against the LSB. &plusmn;4 LSB INL at 12 bits is &plusmn;1 LSB at 10 bits: a 12-bit DAC with 10-bit linearity.</p></div>
+    <div class="level"><h3>Often trimmed by the user</h3><p>Offset and gain error are straight-line errors. A system can measure two points and correct them in software; INL cannot be corrected that simply.</p></div>
+    <div class="level"><h3>Sets speed and cleanliness</h3><p>Settling time limits the update rate; glitch and noise decide whether waveforms and references are clean. Noise should stay well below 1 LSB rms.</p></div>
+  </div>
+  <div class="tblwrap"><table>
+    <thead><tr><th>Measure</th><th>User sees</th><th>Architecture decides</th><th>Circuit / layout knob</th><th>Bench test</th><th>Ours (R-2R sim)</th><th>Proposal</th></tr></thead>
+    <tbody id="t_levels"></tbody></table></div>
+  <p class="note">"Ours" is the plain 12-bit R-2R in <code>r2r12/</code>, unbuffered, nominal. The proposal targets the final buffered block, whose architecture is not chosen yet; several limits (load, settling) assume a buffer this R-2R does not have.</p>
+</section>
+</div>
+
+<script>
+(function(){
+"use strict";
+const N=12, M=4096, VREF=3.3, LSB=VREF/M, kB=1.380649e-23;
+const $=id=>document.getElementById(id);
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const fmt=(v,d=2)=>(Number.isFinite(v)?v.toFixed(d):"—");
+const sfmt=(v,d=2)=>(v>=0?"+":"")+fmt(v,d);
+function eng(v,unit,d=3){const a=Math.abs(v);const s=[[1e9,"G"],[1e6,"M"],[1e3,"k"],[1,""],[1e-3,"m"],[1e-6,"µ"],[1e-9,"n"],[1e-12,"p"]];
+  for(const [m,p] of s){if(a>=m*0.9995||m===1e-12)return (v/m).toPrecision(d)+" "+p+unit;}return v+" "+unit;}
+
+/* ---------------- random numbers (seeded, repeatable) ---------------- */
+let seed=7;
+function mulberry(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+function normals(n,s){const r=mulberry(s);const out=[];for(let i=0;i<n;i++){const u=Math.max(r(),1e-12),v=r();out.push(Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v));}return out;}
+
+/* ---------------- tiny canvas chart ---------------- */
+function niceTicks(lo,hi,n=5){const span=hi-lo||1;const raw=span/n;const p=Math.pow(10,Math.floor(Math.log10(raw)));const m=raw/p;
+  const step=(m<1.5?1:m<3?2:m<7?5:10)*p;const t=[];for(let v=Math.ceil(lo/step)*step;v<=hi+step*1e-9;v+=step)t.push(Math.abs(v)<step*1e-9?0:v);return t;}
+function chart(cv,o){
+  const dpr=window.devicePixelRatio||1, W=cv.clientWidth, H=cv.clientHeight;
+  if(!W||!H)return; cv.width=W*dpr; cv.height=H*dpr; const g=cv.getContext("2d"); g.setTransform(dpr,0,0,dpr,0,0); g.clearRect(0,0,W,H);
+  const ml=58,mr=14,mt=12,mb=36, pw=W-ml-mr, ph=H-mt-mb;
+  const tx=v=>o.xlog?Math.log10(v):v, ty=v=>o.ylog?Math.log10(v):v;
+  const X0=tx(o.xmin),X1=tx(o.xmax),Y0=ty(o.ymin),Y1=ty(o.ymax);
+  const X=v=>ml+(tx(v)-X0)/(X1-X0)*pw, Y=v=>mt+ph-(ty(v)-Y0)/(Y1-Y0)*ph;
+  const ink=css("--ink"),muted=css("--muted"),line=css("--line");
+  g.font="11px "+css("--f-mono"); g.lineWidth=1;
+  // bands
+  (o.bands||[]).forEach(b=>{g.fillStyle=b.color||css("--band");const y0=Y(Math.min(b.y1,o.ymax)),y1=Y(Math.max(b.y0,o.ymin));g.fillRect(ml,y0,pw,y1-y0);});
+  // grid + ticks
+  const xt=o.xlog?decades(o.xmin,o.xmax):niceTicks(o.xmin,o.xmax,o.xn||6), yt=o.ylog?decades(o.ymin,o.ymax):niceTicks(o.ymin,o.ymax,5);
+  g.strokeStyle=line; g.fillStyle=muted;
+  xt.forEach(v=>{const x=X(v);g.beginPath();g.moveTo(x,mt);g.lineTo(x,mt+ph);g.stroke();g.textAlign="center";g.fillText(o.xfmt?o.xfmt(v):String(+v.toPrecision(6)),x,mt+ph+14);});
+  yt.forEach(v=>{const y=Y(v);g.beginPath();g.moveTo(ml,y);g.lineTo(ml+pw,y);g.stroke();g.textAlign="right";g.fillText(o.yfmt?o.yfmt(v):String(+v.toPrecision(6)),ml-6,y+4);});
+  g.textAlign="center"; g.fillText(o.xlabel||"",ml+pw/2,H-4);
+  g.save();g.translate(12,mt+ph/2);g.rotate(-Math.PI/2);g.fillText(o.ylabel||"",0,0);g.restore();
+  g.save(); g.beginPath(); g.rect(ml,mt,pw,ph); g.clip();
+  (o.hlines||[]).forEach(h=>{g.strokeStyle=h.color||muted;g.setLineDash(h.dash||[4,4]);g.beginPath();g.moveTo(ml,Y(h.y));g.lineTo(ml+pw,Y(h.y));g.stroke();g.setLineDash([]);
+    if(h.label){g.fillStyle=h.color||muted;g.textAlign="left";g.fillText(h.label,ml+6,Y(h.y)-4);}});
+  (o.vlines||[]).forEach(h=>{g.strokeStyle=h.color||muted;g.setLineDash(h.dash||[4,4]);g.beginPath();g.moveTo(X(h.x),mt);g.lineTo(X(h.x),mt+ph);g.stroke();g.setLineDash([]);
+    if(h.label){g.fillStyle=h.color||muted;g.textAlign="left";g.fillText(h.label,X(h.x)+4,mt+12);}});
+  (o.series||[]).forEach(s=>{g.strokeStyle=s.color;g.lineWidth=s.width||1.5;g.setLineDash(s.dash||[]);g.beginPath();let first=true;
+    for(let i=0;i<s.x.length;i++){const xv=s.x[i],yv=s.y[i];if(!Number.isFinite(yv)||(o.ylog&&yv<=0)||(o.xlog&&xv<=0)){first=true;continue;}
+      const x=X(xv),y=Y(Math.max(Math.min(yv,o.ymax*10+1e9),-1e12));
+      if(first){g.moveTo(x,y);first=false;}else if(s.step){g.lineTo(x,Y(s.y[i-1]));g.lineTo(x,y);}else g.lineTo(x,y);}
+    if(s.step&&s.x.length){g.lineTo(X(s.x[s.x.length-1]+(s.stepw||1)),Y(s.y[s.y.length-1]));}
+    g.stroke();g.setLineDash([]);g.lineWidth=1;});
+  (o.points||[]).forEach(p=>{g.fillStyle=p.color||ink;g.beginPath();g.arc(X(p.x),Y(p.y),3.5,0,2*Math.PI);g.fill();});
+  g.restore();
+  // legend
+  const lg=(o.legend||[]); let ly=mt+14; g.textAlign="right";
+  lg.forEach(l=>{g.fillStyle=l.color;g.fillRect(ml+pw-10,ly-7,8,8);g.fillStyle=ink;g.fillText(l.text,ml+pw-14,ly);ly+=15;});
+}
+function decades(a,b){const t=[];for(let e=Math.floor(Math.log10(a));e<=Math.ceil(Math.log10(b));e++){const v=Math.pow(10,e);if(v>=a*0.999&&v<=b*1.001)t.push(v);}return t;}
+const hz=v=>v>=1e9?(v/1e9)+"G":v>=1e6?(v/1e6)+"M":v>=1e3?(v/1e3)+"k":String(v);
+
+/* ============================ STATIC ============================ */
+const PRESETS={
+  ideal:{off:0,gain:0,bow:0,eps:0,sig:0},
+  r2r_raw:{off:4.1,gain:-0.58,bow:0,eps:0.8,sig:0},
+  r2r_trim:{off:-5.1,gain:0,bow:-8,eps:-0.034,sig:0},
+  string:{off:0,gain:0,bow:1.5,eps:0,sig:0},
+  mismatch:{off:0,gain:0,bow:0,eps:0,sig:1}
+};
+const sv={off:$("s_off"),gain:$("s_gain"),bow:$("s_bow"),eps:$("s_eps"),sig:$("s_sig")};
+function applyPreset(k){const p=PRESETS[k];for(const n in sv)sv[n].value=p[n];}
+function staticModel(){
+  const off=+sv.off.value*1e-3, gain=+sv.gain.value/100, bow=+sv.bow.value, eps=+sv.eps.value/100, sig=+sv.sig.value/100;
+  const r=normals(N,seed); const w=[];
+  for(let i=0;i<N;i++){w.push(2048*Math.pow(0.5*(1+eps),11-i)*(1+sig*r[i]/Math.sqrt(Math.pow(2,i))));}
+  const V=new Float64Array(M);
+  for(let k=0;k<M;k++){let s=0;for(let i=0;i<N;i++)if((k>>i)&1)s+=w[i];const x=k/(M-1);V[k]=LSB*(1+gain)*s+off+bow*LSB*4*x*(1-x);}
+  return V;
+}
+function staticMetrics(V){
+  // identical definitions to r2r12/analyze.py static_metrics()
+  const n=V.length; let sx=0,sy=0; for(let k=0;k<n;k++){sx+=k;sy+=V[k];} const mx=sx/n,my=sy/n;
+  let sxy=0,sxx=0; for(let k=0;k<n;k++){sxy+=(k-mx)*(V[k]-my);sxx+=(k-mx)*(k-mx);}
+  const p1=sxy/sxx, p0=my-p1*mx;
+  const lsbEp=(V[n-1]-V[0])/(n-1);
+  const inlEp=new Float64Array(n), inlBf=new Float64Array(n), dnl=new Float64Array(n-1);
+  let iEp=0,iBf=0,iPos=-1e9,iNeg=1e9,dmin=1e9,dmax=-1e9,mono=true,miss=0;
+  for(let k=0;k<n;k++){inlEp[k]=(V[k]-(V[0]+lsbEp*k))/lsbEp;inlBf[k]=(V[k]-(p0+p1*k))/p1;
+    iEp=Math.max(iEp,Math.abs(inlEp[k]));iBf=Math.max(iBf,Math.abs(inlBf[k]));iPos=Math.max(iPos,inlEp[k]);iNeg=Math.min(iNeg,inlEp[k]);}
+  for(let k=0;k<n-1;k++){const d=(V[k+1]-V[k])/lsbEp-1;dnl[k]=d;dmin=Math.min(dmin,d);dmax=Math.max(dmax,d);if(V[k+1]-V[k]<=0)mono=false;if(d<=-1)miss++;}
+  const carries=[];for(let b=0;b<N;b++)carries.push(dnl[Math.pow(2,b)-1]);
+  return {p0,p1,lsbEp,inlEp,inlBf,dnl,iEp,iBf,iPos,iNeg,dmin,dmax,mono,miss,carries,v0:V[0],vN:V[n-1]};
+}
+function chipFor(ok,warn){return ok?'<span class="chip ok">within</span>':warn?'<span class="chip warn">close</span>':'<span class="chip bad">outside</span>';}
+function renderStatic(){
+  $("o_off").textContent=sfmt(+sv.off.value,1)+" mV"; $("o_gain").textContent=sfmt(+sv.gain.value,2)+" %";
+  $("o_bow").textContent=sfmt(+sv.bow.value,1)+" LSB"; $("o_eps").textContent=sfmt(+sv.eps.value,3)+" %"; $("o_sig").textContent=fmt(+sv.sig.value,2)+" %";
+  const zc=+$("s_zc").value, zw=+$("s_zw").value; $("o_zc").textContent=zc; $("o_zw").textContent=zw;
+  const V=staticModel(), m=staticMetrics(V);
+  const trace=css("--trace"),ideal=css("--ideal"),accent=css("--accent"),bad=css("--bad");
+  // staircase
+  const a=Math.max(0,Math.min(M-zw,zc-zw/2)), xs=[],yi=[],ya=[];
+  for(let k=a;k<a+zw;k++){xs.push(k);yi.push(k*LSB*1e3);ya.push(V[k]*1e3);}
+  const lo=Math.min(...yi,...ya),hi=Math.max(...yi,...ya),pad=(hi-lo)*0.08+0.2;
+  chart($("c_stair"),{xmin:a,xmax:a+zw,ymin:lo-pad,ymax:hi+pad,xlabel:"code",ylabel:"vout (mV)",
+    series:[{x:xs,y:yi,color:ideal,dash:[5,4],step:true},{x:xs,y:ya,color:trace,width:2,step:true}],
+    legend:[{text:"ideal",color:ideal},{text:"this DAC",color:trace}]});
+  // INL
+  const all=Array.from({length:M},(_,k)=>k);
+  const lim=Math.max(5,Math.ceil(Math.max(m.iEp,m.iBf)*1.15));
+  chart($("c_inl"),{xmin:0,xmax:M-1,ymin:-lim,ymax:lim,xlabel:"code",ylabel:"INL (LSB)",bands:[{y0:-4,y1:4}],
+    series:[{x:all,y:Array.from(m.inlBf),color:accent,width:1.2},{x:all,y:Array.from(m.inlEp),color:trace,width:1.6}],
+    legend:[{text:"endpoint fit",color:trace},{text:"best fit",color:accent}]});
+  // DNL
+  const dlo=Math.min(-1.6,m.dmin*1.1),dhi=Math.max(1.6,m.dmax*1.1);
+  chart($("c_dnl"),{xmin:0,xmax:M-1,ymin:dlo,ymax:dhi,xlabel:"code",ylabel:"DNL (LSB)",bands:[{y0:-1,y1:1}],
+    hlines:[{y:-1,color:bad,label:"missing code below this line"}],
+    series:[{x:all.slice(0,M-1),y:Array.from(m.dnl),color:trace,width:1}]});
+  // carries
+  $("carries").innerHTML=m.carries.map((d,b)=>{const c=Math.abs(d)>1?"bad":Math.abs(d)>0.5?"warn":"";return '<div class="carry '+c+'"><i>bit '+b+'</i>'+sfmt(d,2)+'</div>';}).join("");
+  // table
+  const offmV=m.p0*1e3, gainPct=(m.p1/LSB-1)*100;
+  const rows=[
+    ["Ideal LSB","LSB = Vref / 2^12 = 3.3 / 4096", fmt(LSB*1e3,4)+" mV","",""],
+    ["Endpoint LSB","LSB_ep = (V[4095] − V[0]) / 4095 = ("+fmt(m.vN,5)+" − "+fmt(m.v0,5)+") / 4095", fmt(m.lsbEp*1e3,4)+" mV","",""],
+    ["Best-fit line","least squares: V[k] ≈ p1·k + p0;  p1 = "+fmt(m.p1*1e3,5)+" mV/code", "p0 = "+fmt(m.p0*1e3,3)+" mV","",""],
+    ["Offset","offset = p0 (intercept of the fit)", sfmt(offmV,2)+" mV ("+sfmt(m.p0/LSB,1)+" LSB)","±10 mV",chipFor(Math.abs(offmV)<=10,false)],
+    ["Gain error","(p1 / LSB − 1) × 100 % = ("+fmt(m.p1*1e3,5)+" / "+fmt(LSB*1e3,5)+" − 1) × 100", sfmt(gainPct,3)+" %","±1 % FS",chipFor(Math.abs(gainPct)<=1,false)],
+    ["INL, endpoint","INL[k] = (V[k] − (V[0] + LSB_ep·k)) / LSB_ep;  report max |INL|", fmt(m.iEp,2)+" LSB ("+sfmt(m.iNeg,2)+" / "+sfmt(m.iPos,2)+")","±4 LSB",chipFor(m.iEp<=4,m.iEp<=5)],
+    ["INL, best fit","INL[k] = (V[k] − (p0 + p1·k)) / p1", fmt(m.iBf,2)+" LSB","",'<span class="chip na">info</span>'],
+    ["DNL","DNL[k] = (V[k+1] − V[k]) / LSB_ep − 1", sfmt(m.dmin,2)+" / "+sfmt(m.dmax,2)+" LSB","±1 LSB",chipFor(m.dmin>=-1&&m.dmax<=1,m.dmin>=-1.2&&m.dmax<=1.2)],
+    ["Monotonic","every step V[k+1] − V[k] > 0", m.mono?"yes":"no","required",m.mono?'<span class="chip ok">yes</span>':'<span class="chip bad">no</span>'],
+    ["Missing codes","count of DNL[k] ≤ −1", String(m.miss),"0",m.miss===0?'<span class="chip ok">none</span>':'<span class="chip bad">'+m.miss+'</span>']
+  ];
+  $("t_static").innerHTML=rows.map(r=>"<tr><td>"+r[0]+'</td><td class="eq">'+r[1]+'</td><td class="val">'+r[2]+"</td><td>"+r[3]+"</td><td>"+r[4]+"</td></tr>").join("");
+}
+$("preset").addEventListener("change",e=>{applyPreset(e.target.value);seed=7;renderStatic();});
+Object.values(sv).forEach(s=>s.addEventListener("input",renderStatic));
+["s_zc","s_zw"].forEach(id=>$(id).addEventListener("input",renderStatic));
+$("b_chip").addEventListener("click",()=>{seed+=1;if(+sv.sig.value===0)sv.sig.value=1;renderStatic();});
+
+/* ============================ TRANSIENT ============================ */
+function renderTran(){
+  const [c0,c1]=$("t_step").value.split(",").map(Number);
+  const R=+$("s_R").value*1e3, C=+$("s_C").value*1e-12, sk=+$("s_skew").value*1e-12;
+  $("o_R").textContent=fmt(R/1e3,1)+" kΩ"; $("o_C").textContent=fmt(C*1e12,1)+" pF"; $("o_skew").textContent=fmt(sk*1e12,0)+" ps";
+  const tau=R*C, v0=c0*LSB, v1=c1*LSB, vm=(c0&c1)*LSB, half=0.5*LSB;
+  // exact piecewise response: toward vm during [0,sk), then toward v1
+  const vs=vm+(v0-vm)*Math.exp(-sk/tau);
+  const v=t=>t<0?v0:t<sk?vm+(v0-vm)*Math.exp(-t/tau):v1+(vs-v1)*Math.exp(-(t-sk)/tau);
+  const tset=Math.abs(vs-v1)>half? sk+tau*Math.log(Math.abs(vs-v1)/half) : (Math.abs(v0-v1)>half? null : 0);
+  let tsettle=tset; if(tsettle===null){ // settles during skew phase (rare)
+    tsettle=sk; }
+  const lo=Math.min(v0,v1),hi=Math.max(v0,v1);
+  const T=Math.max(tsettle*1.4, 6*tau, sk*4, 2e-9);
+  const n=1600, ts=[],vv=[],uu=[],ee=[]; let area=0,peak=0,prev=0;
+  for(let i=0;i<=n;i++){const t=-0.06*T+i*(1.06*T)/n; const y=v(t); const u=t<0?v0:t<sk?vm:v1;
+    ts.push(t*1e9);vv.push(y*1e3);uu.push(u*1e3);ee.push(Math.abs(y-v1)/LSB);
+    const ex=Math.max(y-hi,0)+Math.max(lo-y,0); if(i>0)area+=(ex+prev)/2*((1.06*T)/n); prev=ex; peak=Math.max(peak,ex);}
+  const accent=css("--accent"),trace=css("--trace"),ideal=css("--ideal"),bad=css("--bad");
+  // zoomed voltage view: first part where the action is
+  const Tz=Math.min(T, Math.max(5*tau, sk*6, 1e-9));
+  const zi=ts.findIndex(t=>t>Tz*1e9); const zx=ts.slice(0,zi<0?ts.length:zi), zv=vv.slice(0,zx.length), zu=uu.slice(0,zx.length);
+  const ylo=Math.min(...zv,...zu), yhi=Math.max(...zv,...zu), pad=(yhi-ylo)*0.1+0.05;
+  chart($("c_tv"),{xmin:zx[0],xmax:zx[zx.length-1],ymin:ylo-pad,ymax:yhi+pad,xlabel:"time after the step (ns)",ylabel:"vout (mV)",
+    series:[{x:zx,y:zu,color:ideal,width:1,dash:[4,3]},{x:zx,y:zv,color:trace,width:2}],
+    legend:[{text:"DAC level (input)",color:ideal},{text:"output",color:trace}]});
+  const emax=Math.max(...ee,1);
+  chart($("c_terr"),{xmin:ts[0]<0?0.0001:ts[0],xmax:ts[ts.length-1],ymin:0.01,ymax:Math.pow(10,Math.ceil(Math.log10(emax*1.5))),ylog:true,
+    xlabel:"time after the step (ns)",ylabel:"|v − v_final| (LSB)",hlines:[{y:0.5,color:bad,label:"0.5 LSB"}],
+    vlines:[{x:tsettle*1e9,color:accent,label:"settled "+fmt(tsettle*1e9,1)+" ns"}],
+    series:[{x:ts.filter(t=>t>=0),y:ee.slice(ts.findIndex(t=>t>=0)),color:trace,width:2}]});
+  const dV=Math.abs(v1-v0), est=dV>half?tau*Math.log(dV/half):0;
+  const gk=Math.abs(vm-v0), gpk=(vm<lo||vm>hi)? (Math.min(Math.abs(vm-lo),Math.abs(vm-hi)))*(1-Math.exp(-sk/tau)) : 0;
+  $("kv_tr").innerHTML=[["τ = R·C",eng(tau,"s")],["Settling to 0.5 LSB",eng(tsettle,"s")],["Glitch peak",fmt(peak/LSB,2)+" LSB"],["Glitch area",fmt(area*1e9*1e3,3)+" mV·ns"],["Max update rate",eng(1/Math.max(tsettle,1e-12),"S/s")]]
+    .map(([k,v])=>"<div><small>"+k+"</small><strong>"+v+"</strong></div>").join("");
+  const rows=[
+    ["Settling time","last time |v(t) − v_final| > 0.5 LSB, counted from the step","t ≈ τ·ln(|ΔV| / 0.5 LSB) = "+eng(tau,"s")+" × ln("+fmt(dV/LSB,0)+" / 0.5) = "+eng(est,"s")+" (no glitch)",eng(tsettle,"s")],
+    ["Glitch peak","largest excursion outside [min(v_A, v_B), max(v_A, v_B)], in LSB","≈ |v_mid − nearest level|·(1 − e^(−skew/τ)), v_mid = code(A AND B) = "+(c0&c1)+": "+fmt(gpk/LSB,2)+" LSB",fmt(peak/LSB,2)+" LSB"],
+    ["Glitch area","∫ excursion dt (trapezoid rule), in V·ns","≈ |v_mid − v_A|·skew = "+fmt(gk*1e3,1)+" mV × "+fmt(sk*1e12,0)+" ps (when skew ≪ τ)",fmt(area*1e9*1e3,3)+" mV·ns"],
+    ["Bandwidth (for reference)","not in tran; see the AC tab","f = 1 / (2πτ) = "+eng(1/(2*Math.PI*tau),"Hz"),""]
+  ];
+  $("t_tr").innerHTML=rows.map(r=>"<tr><td>"+r[0]+"</td><td>"+r[1]+'</td><td class="eq">'+r[2]+'</td><td class="val">'+r[3]+"</td></tr>").join("");
+}
+["t_step","s_R","s_C","s_skew"].forEach(id=>$(id).addEventListener("input",renderTran));
+
+/* ============================ AC ============================ */
+const SIM={z:[[100,20149],[4e6,14150]],h:[[100,0.508]],n:[[10,70.99],[1e3,20.29],[1e5,18.20],[1e6,17.61],[4e6,12.76],[1e7,6.67]]};
+function renderAC(){
+  const R=+$("a_R").value*1e3, C=+$("a_C").value*1e-12, code=+$("a_code").value, Tc=+$("a_T").value, psrr=+$("a_psrr").value, rip=+$("a_rip").value*1e-3;
+  $("o_aR").textContent=fmt(R/1e3,1)+" kΩ"; $("o_aC").textContent=fmt(C*1e12,1)+" pF"; $("o_acode").textContent=code;
+  $("o_aT").textContent=Tc+" °C"; $("o_apsrr").textContent=fmt(psrr,1)+" dB"; $("o_arip").textContent=fmt(rip*1e3,0)+" mV";
+  const T=Tc+273.15, fp=1/(2*Math.PI*R*C), g0=code/M, en=Math.sqrt(4*kB*T*R);
+  const f=[];for(let e=1;e<=9;e+=0.02)f.push(Math.pow(10,e));
+  const mag=x=>1/Math.sqrt(1+(x/fp)*(x/fp));
+  const accent=css("--accent"),trace=css("--trace"),ink=css("--ink");
+  chart($("c_z"),{xmin:10,xmax:1e9,ymin:Math.max(1,R*1e-4),ymax:R*3,xlog:true,ylog:true,xfmt:hz,yfmt:v=>eng(v,"Ω",2).replace(" ",""),xlabel:"frequency (Hz)",ylabel:"|Zout|",
+    series:[{x:f,y:f.map(x=>R*mag(x)),color:trace,width:2}],points:SIM.z.map(p=>({x:p[0],y:p[1],color:ink})),
+    vlines:[{x:fp,color:accent,label:"pole "+eng(fp,"Hz")}],legend:[{text:"model R/√(1+(f/fp)²)",color:trace},{text:"ngspice",color:ink}]});
+  const gmin=Math.max(g0,1/M)*1e-4;
+  chart($("c_h"),{xmin:10,xmax:1e9,ymin:gmin,ymax:Math.max(g0,1/M)*3,xlog:true,ylog:true,xfmt:hz,yfmt:v=>v.toExponential(0),xlabel:"frequency (Hz)",ylabel:"|vout / vref|",
+    series:[{x:f,y:f.map(x=>Math.max(g0,1e-9)*mag(x)),color:trace,width:2}],points:SIM.h.map(p=>({x:p[0],y:p[1],color:ink})),
+    vlines:[{x:fp,color:accent,label:"−3 dB "+eng(fp,"Hz")}]});
+  chart($("c_n"),{xmin:10,xmax:1e9,ymin:0.01,ymax:300,xlog:true,ylog:true,xfmt:hz,yfmt:v=>String(v),xlabel:"frequency (Hz)",ylabel:"nV/√Hz",
+    series:[{x:f,y:f.map(x=>en*mag(x)*1e9),color:trace,width:2}],points:SIM.n.map(p=>({x:p[0],y:p[1],color:ink})),
+    legend:[{text:"thermal √(4kTR), one pole",color:trace},{text:"ngspice (incl. 1/f)",color:ink}]});
+  const band=(f1,f2)=>en*Math.sqrt(fp*(Math.atan(f2/fp)-Math.atan(f1/fp)));
+  const vb=band(10,1e5), vfull=Math.sqrt(kB*T/C), outRip=rip*Math.pow(10,psrr/20);
+  $("kv_ac").innerHTML=[["Pole f = 1/(2πRC)",eng(fp,"Hz")],["Thermal noise",fmt(en*1e9,1)+" nV/√Hz"],["Noise 10 Hz–100 kHz",fmt(vb*1e6,2)+" µV rms"],["Total kT/C noise",fmt(vfull*1e6,1)+" µV rms"],["Ripple at output",fmt(outRip*1e6,2)+" µV"]]
+    .map(([k,v])=>"<div><small>"+k+"</small><strong>"+v+"</strong></div>").join("");
+  const rows=[
+    ["Output impedance","|Zout| = |v(out)| for a 1 A AC test current = R/√(1+(f/fp)²); R-2R: R = unit resistor at every code",eng(R,"Ω")+" at low f","20.15 kΩ (100 Hz)"],
+    ["Bandwidth","first f where |vout/vref| < |vout/vref|(100 Hz)/√2;  fp = 1/(2π·"+eng(R,"Ω")+"·"+eng(C,"F")+")",eng(fp,"Hz"),"3.98 MHz"],
+    ["Reference gain","|vout/vref| at low f = code/4096 = "+code+"/4096",fmt(g0,4),"0.508 (code 2048, includes switch resistance)"],
+    ["Supply rejection","20·log10|vout| for 1 V AC on vdd; output ripple = ripple·10^(PSRR/20)",fmt(outRip*1e6,2)+" µV = "+fmt(outRip/LSB,4)+" LSB","−47.2 dB"],
+    ["Noise density","e_n = √(4kTR) = √(4·1.381e−23·"+fmt(T,1)+"·"+eng(R,"Ω")+")",fmt(en*1e9,2)+" nV/√Hz","18.2 nV/√Hz white, 20.3 at 1 kHz"],
+    ["Noise in 10 Hz–100 kHz","v = e_n·√(fp·(atan(f2/fp) − atan(f1/fp)))  (spec band)",fmt(vb*1e6,2)+" µV rms = "+fmt(vb/LSB,4)+" LSB","5.81 µV rms"],
+    ["Total noise","all frequencies: v = √(kT/C), independent of R",fmt(vfull*1e6,1)+" µV rms","44.7 µV rms (10 Hz–100 MHz)"]
+  ];
+  $("t_ac").innerHTML=rows.map(r=>"<tr><td>"+r[0]+'</td><td class="eq">'+r[1]+'</td><td class="val">'+r[2]+'</td><td class="val">'+r[3]+"</td></tr>").join("");
+}
+["a_R","a_C","a_code","a_T","a_psrr","a_rip"].forEach(id=>$(id).addEventListener("input",renderAC));
+
+/* ============================ LEVELS ============================ */
+const LV=[
+ ["Monotonicity, missing codes","a control loop or SAR ADC can go backwards or skip a value","fully decoded strings are monotonic by construction; binary R-2R and binary current cells are not","matching at the major carry; switch resistance in R-2R legs (our leg trim)","sweep all codes, check every step is positive","yes, 0 missing (after trim; 41 missing before)","required"],
+ ["DNL","uneven step sizes: some codes do almost nothing, others jump","segmentation: how big the largest switched element is","unit-element area (Pelgrom: σ ∝ 1/√(WL)); trim of legs","step all 4096 codes with a 6½-digit meter","−0.69 / +1.41 LSB","±1 LSB"],
+ ["INL","the curve bends: waveforms distort, absolute accuracy suffers","which elements must match each other (coarse string, buffers, ladder)","matching, gradients (interleaved layout), buffer offset and gain, voltage coefficients","same sweep, compare with the end-point line","9.18 LSB endpoint, 6.46 best fit","±4 LSB buffered, ±3 core"],
+ ["Offset","every code shifted by the same voltage","buffer type at the output; reference low end","output buffer input offset (transistor matching, size)","code 128 reading","−5.09 mV","±10 mV"],
+ ["Gain error","full scale too high or low","ratiometric (vs Vref) or bias-current based","reference path resistance, buffer gain, resistor ratio","codes 128 and 3967","−0.024 %","±1 % FS"],
+ ["Settling time","how fast new codes can be written (update rate)","output impedance and buffer; unbuffered R-2R has R everywhere","Rout × Cload; buffer slew and bandwidth","oscilloscope on a large step","41 ns carry / 364 ns full, at 2 pF, unbuffered","≤20 µs with 30 pF"],
+ ["Glitch","short spikes at code changes, spurs in generated waveforms","binary vs thermometer coding of the upper bits","bit timing alignment (latches), switch sizes","oscilloscope on 2047→2048","5.58 LSB peak, 100 ps skew","≤10 LSB"],
+ ["Output impedance, bandwidth","load changes the output; usable signal bandwidth","buffered or not","unit resistor value; buffer drive","load step, AC sweep","20.15 kΩ, 3.98 MHz at 2 pF","load ≥100 kΩ, ≤30 pF"],
+ ["Noise","jitter of the output value, limits small-step resolution","resistor values and buffer noise","resistor value (4kTR), filtering capacitance (kT/C), buffer input pair size","sample the output at a fixed code, compute rms","5.81 µV rms in 10 Hz–100 kHz","≤50 µV rms"],
+ ["Supply rejection","supply ripple appears on the output","ratiometric reference choice","isolating switch gates and bulks from the signal path","ripple on avdd, read output","−47.2 dB","not specified"],
+ ["Power","battery and heat budget","resistor string or ladder current, buffer quiescent current","resistor value (current ∝ 1/R), buffer bias","supply current enabled/disabled","0.78 mW max from Vref (logic not included)","≤500 µA enabled"]
+];
+function renderLevels(){$("t_levels").innerHTML=LV.map(r=>"<tr>"+r.map((c,i)=>i===0?"<td><b>"+c+"</b></td>":i>=5?'<td class="val" style="white-space:normal">'+c+"</td>":"<td>"+c+"</td>").join("")+"</tr>").join("");}
+
+/* ============================ tabs + init ============================ */
+const views=["static","transient","ac","levels"];
+function show(v){if(!views.includes(v))v="static";
+  views.forEach(n=>{$("p-"+n).hidden=(n!==v);$("tab-"+n).setAttribute("aria-selected",String(n===v));});
+  if(v==="static")renderStatic(); if(v==="transient")renderTran(); if(v==="ac")renderAC();}
+document.querySelectorAll(".tabs button").forEach(b=>b.addEventListener("click",()=>{const v=b.dataset.v;try{history.replaceState(null,"","#"+v);}catch(e){} show(v);}));
+window.addEventListener("hashchange",()=>show(location.hash.slice(1)));
+applyPreset("r2r_trim"); $("s_zc").value=2048; $("s_zw").value=16;
+$("s_R").value=20.1; $("s_C").value=2; $("s_skew").value=100;
+$("a_R").value=20.15; $("a_C").value=2; $("a_code").value=2048; $("a_T").value=27; $("a_psrr").value=-47.2; $("a_rip").value=10;
+renderLevels();
+show(location.hash.slice(1)||"static");
+let rt=null; window.addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(()=>show((location.hash.slice(1))||currentView()),120);});
+function currentView(){return views.find(n=>!$("p-"+n).hidden)||"static";}
+if(window.matchMedia){const mq=window.matchMedia("(prefers-color-scheme: dark)");(mq.addEventListener?mq.addEventListener("change",()=>show(currentView())):mq.addListener(()=>show(currentView())));}
+new MutationObserver(()=>show(currentView())).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]});
+})();
+</script>
