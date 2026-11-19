@@ -27,6 +27,8 @@ ap.add_argument('--L', type=float, default=9.5, help='unit resistor length [um]'
 ap.add_argument('--wn', type=float, default=3.0, help='switch NMOS width [um]')
 ap.add_argument('--wp', type=float, default=6.0, help='switch PMOS width [um]')
 ap.add_argument('--leg_dL', type=float, default=0.0, help='shorten each switched-leg resistor by this length [um] to absorb the switch Ron')
+ap.add_argument('--style', choices=['wires', 'labels'], default='wires',
+                help="wires: signal connections drawn as wires, labels only for rails/bulks/pins (default); labels: legacy, every pin labelled")
 ap.add_argument('--out', default='.')
 args = ap.parse_args()
 N = args.bits
@@ -64,6 +66,59 @@ def fet(kind, cx, cy, d, g, s, b, w):
         px, py = pins[pin]
         label(cx + px, cy + py, net, rot=(2 if pin == 'G' else 0))
 
+PIN0 = {'n': {'D': (20, -30), 'G': (-20, 0), 'S': (20, 30), 'B': (20, 0)},
+        'p': {'D': (20, 30), 'G': (-20, 0), 'S': (20, -30), 'B': (20, 0)}}
+
+def fet_w(kind, cx, cy, rot, w, nets=None):
+    """Place a FET, return its pin coordinates {'D':(x,y),...}. rot 0 or 2 (180 deg: D/S swap top-bottom, gate on the right).
+    nets: pins to label (e.g. {'B': 'vss'}); everything else is connected with wires by the caller."""
+    _n['M'] += 1
+    sym = 'nfet' if kind == 'n' else 'pfet'
+    sch.append('C {sky130_fd_pr/%s_g5v0d10v5.sym} %g %g %d 0 {name=M%d L=0.5 W=%g nf=1 mult=1 model=%s_g5v0d10v5 spiceprefix=X}'
+               % (sym, cx, cy, rot, _n['M'], w, sym))
+    pins = {}
+    for pin, (px, py) in PIN0[kind].items():
+        rx, ry = rot_xy(px, py, rot)
+        pins[pin] = (cx + rx, cy + ry)
+    for pin, net in (nets or {}).items():
+        label(pins[pin][0], pins[pin][1], net, rot=0)
+    return pins
+
+def switch_block_wires(xk, k):
+    """SPDT leg switch + complement-bit inverter, wired with real wires. Only the supply rails and the
+    bulk ties use net-name labels. Layout (x relative to the bit column xk, y absolute):
+        l<k> --- top wire y=270 ---+- nfet|pfet (to vref)  +- nfet|pfet (to vss)
+        b<k> ipin ---- wire y=410 ---- gates;  inverter below makes bb<k>"""
+    Ys, Yb, Yp = 300, 410, 470
+    # TG to vref: nfet (D=l top, S=vref bottom) and pfet rotated 180 deg (D=l top, S=vref bottom)
+    n1 = fet_w('n', xk - 180, Ys, 0, args.wn, {'B': 'vss'})
+    p1 = fet_w('p', xk - 100, Ys, 2, args.wp, {'B': 'vdd'})
+    # TG to vss
+    n2 = fet_w('n', xk + 20, Ys, 0, args.wn, {'B': 'vss'})
+    p2 = fet_w('p', xk + 100, Ys, 2, args.wp, {'B': 'vdd'})
+    ytop, ybot = Ys - 30, Ys + 30
+    wire(n1['D'][0], ytop, p2['D'][0], ytop)                  # one wire joins all four drain/source pins on net l<k>
+    wire(xk, 180, xk, ytop)                                   # up to the bottom of the 2R leg
+    label(xk, ytop, 'l%d' % k, rot=1)
+    wire(n1['S'][0], ybot, p1['S'][0], ybot); label((n1['S'][0] + p1['S'][0]) / 2, ybot, 'vref', rot=1)
+    wire(n2['S'][0], ybot, p2['S'][0], ybot); label((n2['S'][0] + p2['S'][0]) / 2, ybot, 'vss', rot=1)
+    # gates: b<k> on nfet_vref and pfet_vss (loop under the row); bb<k> on pfet_vref and nfet_vss
+    gx_l, gx_r = n1['G'][0], p2['G'][0]
+    wire(gx_l, Ys, gx_l, Yb); wire(gx_l, Yb, gx_r, Yb); wire(gx_r, Yb, gx_r, Ys)
+    wire(p1['G'][0], Ys, n2['G'][0], Ys)                      # bb<k> between the two middle gates
+    label(p1['G'][0] + 20, Ys, 'bb%d' % k, rot=1)
+    sch.append('C {devices/ipin.sym} %g %g 0 0 {name=p%d lab=b%d}' % (gx_l - 60, Yb, k, k))
+    wire(gx_l - 60, Yb, gx_l, Yb)
+    # inverter: pfet on top (S=vdd, D=bb), nfet below (D=bb, S=vss), gates tied to the b wire
+    ip = fet_w('p', xk - 60, Yp, 0, args.wp, {'B': 'vdd', 'S': 'vdd'})
+    inn = fet_w('n', xk - 60, Yp + 120, 0, args.wn, {'B': 'vss', 'S': 'vss'})
+    wire(ip['G'][0], Yb, ip['G'][0], Yp)                      # b wire down to the inverter gates
+    wire(ip['G'][0], Yp, inn['G'][0], inn['G'][1])
+    wire(ip['D'][0], ip['D'][1], inn['D'][0], inn['D'][1])    # bb node
+    ymid = (ip['D'][1] + inn['D'][1]) / 2
+    wire(ip['D'][0], ymid, xk, ymid); wire(xk, ymid, xk, Ys)  # bb up to the switch gates
+    label(xk, ymid, 'bb%d' % k, rot=1)
+
 # ---------------------------------------------------------------- ladder
 Y0 = 0                                     # ladder rail y
 for k in range(N):
@@ -83,7 +138,10 @@ for k in range(N):
     # leg bottom node l<k> -> switch
     wire(b_m[0], b_m[1], xk, 210, 'l%d' % k)
     label(xk, 210, 'l%d' % k, rot=1)
-    # SPDT switch: 4 FETs placed on a row, y=300
+    if args.style == 'wires':
+        switch_block_wires(xk, k)
+        continue
+    # legacy style: SPDT switch of 4 FETs on a row, y=300, every pin connected by net-name labels
     cy = 300
     fet('n', xk - 150, cy, 'l%d' % k, 'b%d' % k,  'vref', 'vss', args.wn)
     fet('p', xk - 50,  cy, 'l%d' % k, 'bb%d' % k, 'vref', 'vdd', args.wp)

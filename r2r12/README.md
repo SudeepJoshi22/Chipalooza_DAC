@@ -21,6 +21,8 @@ parameter -> analyse. Everything runs inside the IIC-OSIC-TOOLS Docker image.
  + termination: 2R from n0 to vss        + one inverter per bit makes the complement bit
 ```
 37 unit resistors (xhrpoly W=1 um, L=9.5 um, ~20 kohm) and 72 FETs. One 3.3 V supply, 3.3 V logic.
+Schematic style: by default signal connections are real wires (`--style wires`); net-name labels are used only for the
+supply rails, bulk ties, the ladder-node names and the I/O pins. `--style labels` gives the old all-labels version.
 `--leg_dL` shortens every *switched* leg resistor by that length to absorb the switch on-resistance (see "Lessons").
 
 ## Run everything

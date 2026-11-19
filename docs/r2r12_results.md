@@ -19,3 +19,6 @@
 
 Not done: Monte Carlo (mc.sh written, not run), temperature and corner sweeps, THD/SFDR, level shifters, buffer.
 Plots: `r2r12_schematic.png`, `r2r12_static.png`.
+
+Note: these numbers were produced with the all-labels schematic. The wired schematic (current default) was checked against it on 64 codes:
+max difference 62 uV (0.08 LSB), mean 10 uV, from one pfet's drain/source swap in the symbol rotation. A full rerun is pending.
