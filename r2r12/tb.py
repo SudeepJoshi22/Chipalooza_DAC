@@ -39,6 +39,9 @@ def raw_lines(name):
     return ['set filetype=binary', 'write sim/%s.raw' % name, 'set filetype=ascii']
 tag = a.tag or (a.mode + ('_mc%d' % a.mc if a.mc else '') + ('' if a.temp == 27 else '_T%g' % a.temp))
 os.makedirs('sim', exist_ok=True)
+# ngspice reads .spiceinit from the folder of the INPUT FILE (tested 2026-11-19; the container's ~/.spiceinit is not
+# applied). Without enable_noisy_r the sky130 poly resistors (behavioural models) are noiseless in .noise analyses.
+open('sim/.spiceinit', 'w').write('set num_threads=4\nset ngbehavior=hsa\nset ng_nomodcheck\nset enable_noisy_r\n')
 
 L = []
 L.append('* r2r%d testbench: %s' % (N, tag))

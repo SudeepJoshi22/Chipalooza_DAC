@@ -15,10 +15,14 @@
 | Zout | | 20.1 kohm |
 | vref -> out bandwidth (2 pF load) | | 4 MHz |
 | vdd -> out | | -47 dB |
-| noise | | 9.3 nV/rtHz at 1 kHz, 5.8 uV rms (0.007 LSB) |
+| noise (corrected 2026-11-19) | | 20 nV/rtHz at 1 kHz, 18.2 nV/rtHz white (= sqrt(4kTR) at 20 kohm); 5.8 uV rms 10 Hz-100 kHz; 44.7 uV rms 10 Hz-100 MHz (= sqrt(kT/C), 2 pF) |
 
 Not done: Monte Carlo (mc.sh written, not run), temperature and corner sweeps, THD/SFDR, level shifters, buffer.
 Plots: `r2r12_schematic.png`, `r2r12_static.png`.
 
 Note: these numbers were produced with the all-labels schematic. The wired schematic (current default) was checked against it on 64 codes:
 max difference 62 uV (0.08 LSB), mean 10 uV, from one pfet's drain/source swap in the symbol rotation. A full rerun is pending.
+
+Correction 2026-11-19: earlier noise numbers (9.3 nV/rtHz, 5.8 uV over 10 Hz-100 MHz) were wrong. ngspice reads .spiceinit
+from the folder of the input file, so `set enable_noisy_r` was never applied and the poly resistors were noiseless.
+`tb.py` now writes `sim/.spiceinit`. DC and transient results are not affected (they do not use noise).

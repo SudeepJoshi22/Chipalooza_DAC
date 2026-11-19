@@ -30,3 +30,8 @@ The fine string stayed monotonic in every run; R-2R did not.
 ## Open
 - offset sigma of lpopamp; a smaller accurate buffer is the real gap
 - R-2R-only 12-bit DAC infra: see `r2r12/` (in progress)
+
+## Simulator setup bug found 2026-11-19
+ngspice reads `.spiceinit` from the folder of the input file; the container's `~/.spiceinit` is not applied. Without
+`set enable_noisy_r` the sky130 poly resistors are noiseless in `.noise`. Fixed: `tb.py` writes `sim/.spiceinit`;
+`buffers/*/.spiceinit` added. Corrected R-2R noise: 18.2 nV/rtHz white, 44.7 uV rms total with 2 pF (= kT/C).

@@ -111,6 +111,10 @@ row interleaving), seg.py (segmented string with/without leapfrog).
 - 8-bit baseline facts: limits INL/DNL +-2 LSB, offset -2..+1 %FS, gain +-2 %FS, Idd typ 170 / max 250 uA;
   simulated worst INL 4.0 LSB (1.56 %FS), offset 10.2 %FS, gain 4.2 %FS; load 100 Mohm / 100 fF; area 0.0132 mm^2.
 
+## Simulator gotcha (2026-11-19)
+- ngspice reads `.spiceinit` from the INPUT FILE's folder; the container's ~/.spiceinit is ignored. `tb.py` writes
+  `sim/.spiceinit` (enable_noisy_r etc.). Before this fix every .noise result had noiseless poly resistors.
+
 ## Open questions (draft forum post exists; ask before finalising specs)
 1. Sky130 resistor mismatch coefficient for res_high_po / res_xhigh_po /
    res_generic_po; is per-instance resistor Monte Carlo fixed (open_pdks #445)?

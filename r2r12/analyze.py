@@ -129,6 +129,8 @@ def cmd_ac(path, vref, n=12):
         nz = np.loadtxt(path + '_noise.txt'); fn, sp = nz[:, 0], nz[:, 1]
         out['noise_density_1kHz_nV_rtHz'] = float(np.interp(1e3, fn, sp) * 1e9)
         out['noise_rms_uV_10Hz_100MHz'] = float(np.sqrt(np.trapezoid(sp ** 2, fn)) * 1e6)
+        band = (fn >= 10) & (fn <= 1e5)                                  # the proposal's spec band
+        out['noise_rms_uV_10Hz_100kHz'] = float(np.sqrt(np.trapezoid(sp[band] ** 2, fn[band])) * 1e6)
         out['noise_rms_vs_LSB'] = out['noise_rms_uV_10Hz_100MHz'] / (vref / 2 ** n * 1e6)
     except Exception as e:
         out['noise'] = 'n/a (%s)' % e
