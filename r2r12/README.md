@@ -75,3 +75,5 @@ Not covered yet: THD/SFDR (needs a long sine transient + FFT), layout parasitics
 2. The fix is to shorten each switched leg by the nominal Ron (`--leg_dL ~0.24 um`). The best trim differs a little
    per bit (0.236 for bit 11, 0.25 for bit 10), because Ron is not identical in every leg. That residual and the
    resistor mismatch are what limit a plain 12-bit R-2R.
+
+Add `--raw` to any `tb.py` command to also write ngspice raw files for the waveform viewer `gaw`.

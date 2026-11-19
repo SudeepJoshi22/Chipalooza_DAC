@@ -27,8 +27,16 @@ ap.add_argument('--to', dest='c1', type=int, default=2048)
 ap.add_argument('--skew', default='100p', help='bit-to-bit timing skew in the transient test')
 ap.add_argument('--trise', default='200p')
 ap.add_argument('--tag', default=None)
+ap.add_argument('--raw', action='store_true',
+                help='also write the full ngspice raw file(s) sim/<tag>*.raw (every node and current) for a waveform viewer such as gaw')
 a = ap.parse_args()
 N = a.bits
+
+def raw_lines(name):
+    """ngspice commands that dump all vectors of the CURRENT plot to sim/<name>.raw (binary), only with --raw"""
+    if not a.raw:
+        return []
+    return ['set filetype=binary', 'write sim/%s.raw' % name, 'set filetype=ascii']
 tag = a.tag or (a.mode + ('_mc%d' % a.mc if a.mc else '') + ('' if a.temp == 27 else '_T%g' % a.temp))
 os.makedirs('sim', exist_ok=True)
 
@@ -61,6 +69,7 @@ if a.mode == 'static':
     L.append('set filetype=ascii')
     L.append('run')
     L.append('wrdata sim/%s.txt v(out) i(Vref) i(Vdd)' % tag)
+    L += raw_lines(tag)
     L.append('.endc')
 
 elif a.mode == 'tran':
@@ -82,6 +91,7 @@ elif a.mode == 'tran':
     L.append('set filetype=ascii')
     L.append('run')
     L.append('wrdata sim/%s.txt v(out) i(Vref)' % tag)
+    L += raw_lines(tag)
     L.append('.endc')
 
 elif a.mode == 'ac':
@@ -97,19 +107,23 @@ elif a.mode == 'ac':
     L.append('print onoise_total')
     L.append('setplot noise1')
     L.append('wrdata sim/%s_noise.txt onoise_spectrum' % tag)
+    L += raw_lines(tag + '_noise')
     L.append('alter Vref ac = 0')
     L.append('ac dec 20 100 1G')
     L.append('wrdata sim/%s_zout.txt mag(v(out)) ph(v(out))' % tag)
+    L += raw_lines(tag + '_zout')
     # vref -> out transfer (gain / bandwidth)
     L.append('alter Iz ac = 0')
     L.append('alter Vref ac = 1')
     L.append('ac dec 20 100 1G')
     L.append('wrdata sim/%s_vref.txt mag(v(out)) ph(v(out))' % tag)
+    L += raw_lines(tag + '_vref')
     # vdd -> out (supply rejection)
     L.append('alter Vref ac = 0')
     L.append('alter Vdd ac = 1')
     L.append('ac dec 20 100 1G')
     L.append('wrdata sim/%s_vdd.txt mag(v(out)) ph(v(out))' % tag)
+    L += raw_lines(tag + '_vdd')
     L.append('.endc')
 
 L.append('.end')

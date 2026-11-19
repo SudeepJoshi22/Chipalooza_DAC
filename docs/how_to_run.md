@@ -73,6 +73,18 @@ Scan the leg trim: `scripts/dk.sh r2r12 './scan_trim.sh 0.20 0.24 0.28'`
 Useful `tb.py` options: `--mc SEED` (mismatch), `--temp`, `--corner tt|ff|ss|sf|fs`, `--vref`, `--vdd`, `--step`,
 `--lo/--hi` (code range), `--cload`, `--rload`, `--skew`, `--tag`.
 
+## 4b. Waveforms (optional `--raw`)
+Add `--raw` to any `tb.py` command and the testbench also writes ngspice raw files with every node voltage and current:
+```bash
+python3 tb.py static --raw --tag static        # writes sim/static.raw  (about 12 MB for 4096 codes)
+python3 tb.py tran --raw --tag tran_major      # writes sim/tran_major.raw (about 45 MB, long run)
+python3 tb.py ac --raw --tag ac                # writes sim/ac_zout.raw, ac_vref.raw, ac_vdd.raw, ac_noise.raw
+ngspice -b sim/static.spice
+gaw sim/static.raw                              # waveform viewer (in the VNC desktop)
+```
+In `gaw` the sweep axis of the static test is called `v-sweep` (that is the code). Without `--raw` nothing changes.
+Interactive alternative without raw files: `ngspice sim/quick.spice`, then `plot v(out) vs v(code)` at the prompt.
+
 ## 5. Analyse
 ```bash
 scripts/dk.sh r2r12 'python3 analyze.py static sim/static'                       # sim/static_metrics.json + sim/static.png
