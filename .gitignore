@@ -7,3 +7,8 @@ __pycache__/
 # the proposal PDF is committed on purpose; LaTeX build junk is not
 proposal/*.aux
 proposal/*.out
+core.*
+**/trim_*/
+*.svg
+r2r12/render.out
+r2r12/sim_runall.log
