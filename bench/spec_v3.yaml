@@ -1,0 +1,63 @@
+# Specification of the accepted proposal (proposal/rdac12_proposal.tex, version 3) as the bench checks it.
+# Limits are copied from the proposal. Every line marked INTERPRETATION is a measurement detail the proposal does not
+# state; it is the bench's current reading and the designer can change it here.
+
+# Simulator accuracy. ngspice's default reltol=1e-3 lets a DC point stop iterating while a node still moves by
+# 1e-3 * 3.3 V = 3.3 mV = 4 LSB; the golden test (bench/tests/test_golden.py) showed a 0.7 LSB step landing one code
+# late with the default. Tighter values cost a little run time. Inserted after the .lib line of each deck.
+sim_options:
+  dc:   ".option reltol=1e-6 vntol=1e-9"        # static sweeps, idd, operating point of noise
+  tran: ".option reltol=1e-5 vntol=1e-9"        # settling to 0.5 LSB of a 3.2 V step is 1.3e-4 relative
+
+profiles:
+  static_buf:                     # buffered transfer curve: "INL buffered", DNL, offset, gain, linear range
+    node: out
+    cond: {ena: 1, buf_byp: 0, load_r: 100.0e+3, load_to: gnd, load_c: 30.0e-12}   # load from the operating table
+    analysis:
+      inl_range: [128, 3967]      # endpoint fit, codes 128 to 3967
+      gain_range: [128, 3967]     # gain error, codes 128 to 3967
+      offset_code: 128            # offset error at code 128
+      linear_margin_v: 0.1        # INTERPRETATION: linear range 0.1 .. avdd-0.1 V checked as |INL| <= 4 LSB over the
+                                  # codes whose ideal output lies in that range (125 .. 3971 at 3.3 V)
+                                  # DNL: all codes (0..4095), normalised by the endpoint LSB of inl_range
+  static_core:                    # unbuffered core: "INL, core (out_unbuf)", endpoint, all codes, no load
+    node: out_unbuf               # designs without out_unbuf are measured on out
+    cond: {ena: 1, buf_byp: 1, load_r: null, load_c: 0}
+    analysis:
+      inl_range: [0, 4095]
+      gain_range: [0, 4095]
+      offset_code: 0
+
+tests:
+  settle_up:   {profile: static_buf, from: 128, to: 3967, t0: 1.0e-6, tstop: 60.0e-6, tmax: 5.0e-9, tol_lsb: 0.5}
+  settle_down: {profile: static_buf, from: 3967, to: 128, t0: 1.0e-6, tstop: 60.0e-6, tmax: 5.0e-9, tol_lsb: 0.5}
+  # INTERPRETATION: the proposal names only the 128 -> 3967 step; the falling step is checked as well.
+  glitch:      {profile: static_buf, from: 2047, to: 2048, t0: 1.0e-6, tstop: 20.0e-6, tmax: 0.5e-9, tol_lsb: 0.5,
+                skew: 0.0}
+  # INTERPRETATION: skew 0 = all bit edges at the same time, so only the DUT's own timing makes the glitch.
+  wake:        {profile: static_buf, code: 2048, t0: 1.0e-6, tstop: 60.0e-6, tmax: 5.0e-9, tol_lsb: 0.5}
+  # INTERPRETATION: the proposal does not name a code for the wake-up time; 2048 is used.
+  noise:       {profile: static_buf, code: 2048, f_lo: 10, f_hi: 100.0e+3, ppd: 50}
+  # The 100 kohm load is made noiseless (noisy=0): bench load noise is not DAC noise.
+  idd:         {code: 2048}
+
+# Spec rows. test = which result it comes from; key = metric in metrics.json; min/max = limits.
+# Across PVT runs the worst value is checked. Across Monte Carlo runs mean +- 3 sigma is checked (proposal: "Random
+# mismatch limits are 3 sigma from Monte Carlo simulation with 200 runs"), and the raw yield is reported too.
+rows:
+  - {name: Monotonicity (all 4096 codes),      test: static_buf,  key: monotonic,        equals: true}
+  - {name: DNL min,                            test: static_buf,  key: dnl_min,          min: -1,  typ: -0.4, unit: LSB}
+  - {name: DNL max,                            test: static_buf,  key: dnl_max,          max: 1,   typ: 0.4,  unit: LSB}
+  - {name: INL buffered min (128..3967),       test: static_buf,  key: inl_ep_neg,       min: -4,  typ: -1.5, unit: LSB}
+  - {name: INL buffered max (128..3967),       test: static_buf,  key: inl_ep_pos,       max: 4,   typ: 1.5,  unit: LSB}
+  - {name: INL core min (all codes),           test: static_core, key: inl_ep_neg,       min: -3,  typ: -1,   unit: LSB}
+  - {name: INL core max (all codes),           test: static_core, key: inl_ep_pos,       max: 3,   typ: 1,    unit: LSB}
+  - {name: Offset error at code 128,           test: static_buf,  key: offset_mV,        min: -10, max: 10, typ: 2, unit: mV}
+  - {name: Gain error (128..3967),             test: static_buf,  key: gain_err_pct,     min: -1,  max: 1, typ: 0.2, unit: '%FS'}
+  - {name: Linear output range 0.1..avdd-0.1,  test: static_buf,  key: inl_linrange_max, max: 4,   unit: LSB}
+  - {name: Settling 128->3967 (0.5 LSB),       test: settle_up,   key: t_settle_us,      max: 20,  typ: 5, unit: us}
+  - {name: Settling 3967->128 (0.5 LSB),       test: settle_down, key: t_settle_us,      max: 20,  typ: 5, unit: us}
+  - {name: Wake-up time,                       test: wake,        key: t_settle_us,      max: 20,  typ: 5, unit: us}
+  - {name: Major-carry glitch 2047->2048,      test: glitch,      key: glitch_peak_LSB,  max: 10,  typ: 4, unit: LSB}
+  - {name: Output noise 10 Hz..100 kHz,        test: noise,       key: noise_uVrms,      max: 50,  typ: 20, unit: uV rms}
+# Not checked: supply current and area (commented out of proposal v3; idd results are still reported).

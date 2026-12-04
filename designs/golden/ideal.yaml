@@ -1,0 +1,21 @@
+# Golden behavioural DAC (ideal) with the full proposal v3 pinout: verifies the bench itself.
+name: golden_ideal
+netlist: golden.spice
+subckt: dac_ideal
+nbits: 12
+logic_supply: dvdd
+results: results_ideal
+ibias: {direction: into_dut}
+port_map:
+  avdd: avdd
+  avss: avss
+  dvdd: dvdd
+  dvss: dvss
+  vrefh: vrefh
+  ibias: ibias
+  ena: ena
+  ref_sel: ref_sel
+  buf_byp: buf_byp
+  "d{i}": "d{i}"
+  out: out
+  out_unbuf: out_unbuf

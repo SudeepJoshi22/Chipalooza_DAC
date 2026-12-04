@@ -1,5 +1,5 @@
 % Chipalooza Challenge #4 (Chip Foundry Sky130) -- IP block proposal
-% 12-bit voltage-output DAC.  Version 2: specification first, architecture still open.
+% 12-bit voltage-output DAC.  Version 3: specification and test plan only.
 %
 % Personal and institutional details are deliberately left out: the
 % Challenge #4 rules require them to be sent as separate attachments,
@@ -23,9 +23,6 @@
 
 \newcommand{\pin}[1]{\texttt{#1}}
 \newcommand{\uA}{\,$\mu$A}
-\newcommand{\us}{\,$\mu$s}
-\newcommand{\uV}{\,$\mu$V}
-\newcommand{\ohm}{\,$\Omega$}
 \newcommand{\fsr}{\,\%\,FS}
 \newcolumntype{L}{>{\raggedright\arraybackslash}X}
 \renewcommand{\arraystretch}{1.15}
@@ -42,37 +39,15 @@
 \section*{Summary}
 
 A 12-bit voltage-output digital-to-analog converter with a buffered output,
-a 3.3\,V analog supply and 1.8\,V digital inputs. It is the higher-resolution
-successor of the existing 8-bit resistor DAC from Chipalooza test chip~2
-(\pin{sky130\_ef\_ip\_\_rdac3v\_8bit}), and it fills the ``12-bit resistive
-DAC'' entry of the 2024 Sky130 analog IP list, which no participant
-delivered, as well as the ``data converters'' gap named in the Challenge~\#4
-rules.
+a 3.3\,V analog supply and 1.8\,V digital inputs, for use as a programmable
+reference, threshold or bias source in a Sky130 SoC.
 
-This proposal fixes the \emph{specification} of the block. The internal
-architecture is deliberately not fixed yet: three candidates are being
-evaluated against the specification (Section~\ref{sec:arch}) and the choice
-will be made, and documented in the repository, before the schematic review
-gate. Every target below was checked against what an open-source Sky130 flow
-can actually deliver (Appendix~\ref{app:evidence}); where the evidence is
-incomplete, the text says so.
-
-The three headline improvements over the 8-bit block are:
-\begin{itemize}
-\item \textbf{Resolution:} 12 bits instead of 8 (16 times finer steps).
-\item \textbf{Absolute accuracy:} the 8-bit block's simulated worst-case INL is
-  4.0\,LSB, which is 1.6\fsr; this block targets $\pm$4\,LSB at 12 bits,
-  which is 0.10\fsr. Offset and gain error, which fail their own limits in
-  the 8-bit block's characterisation, are specified over the full
-  temperature and corner range.
-\item \textbf{A specified, usable output:} the 8-bit block is characterised
-  into a 100\,M$\Omega$, 100\,fF load and has no speed, noise or output-range
-  specification. This block is specified into 100\,k$\Omega$ and 30\,pF, with
-  a settling time, a linear output range and an output noise limit.
-\end{itemize}
-Power is \emph{not} an improvement: driving a real load needs a stronger
-output buffer, so the enabled supply current is higher than the 8-bit block's
-(Section~\ref{sec:spec}).
+The block targets 12-bit resolution with guaranteed monotonicity and
+10-bit-equivalent accuracy ($\pm$4\,LSB INL), with settling time and load
+drive set for a static reference DAC rather than a fast waveform DAC. The
+internal architecture is not fixed yet: three candidates are being evaluated
+against the specification (Section~\ref{sec:arch}), and the choice will be
+made and documented in the repository before the schematic review gate.
 
 %-------------------------------------------------------------------------
 \section{Type of IP block}
@@ -87,35 +62,14 @@ Proposed repository name: \pin{sky130\_<initials>\_ip\_\_rdac3v\_12bit}.
 voltages, sensor and actuator biasing, slow waveform generation, and the
 reference DAC inside a slow successive-approximation ADC.
 
-\paragraph{Relationship to existing Sky130 IP.}
-
-\begin{center}
-\small
-\begin{tabularx}{\linewidth}{@{}>{\footnotesize}p{5.1cm}LL@{}}
-\toprule
-Existing block & What this block takes from it & What this block adds \\
-\midrule
-\href{https://github.com/fossi-foundation/sky130_ef_ip__rdac3v_8bit}{\pin{sky130\_ef\_ip\_\_rdac3v\_8bit}}
-  (test chip 2)
-  & Interface style (digital code, enable, reference pins), 5\,V
-    transmission-gate switch cell, level shifters, and the CACE scripts for
-    INL, DNL, offset and gain
-  & 16$\times$ finer resolution; specified linear output range, load drive,
-    settling and noise; a test path that separates the core from the output
-    buffer; a documented, unambiguous enable polarity \\
+\paragraph{Reused open-source building blocks.} Where they fit, the design
+will reuse open Sky130 cells rather than redraw them: the 5\,V
+transmission-gate switch and level-shifter cells and the CACE scripts for
+INL, DNL, offset and gain from
+\href{https://github.com/fossi-foundation/sky130_ef_ip__rdac3v_8bit}{\pin{sky130\_ef\_ip\_\_rdac3v\_8bit}},
+and the rail-to-rail amplifier
 \href{https://github.com/fossi-foundation/sky130_rodovalho_ip__lpopamp}{\pin{sky130\_rodovalho\_ip\_\_lpopamp}}
-  (test chip 1)
-  & Candidate output buffer (rail-to-rail input and output)
-  & Characterisation of the amplifier's offset in a DAC context \\
-\bottomrule
-\end{tabularx}
-\end{center}
-
-The 2024 Sky130 analog IP specification list sets aggressive targets for a
-12-bit resistive DAC (below 1\,LSB INL, 1\us{} settling, 4\,mA output drive).
-This proposal keeps 12-bit resolution and targets 10-bit-equivalent accuracy,
-slower settling and a lighter load, which is what the open Sky130 devices
-support without trimming (Appendix~\ref{app:evidence}).
+as a candidate output buffer.
 
 %-------------------------------------------------------------------------
 \section{Functional description}
@@ -155,11 +109,11 @@ support without trimming (Appendix~\ref{app:evidence}).
   \draw[arr] (bufout) -- (out);
   \coordinate (tap) at ($(core.east)!0.5!(bufin)$);
   \fill[black!60] (tap) circle (1.2pt);
-  \draw[arr] (tap) |- (test.west);
+  \draw[arr] (tap) |- (test.north);
   \draw[arr] (10.0,-0.9) node[lbl, above] {\pin{ibias}} -- (10.0,-1.85);
 \end{tikzpicture}}
-\caption{Top-level blocks. Everything left of the output buffer, including
-the architecture of the core, is still being decided.}
+\caption{Top-level blocks. The architecture of the core is still being
+decided.}
 \label{fig:block}
 \end{figure}
 
@@ -173,15 +127,14 @@ $V_\mathrm{ref}$ is \pin{avdd} (\pin{ref\_sel}~=~0) or the external
 
 \begin{itemize}
 \item \textbf{Level shifting.} The 1.8\,V control bits are shifted to 3.3\,V
-  before they drive the core, as in the 8-bit block.
+  before they drive the core.
 \item \textbf{Output buffer.} A unity-gain rail-to-rail buffer drives the pad
   and an external load of 100\,k$\Omega$ and 30\,pF, biased from the harness
   current source \pin{ibias}.
-\item \textbf{Enable.} \pin{ena} is \textbf{active high}: with \pin{ena} low
-  the core is disconnected from the reference and every amplifier is powered
-  down, so only leakage flows. (The 8-bit block's documentation and
-  schematic disagree on this polarity; this block's documentation, schematic
-  and testbenches will be checked against each other.)
+\item \textbf{Enable.} \pin{ena} is active high: with \pin{ena} low the core
+  is disconnected from the reference and every amplifier is powered down, so
+  only leakage flows. The polarity is checked for consistency across the
+  documentation, schematic and testbenches.
 \item \textbf{Test path.} With \pin{buf\_byp} high, the output buffer is
   powered down and the unbuffered core output is switched onto shared analog
   line~0, so the core's linearity can be measured separately from the
@@ -193,40 +146,40 @@ $V_\mathrm{ref}$ is \pin{avdd} (\pin{ref\_sel}~=~0) or the external
 
 All three candidates meet the same pin list and specification. They will be
 compared by simulation on yield against the specification (Monte Carlo, 200
-runs) and on layout area, and the winner will be documented in the
+runs) and on layout area, and the choice will be documented in the
 repository.
 
 \begin{center}
 \small
 \begin{tabularx}{\linewidth}{@{}p{2.9cm}LL@{}}
 \toprule
-Candidate & Idea & Main risk (current evidence in Appendix~\ref{app:evidence}) \\
+Candidate & Idea & Main risk \\
 \midrule
 \textbf{A. Segmented string with leapfrog buffers}
-  & A 64-resistor coarse string selects two adjacent taps; two buffers (one on
-    even taps, one on odd taps) feed a 64-resistor fine string that
-    interpolates between them
-  & Offset difference of the two inner buffers appears directly as INL.
-    The fine string itself is monotonic with DNL below 0.15\,LSB in
-    simulation even with poor resistor matching \\
+  & A 64-resistor coarse string selects two adjacent taps; two buffers (one
+    on even taps, one on odd taps) feed a 64-resistor fine string that
+    interpolates between them. The leapfrog connection keeps the output
+    monotonic at every coarse boundary
+  & The offset difference between the two inner buffers appears directly as
+    INL \\
 \textbf{B. Coarse string with R-2R interpolator}
   & Same coarse stage and buffers, but the fine bits come from a voltage-mode
     R-2R ladder. The division between string bits and ladder bits (6+6, 5+7,
     7+5) is not fixed
-  & The ladder needs about 1\% resistor matching for its bits and its switch
-    on-resistance must be absorbed into the legs; in simulation a plain
-    12-bit ladder was non-monotonic until the legs were trimmed \\
+  & The ladder needs about 1\% resistor matching, and its switch
+    on-resistance must be absorbed into the ladder legs \\
 \textbf{C. Current-steering}
   & Unary-weighted current cells for the upper bits and binary cells for the
     lower bits, summed into a resistive load and buffered
-  & Not yet simulated here. Linearity is set by current-source matching,
-    which in Sky130 costs area, and a stable output-referred reference is
-    needed \\
+  & Linearity is set by current-source matching, which costs area, and a
+    stable reference for the output current is needed \\
 \bottomrule
 \end{tabularx}
 \end{center}
 
 %-------------------------------------------------------------------------
+\clearpage
+
 \section{List of I/O, including test ports}
 
 The block uses 2 of the 3 dedicated pads, 1 of the 4 shared analog lines, up
@@ -257,12 +210,16 @@ Pin & Direction & Type and domain & Function & Harness connection \\
 \end{tabularx}
 \end{center}
 
-\paragraph{Multiplexing.} \pin{out} and \pin{vrefh} must not be shared, since
-series switch resistance on \pin{vrefh} becomes a gain error and the buffered
-output drives the pad and board load. \pin{out\_unbuf} can be shared because
-it is used only for DC readings with a high-impedance meter.
-
+\paragraph{Multiplexing.} \pin{vrefh} and \pin{out} need dedicated pads.
+\pin{vrefh} carries the core's reference current continuously and sets the
+accuracy of every code, so it must not pick up switch resistance, leakage or
+noise from a shared line. \pin{out} drives the external load, and the
+capacitance of a shared line would slow settling and could destabilise the
+buffer. \pin{out\_unbuf} can use a shared analog line because it is only read
+at DC with a high-impedance meter, where switch resistance and line
+capacitance have no measurable effect.
 %-------------------------------------------------------------------------
+\clearpage
 \section{Target specification}
 \label{sec:spec}
 
@@ -270,38 +227,8 @@ All values are targets to be met after layout with extracted parasitics,
 across the process corners (ss, tt, ff), the supply ranges and the
 temperature range below. Typical values are at the typical corner,
 \pin{avdd}~=~3.3\,V, \pin{ref\_sel}~=~0, 27\,\textdegree C. Random mismatch
-limits are $3\sigma$ from Monte Carlo simulation with 200 runs (the 8-bit
-block uses 50). INL and DNL use the endpoint method, the same as the 8-bit
-block's scripts.
-
-\subsection*{Comparison with the 8-bit block}
-
-The 8-bit columns are from its CACE characterisation in the public
-repository (schematic netlist): the limit it was written against, and the
-worst value its own simulation produced. Percentages are of full scale (FS),
-so the two blocks can be compared directly.
-
-\begin{center}
-\small
-\begin{tabularx}{\linewidth}{@{}L p{2.6cm} p{3.0cm} p{3.0cm}@{}}
-\toprule
-Parameter & 8-bit: limit & 8-bit: worst simulated & \textbf{This block: limit} \\
-\midrule
-Resolution & 8 bit & & \textbf{12 bit} \\
-LSB at 3.3\,V & 12.9\,mV & & 0.806\,mV \\
-DNL & $\pm$2\,LSB (0.78\fsr) & $-1.0$ to 0\,LSB (0.39\fsr) & $\pm$\textbf{1\,LSB} (0.024\fsr) \\
-INL, endpoint & $\pm$2\,LSB (0.78\fsr) & 4.0\,LSB (1.56\fsr), fails & $\pm$\textbf{4\,LSB} (0.098\fsr) \\
-INL, Monte Carlo & $\pm$2\,LSB at $3\sigma$ & 4.6\,LSB (1.8\fsr), fails & $\pm$4\,LSB at $3\sigma$ \\
-Offset error & $-2$ to $+1$\fsr & 10.2\fsr, fails & $\pm$\textbf{10\,mV} (0.30\fsr) \\
-Gain error & $\pm$2\fsr & 4.2\fsr, fails & $\pm$\textbf{1\fsr} \\
-Output load & 100\,M$\Omega$, $\le$100\,fF & & $\ge$\textbf{100\,k$\Omega$}, $\le$\textbf{30\,pF} \\
-Settling, noise, linear range & not specified & & \textbf{specified} (below) \\
-Supply current, enabled & 170\uA{} typ, 250\uA{} max & 4 to 111\uA & 250\uA{} typ, 500\uA{} max \\
-Supply current, disabled & 170\uA{} typ, 250\uA{} max & 0.04\uA & \textbf{1\uA} max \\
-Layout area & not specified & 0.013\,mm$^2$ & 0.12\,mm$^2$ max \\
-\bottomrule
-\end{tabularx}
-\end{center}
+limits are $3\sigma$ from Monte Carlo simulation with 200 runs. INL and DNL
+use the endpoint method.
 
 \subsection*{Operating conditions}
 \begin{center}
@@ -343,6 +270,7 @@ Analog pins & \pin{avss} $-$ 0.3 & \pin{avdd} + 0.3 & V \\
 Parameter & Min & Typ & Max & Unit & Conditions \\
 \midrule
 Resolution & 12 & & & bits & \\
+LSB size & & 0.806 & & mV & Reference 3.3\,V \\
 Monotonicity & \multicolumn{3}{c}{All 4096 codes} & & Verified in Monte Carlo and corners \\
 DNL & $-1$ & $\pm0.4$ & 1 & LSB & All codes, buffered \\
 INL, buffered & $-4$ & $\pm1.5$ & 4 & LSB & Endpoint fit, codes 128 to 3967 \\
@@ -354,13 +282,13 @@ Linear output range & 0.1 & & \pin{avdd}\,$-$\,0.1 & V & Buffered, 100\,k$\Omega
 \end{tabularx}
 \end{center}
 
-The accuracy targets are set for 10-bit-equivalent linearity ($\pm4$\,LSB at
-12 bits is $\pm1$\,LSB at 10 bits). The buffered INL is specified over codes
-128 to 3967 because a rail-to-rail buffer loses accuracy within about 0.1\,V
-of each supply rail. The core INL row covers all codes, so the core's own
-linearity is reported separately from the buffer's.
+The accuracy targets are set for 10-bit-equivalent linearity: $\pm4$\,LSB at
+12 bits is $\pm1$\,LSB at 10 bits, or 0.10\fsr. The buffered INL is specified
+over codes 128 to 3967 because a rail-to-rail buffer loses accuracy within
+about 0.1\,V of each supply rail. The core INL row covers all codes, so the
+core's own linearity is reported separately from the buffer's.
 
-\paragraph{Fallback commitment.} If post-layout Monte Carlo shows that the
+\paragraph{Fallback commitment.} If Monte Carlo simulation shows that the
 buffered INL cannot meet $\pm4$\,LSB at $3\sigma$, the buffered INL is
 re-specified at $\pm8$\,LSB (9-bit equivalent), the monotonicity and DNL
 limits above are kept, and the core INL row carries the 12-bit claim. This
@@ -376,32 +304,30 @@ Parameter & Min & Typ & Max & Unit & Conditions \\
 Settling time & & 5 & 20 & $\mu$s & Code 128 to 3967 step, to $\pm0.5$\,LSB, 30\,pF \\
 Update rate & & & 50 & kS/s & Limited by settling time \\
 Wake-up time & & 5 & 20 & $\mu$s & \pin{ena} rising to output settled \\
-Major-carry glitch, peak & & 4 & 10 & LSB & Code 2047 to 2048, reported not guaranteed on the bench \\
+Major-carry glitch, peak & & 4 & 10 & LSB & Code 2047 to 2048; simulated, reported but not guaranteed on the bench \\
 Output noise, integrated & & 20 & 50 & $\mu$V rms & 10\,Hz to 100\,kHz, code 2048 \\
 \bottomrule
 \end{tabularx}
 \end{center}
 
-\subsection*{Power and area}
-\begin{center}
-\small
-\begin{tabularx}{\linewidth}{@{}L r r r l L@{}}
-\toprule
-Parameter & Min & Typ & Max & Unit & Conditions \\
-\midrule
-Supply current, enabled & & 250 & 500 & $\mu$A & No load, code 2048 \\
-Supply current, disabled & & 0.02 & 1 & $\mu$A & \pin{ena} = 0; maximum at 110\,\textdegree C \\
-Layout area & & 0.08 & 0.12 & mm$^2$ & Standalone block; to be confirmed against the slot size \\
-\bottomrule
-\end{tabularx}
-\end{center}
 
-The enabled current is higher than the 8-bit block's because the output buffer
-now drives a real load: the existing low-power amplifier measured 266\uA{}
-at its bias point in simulation. The area limit is set from the IHP slot
-estimate of about 0.13\,mm$^2$, because the Sky130 slot size is not yet
-published. A full 4,096-resistor string, which would need about 0.2\,mm$^2$
-for the array alone, is excluded by this limit.
+% \subsection*{Power and area}
+% \begin{center}
+% \small
+% \begin{tabularx}{\linewidth}{@{}L r r r l L@{}}
+% \toprule
+% Parameter & Min & Typ & Max & Unit & Conditions \\
+% \midrule
+% Supply current, enabled & & 250 & 500 & $\mu$A & No load, code 2048 \\
+% Supply current, disabled & & 0.02 & 1 & $\mu$A & \pin{ena} = 0; maximum at 110\,\textdegree C \\
+% Layout area & & 0.08 & 0.12 & mm$^2$ & Standalone block; to be confirmed against the slot size \\
+% \bottomrule
+% \end{tabularx}
+
+% \end{center}
+
+% The area limit is provisional, because the Sky130 slot size is not yet
+% published.
 
 %-------------------------------------------------------------------------
 \section{Test plan outline}
@@ -431,8 +357,8 @@ Step & Verifies & Setup & Instrument \\
 \end{tabularx}
 \end{center}
 
-INL and DNL are computed with the endpoint method, using the same scripts as
-the existing 8-bit DAC's characterisation, so simulated and measured numbers
+INL and DNL are computed with the endpoint method, with the same scripts
+used for the simulated characterisation, so simulated and measured numbers
 are directly comparable.
 
 \paragraph{Known limits.} Settling to $\pm0.5$\,LSB (403\,$\mu$V) on a 3.2\,V
@@ -450,102 +376,32 @@ Magic, KLayout, Netgen and CACE), using the IIC-OSIC-TOOLS environment and
 the Chipalooza repository template. It will be released under the Apache~2.0
 licence.
 
-\begin{center}
-\small
-\begin{tabularx}{\linewidth}{@{}p{3.6cm} p{2.6cm} L@{}}
-\toprule
-Review gate & Date & Deliverables \\
-\midrule
-Proposal review & Week of 23 Nov 2026 & This proposal; public repository created from the template \\
-Schematic and pre-layout simulation & Week of 28 Dec 2026 & Chosen architecture with the comparison of candidates A, B and C; full schematic; CACE testbenches for every row of Section~\ref{sec:spec} across corners and temperature; Monte Carlo INL and DNL over 200 runs; fallback decision for the buffered INL \\
-Layout and post-layout simulation & Week of 1 Feb 2027 & Standalone layout; Magic and KLayout DRC clean; Netgen LVS clean; CACE results on the extracted netlist \\
-Final design review & Week of 22 Feb 2027 & Block placed and wired in the slot wrapper; slot-level DRC and LVS; datasheet and test notes in the repository \\
-\bottomrule
-\end{tabularx}
-\end{center}
+% \begin{center}
+% \small
+% \begin{tabularx}{\linewidth}{@{}p{3.6cm} p{2.6cm} L@{}}
+% \toprule
+% Review gate & Date & Deliverables \\
+% \midrule
+% Proposal review & Week of 23 Nov 2026 & This proposal; public repository created from the template \\
+% Schematic and pre-layout simulation & Week of 28 Dec 2026 & Chosen architecture with the comparison of candidates A, B and C; full schematic; CACE testbenches for every row of Section~\ref{sec:spec} across corners and temperature; Monte Carlo INL and DNL over 200 runs; fallback decision for the buffered INL \\
+% Layout and post-layout simulation & Week of 1 Feb 2027 & Standalone layout; Magic and KLayout DRC clean; Netgen LVS clean; CACE results on the extracted netlist \\
+% Final design review & Week of 22 Feb 2027 & Block placed and wired in the slot wrapper; slot-level DRC and LVS; datasheet and test notes in the repository \\
+% \bottomrule
+% \end{tabularx}
+
+% \end{center}
 
 \paragraph{Schedule risks and fallbacks.}
 \begin{itemize}
-\item \textbf{Output buffer.} The two existing amplifiers do not fit as they
-  are: one is too inaccurate for this DAC and the other is too large
-  (Appendix~\ref{app:evidence}). A new or reduced buffer is part of the work
-  plan, and the buffered INL fallback above covers the case where it falls
-  short.
-\item \textbf{Area.} If the Sky130 slot is smaller than the limit, candidate~A
-  or~B with a smaller coarse string is the fallback, at the cost of accuracy
-  margin.
-\item \textbf{Matching.} Resistor and current-source matching is taken from
-  the PDK's own mismatch models. These are model values, not silicon
-  measurements; measured data from earlier test chips will replace them if
-  published.
+\item \textbf{Output buffer.} Buffer offset is the main accuracy risk. If no
+  existing open amplifier meets the offset and area targets, a dedicated
+  buffer is designed, and the buffered INL fallback above covers the case
+  where it falls short.
+\item \textbf{Area.} If the Sky130 slot is smaller than the area limit, a
+  smaller coarse string is used, at the cost of accuracy margin.
+\item \textbf{Matching.} Resistor and transistor matching is taken from the
+  PDK's mismatch models, which are model values rather than silicon
+  measurements.
 \end{itemize}
-
-%-------------------------------------------------------------------------
-\appendix
-\section{Evidence behind the targets}
-\label{app:evidence}
-
-All simulation numbers come from the Sky130A open PDK models run in
-ngspice, or from Monte Carlo models in Python, in the project repository. None
-is a silicon measurement.
-
-\begin{center}
-\small
-\begin{tabularx}{\linewidth}{@{}p{3.3cm}LL@{}}
-\toprule
-Observation & Basis & Consequence for this proposal \\
-\midrule
-8-bit block fails its own INL, offset and gain limits
-  & CACE results in its repository: INL up to 4.0\,LSB, offset up to
-    10.2\fsr, gain error up to 4.2\fsr
-  & Limits here are written against the same parameters and tightened in
-    absolute terms \\
-\midrule
-Poly resistor mismatch
-  & PDK model, \pin{res\_xhigh\_po}: $\sigma_R = 3.47\,\%\cdot\mu\text{m} /
-    \sqrt{W L}$, 2000\,$\Omega$/sq
-  & Matching to 0.3\% costs about 134\,$\mu$m$^2$ per unit resistor, about
-    0.011\,mm$^2$ for a 64-resistor string; matching to 0.1\% costs about
-    0.085\,mm$^2$ and is not affordable \\
-\midrule
-Fine section: string versus R-2R
-  & Python Monte Carlo, 200 chips per row, 6 fine bits, ideal coarse stage
-  & At 1\% unit mismatch the R-2R holds DNL $\le$0.5\,LSB in 92\% of chips and
-    DNL 99th percentile is 0.71\,LSB; the fine string keeps DNL below 0.15\,LSB
-    even at 3.5\% mismatch and is always monotonic. This is why DNL is
-    specified at $\pm$1\,LSB \\
-\midrule
-Plain 12-bit R-2R with real switches
-  & ngspice, 37 \pin{res\_xhigh\_po} resistors and 72 5\,V FETs, no
-    mismatch, typical corner
-  & Not monotonic until each leg is shortened by the nominal switch
-    resistance (DNL $-33$\,LSB at the MSB carry, 41 missing codes).
-    Trimmed: DNL $-0.7$ to $+1.4$\,LSB, INL 9\,LSB endpoint (6.5\,LSB best
-    fit), gain error $-0.02\%$, settling 41\,ns for the major carry and
-    364\,ns full scale at 2\,pF, 18\,nV/$\sqrt{\text{Hz}}$ thermal output noise (5.8\,$\mu$V rms from 10\,Hz to 100\,kHz). A
-    plain ladder therefore does not meet $\pm$4\,LSB by itself \\
-\midrule
-Existing follower buffer (8-bit block)
-  & ngspice, schematic netlist, transistor mismatch on, 24 runs
-  & Systematic offset 0.7\,mV at 0\,V rising to 9\,mV at 2.5\,V, collapsing
-    above about 2.8\,V; random offset $\sigma\approx$13 to 15\,mV. Cannot meet
-    a $\pm$10\,mV offset or a 0.1\,V rail margin; this explains the 8-bit
-    block's offset and gain failures \\
-\midrule
-Existing low-power amplifier
-  & Layout and extracted netlist of \pin{lpopamp}
-  & 0.081\,mm$^2$ (444\,$\times$\,182\,$\mu$m) and 266\uA{} at 3.3\,V; nominal
-    offset $-57$\,$\mu$V at 1.65\,V. Mismatch Monte Carlo of its offset not
-    yet completed. Three of them do not fit the area limit; one as the output
-    buffer might \\
-\midrule
-Area reference
-  & Layout bounding box of the 8-bit block
-  & 84.6\,$\times$\,156\,$\mu$m = 0.013\,mm$^2$ for 256 resistors, 510
-    transmission gates and level shifters, about 24\,$\mu$m$^2$ per
-    transmission gate with routing \\
-\bottomrule
-\end{tabularx}
-\end{center}
 
 \end{document}

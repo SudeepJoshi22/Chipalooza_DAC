@@ -1,0 +1,34 @@
+* Behavioural 12-bit DACs with the proposal v3 pinout, used ONLY to verify the bench end to end.
+* dac_beh: vout = en * ( off + Vref*code/4096*(1+gain) + LSB*(bow*sin(pi*code/4095) + dstep*(code>=2048)) )
+*   code   : bits d0..d11, threshold dvdd/2          Vref : avdd if ref_sel=0, vrefh if ref_sel=1
+*   output : first-order lag tau (R1 C1), then an ideal driver; out adds the thermal noise of rn (node z)
+*   supply : en*200 uA + 1 nA from avdd             ibias : 100 kohm to avss
+* dac_ideal: all errors 0. dac_faulty: known errors (values below), compared against bench/tests/test_golden.py.
+
+.subckt dac_beh avdd avss dvdd dvss vrefh ibias ena ref_sel buf_byp d0 d1 d2 d3 d4 d5 d6 d7 d8 d9 d10 d11 out out_unbuf
++ off=0 gain=0 bow=0 dstep=0 tau=1n rn=1
+Bcode cd 0 V = u(v(d0)-v(dvdd)/2)*1 + u(v(d1)-v(dvdd)/2)*2 + u(v(d2)-v(dvdd)/2)*4 + u(v(d3)-v(dvdd)/2)*8
++ + u(v(d4)-v(dvdd)/2)*16 + u(v(d5)-v(dvdd)/2)*32 + u(v(d6)-v(dvdd)/2)*64 + u(v(d7)-v(dvdd)/2)*128
++ + u(v(d8)-v(dvdd)/2)*256 + u(v(d9)-v(dvdd)/2)*512 + u(v(d10)-v(dvdd)/2)*1024 + u(v(d11)-v(dvdd)/2)*2048
+Bvr vr 0 V = u(v(ref_sel)-v(dvdd)/2)*v(vrefh) + (1-u(v(ref_sel)-v(dvdd)/2))*v(avdd)
+Ben en 0 V = u(v(ena)-v(dvdd)/2)
+Bvi vi 0 V = v(en)*( off + v(vr)*v(cd)/4096*(1+gain) + v(vr)/4096*(bow*sin(3.14159265358979*v(cd)/4095) + dstep*u(v(cd)-2047.5)) )
+R1 vi y 1k noisy=0
+C1 y 0 {tau/1k}
+Rn z 0 {rn}
+Cn z 0 10p
+Bout out 0 V = v(y) + v(z)
+Bunb out_unbuf 0 V = v(y)
+Bsup avdd avss I = v(en)*200u + 1n
+Rib ibias avss 100k
+.ends
+
+.subckt dac_ideal avdd avss dvdd dvss vrefh ibias ena ref_sel buf_byp d0 d1 d2 d3 d4 d5 d6 d7 d8 d9 d10 d11 out out_unbuf
+X1 avdd avss dvdd dvss vrefh ibias ena ref_sel buf_byp d0 d1 d2 d3 d4 d5 d6 d7 d8 d9 d10 d11 out out_unbuf dac_beh
++ off=0 gain=0 bow=0 dstep=0 tau=1n rn=1
+.ends
+
+.subckt dac_faulty avdd avss dvdd dvss vrefh ibias ena ref_sel buf_byp d0 d1 d2 d3 d4 d5 d6 d7 d8 d9 d10 d11 out out_unbuf
+X1 avdd avss dvdd dvss vrefh ibias ena ref_sel buf_byp d0 d1 d2 d3 d4 d5 d6 d7 d8 d9 d10 d11 out out_unbuf dac_beh
++ off=3m gain=0.005 bow=2.5 dstep=0.7 tau=2u rn=10k
+.ends

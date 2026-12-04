@@ -1,0 +1,14 @@
+# Plain 12-bit R-2R exploration DAC (r2r12/, rejected as an architecture): a core-only transistor-level design used to
+# validate the bench. 3.3 V logic, no level shifters, no buffer, no enable.
+name: r2r12
+schematic: ../../r2r12/r2r12.sch       # 'bench.py netlist' writes the netlist below from it
+netlist: net/r2r12.spice
+subckt: r2r12
+nbits: 12
+logic_supply: avdd                     # bits are driven at avdd (no level shifters in this core)
+port_map:
+  vdd: avdd
+  vss: avss
+  vref: vrefh                          # no ref_sel pin: Vref = vrefh (defaults to avdd)
+  "b{i}": "d{i}"
+  out: out

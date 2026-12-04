@@ -12,3 +12,10 @@ core.*
 *.svg
 r2r12/render.out
 r2r12/sim_runall.log
+
+# bench outputs
+designs/**/results*/
+designs/**/net/
+bench/.spec_*.yaml
+__pycache__/
+bench/.scratch/

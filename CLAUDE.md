@@ -1,5 +1,18 @@
 # Project context: 12-bit DAC for Chipalooza Challenge #4 (Sky130)
 
+## STATUS 2026-12-02 (read this first; older sections below are history)
+- The proposal (v3) was ACCEPTED. `proposal/rdac12_proposal.tex` is now v3 and is THE spec (reference only, not
+  compiled). v2 is in git history. Power/area and the schedule table are commented out in v3 (not committed limits).
+- Phase: schematic design, gate = week of 28 Dec 2026. Architecture is still open (A, B, C in the proposal).
+- ROLE RULE (user, 2026-12-02): Claude does infra, tooling and verification only. Every analog design decision
+  (architecture, split, sizes, buffer choice, spec interpretation, trims) is ASKED, never made.
+- Infra: `bench/` = test bench for any DAC schematic (see bench/README.md). Designs live in `designs/<name>/*.yaml`.
+  `bench/spec_v3.yaml` = the v3 limits + measurement conditions; lines marked INTERPRETATION await the user's review.
+  Verified by `bench/tests/test_metrics.py` (math) and `bench/tests/test_golden.py` (end to end, behavioural DACs).
+- `r2r12/` = flow-learning vehicle (rejected architecture); its old tb.py/analyze.py are superseded by bench/.
+- Simulator lessons: default reltol=1e-3 hides ~1 LSB at 12 bit (bench tightens it); PDK spinit's `option klu`
+  makes DC sweeps fail Newton (bench drops it); .noise does not work with KLU; never use `uic` for settling tests.
+
 Handoff notes from an earlier Claude session (Nov 2026). Read this first, then
 `rdac12_proposal.tex` and `model/hybrid_mc.py`.
 

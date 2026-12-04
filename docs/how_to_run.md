@@ -1,5 +1,9 @@
 # How to run everything yourself (WSL + Docker + IIC-OSIC-TOOLS)
 
+> **2026-12-02:** DAC measurements now go through the generic bench: `scripts/bench.sh <command> <design.yaml>`,
+> documented in `bench/README.md`. Sections 3 to 5 below (the `r2r12/tb.py` and `analyze.py` flow) are the older
+> exploration flow and are kept for reference only. Its known flaws are listed in bench/README.md.
+
 Repo: `/home/sudeep/github/chiplooza/chiplooza_dac`. Tools come from the Docker image `hpretl/iic-osic-tools:latest`
 (already pulled; install scripts are in `~/iic-osic-tools`). The repo root appears inside the container as `/foss/designs`.
 
