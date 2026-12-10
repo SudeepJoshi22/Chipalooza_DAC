@@ -9,6 +9,9 @@
 - Infra: `bench/` = test bench for any DAC schematic (see bench/README.md). Designs live in `designs/<name>/*.yaml`.
   `bench/spec_v3.yaml` = the v3 limits + measurement conditions; lines marked INTERPRETATION await the user's review.
   Verified by `bench/tests/test_metrics.py` (math) and `bench/tests/test_golden.py` (end to end, behavioural DACs).
+- Toolchain: Docker image pinned by digest in `scripts/env.sh` (release 2026.09); `scripts/setup.sh` = handover start
+  point (checks Docker, pulls image, runs bench self-tests). dk.sh/gui.sh run as the calling user, return the command's
+  exit status.
 - `r2r12/` = flow-learning vehicle (rejected architecture); its old tb.py/analyze.py are superseded by bench/.
 - Simulator lessons: default reltol=1e-3 hides ~1 LSB at 12 bit (bench tightens it); PDK spinit's `option klu`
   makes DC sweeps fail Newton (bench drops it); .noise does not work with KLU; never use `uic` for settling tests.

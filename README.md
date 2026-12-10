@@ -3,6 +3,14 @@
 12-bit DAC for Chipalooza Challenge #4 (Chip Foundry Sky130): proposal, architecture models, and a
 schematic + simulation flow built on IIC-OSIC-TOOLS (xschem, ngspice, sky130A).
 
+## Start here
+```bash
+git clone <this repo> && cd chiplooza_dac
+scripts/setup.sh          # checks Docker, installs the pinned tool image, runs the bench self-tests (about 2-3 min)
+```
+Only Docker is needed on the host (Linux, or Windows with WSL2; WSLg for the xschem window). All tools and the sky130
+PDK come from one Docker image pinned by digest in `scripts/env.sh`, so everyone gets the same versions.
+
 | dir | what |
 |---|---|
 | `proposal/` | `rdac12_proposal.tex`: the ACCEPTED proposal v3 = the spec |
@@ -12,7 +20,7 @@ schematic + simulation flow built on IIC-OSIC-TOOLS (xschem, ngspice, sky130A).
 | `model/` | numpy Monte Carlo: `dacmc/grad/seg/hybrid_mc.py` (earlier), `arch.py` (R-2R vs fine string, one model), `area.py` |
 | `buffers/` | ngspice Monte Carlo of the reusable buffers (`follower_amp`, `lpopamp`) |
 | `r2r12/` | plain 12-bit R-2R DAC (exploration only): schematic generator; its tb.py/analyze.py are superseded by `bench/` |
-| `scripts/` | `bench.sh` (run the bench), `dk.sh` (any command in the Docker image), `gui.sh`, `fetch_refs.sh` |
+| `scripts/` | `setup.sh` (start here), `env.sh` (pinned image), `bench.sh` (run the bench), `dk.sh` (any command in the image), `gui.sh` (xschem window), `fetch_refs.sh` |
 | `docs/findings.md` | results so far |
 
 ## Quick start

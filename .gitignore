@@ -19,3 +19,4 @@ designs/**/net/
 bench/.spec_*.yaml
 __pycache__/
 bench/.scratch/
+bench/.setup_*.log
