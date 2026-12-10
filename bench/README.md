@@ -29,6 +29,8 @@ Condition options for every command: `--corner --temp --avdd --dvdd --vrefh --re
 For a partial static sweep use `--lo --hi --step`. DNL and monotonicity are reported as `None` unless every consecutive
 code was simulated.
 
+Step-by-step explanation of every command, with file and line references: [`WALKTHROUGH.md`](WALKTHROUGH.md).
+
 ## Adding a design
 ```yaml
 name: archA_6p6                 # results go to designs/<dir>/results/ (or 'results:')
