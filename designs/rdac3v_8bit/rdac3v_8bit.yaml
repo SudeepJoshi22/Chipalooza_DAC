@@ -1,0 +1,21 @@
+# Imported reference: sky130_ef_ip__rdac3v_8bit (8-bit resistor-string DAC), see README.md for source and license.
+name: rdac3v_8bit
+schematic: sky130_ef_ip__rdac3v_8bit.sch
+netlist: net/sky130_ef_ip__rdac3v_8bit.spice
+subckt: sky130_ef_ip__rdac3v_8bit
+nbits: 8
+logic_supply: dvdd                 # b0..b7 go through the block's level shifters (dvdd domain); ena is driven at this level too
+fixed_nets:
+  vrefl: 0                         # Vlow tied to 0 V (string bottom); the bench has no vrefl net of its own
+port_map:
+  vdd: avdd
+  vss: avss
+  dvdd: dvdd
+  dvss: dvss
+  Vhigh: vrefh                     # string top
+  Vlow: vrefl
+  ena: ena
+  "b{i}": "d{i}"
+  out: out
+includes:                          # standard cells used by level_shifter (lsbuflv2hv_1, inv_2/4/8), same file the original tb includes
+  - $PDK_ROOT/sky130A/libs.ref/sky130_fd_sc_hvl/spice/sky130_fd_sc_hvl.spice
