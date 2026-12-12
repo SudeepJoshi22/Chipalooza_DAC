@@ -48,6 +48,8 @@ class Design:
         if self.logic_supply not in ('dvdd', 'avdd'):
             raise ValueError('logic_supply must be dvdd or avdd')
         self.fixed = c.get('fixed_nets', {}) or {}
+        # extra SPICE files the netlist needs (e.g. standard-cell models); $VARS expanded, relative to the YAML
+        self.includes = [self._abs(os.path.expandvars(p)) for p in (c.get('includes') or [])]
         self.ibias = c.get('ibias')                   # {direction: into_dut | out_of_dut}
         self.lib = c.get('pdk_lib', '/foss/pdks/sky130A/libs.tech/combined/sky130.lib.spice')
         self.results = self._abs(c.get('results', 'results'))
@@ -57,9 +59,7 @@ class Design:
             return
         self.ports = self._read_ports()
         self.port_net = self._map_ports(c['port_map'])
-        self.nets = set(self.port_net.values())
-        if 'ibias' in self.nets and (not self.ibias or self.ibias.get('direction') not in ('into_dut', 'out_of_dut')):
-            raise ValueError("ibias is mapped: set ibias: {direction: into_dut | out_of_dut} in %s" % path)
+        self.nets = set(self.port_net.values()) - {'nc'}
         for n in ('avdd', 'avss'):
             if n not in self.nets:
                 raise ValueError('%s: port_map must provide %s' % (path, n))
@@ -90,7 +90,7 @@ class Design:
                     hit = val
             if hit is None:
                 raise ValueError('port %s of %s is not in port_map' % (port, self.subckt))
-            ok = hit in STD_NETS or re.fullmatch(r'd\d+', hit) or hit.startswith('probe_') or hit in self.fixed
+            ok = hit in STD_NETS or re.fullmatch(r'd\d+', hit) or hit.startswith('probe_') or hit in self.fixed or hit == 'nc'
             if not ok:
                 raise ValueError('port %s maps to unknown net %s' % (port, hit))
             out[port] = hit
@@ -132,7 +132,7 @@ def _common(d, cond, title):
          '.lib %s %s' % (d.lib, corner)]
     if cond['mc_seed']:
         L.append('.option seed=%d' % cond['mc_seed'])
-    L += ['.temp %g' % cond['temp'], '.include %s' % d.netlist,
+    L += ['.temp %g' % cond['temp']] + ['.include %s' % p for p in d.includes] + ['.include %s' % d.netlist,
           'Vavdd avdd 0 %g' % cond['avdd'], 'Vavss avss 0 0']
     if d.has('dvdd') or d.logic_supply == 'dvdd':
         L.append('Vdvdd dvdd 0 %g' % cond['dvdd'])
@@ -147,6 +147,9 @@ def _common(d, cond, title):
         if d.has(n):
             L.append('V%s %s 0 %g' % (n, n, vl * ctrl[n]))
     if d.has('ibias'):
+        # checked here, not when the design loads, so a new design can be netlisted before the direction is decided
+        if not d.ibias or d.ibias.get('direction') not in ('into_dut', 'out_of_dut'):
+            raise ValueError("ibias is mapped: set ibias: {direction: into_dut | out_of_dut} in %s" % d.path)
         # the harness bias source has its own supply, so its current is not counted in the DUT's avdd current
         if d.ibias['direction'] == 'into_dut':
             L.append('Vibsup ibsup 0 %g' % cond['avdd'])
@@ -155,7 +158,8 @@ def _common(d, cond, title):
             L.append('Iibias ibias 0 %g' % cond['ibias'])
     for n, val in d.fixed.items():
         L.append('Vfix_%s %s 0 %g' % (n, n, float(val)))
-    L.append('Xdut %s %s' % (' '.join(d.port_net[p] for p in d.ports), d.subckt))
+    # 'nc' = no connect: the pin gets its own node and nothing else
+    L.append('Xdut %s %s' % (' '.join('nc_' + p if d.port_net[p] == 'nc' else d.port_net[p] for p in d.ports), d.subckt))
     return L, vl
 
 

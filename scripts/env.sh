@@ -13,3 +13,9 @@ IIC_IMAGE_DIGEST=sha256:b87b3f1af9ba72d9486466ea777cf4248e96e20d9dba76d67259bc18
 # open_pdks 1689ac3f2dc763876eaf967227c7dfe831b031ae (sky130A). scripts/setup.sh prints these on every machine.
 IIC_IMAGE_RELEASE=2026.09
 IIC_IMAGE="${IIC_IMAGE_OVERRIDE:-$IIC_IMAGE_NAME@$IIC_IMAGE_DIGEST}"
+
+# Memory cap for every container started by dk.sh / bench.sh / gui.sh. A simulation that needs more is killed inside
+# its container (exit 137) instead of exhausting the WSL VM. Default: half of the machine's RAM. Override: IIC_MEM=6g
+if [ -z "$IIC_MEM" ]; then
+  IIC_MEM="$(( $(awk '/MemTotal/ {print $2}' /proc/meminfo) / 2 / 1024 ))m"
+fi

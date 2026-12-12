@@ -6,6 +6,7 @@ from . import deck as D, metrics as M
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SPEC_FILE = os.path.join(HERE, '..', 'spec_v3.yaml')
+TIMEOUT = 7200            # seconds per ngspice run; bench.py --timeout changes it
 
 
 def load_spec(path=None):
@@ -32,11 +33,11 @@ def _cond_tag(c):
 
 
 class Job:
-    def __init__(self, design, test, cond, tag=None, threads=4, timeout=7200):
+    def __init__(self, design, test, cond, tag=None, threads=4, timeout=None):
         self.d, self.test, self.cond = design, test, cond
         self.tag = tag or _cond_tag(cond)
         self.dir = os.path.join(design.results, test, self.tag)
-        self.threads, self.timeout = threads, timeout
+        self.threads, self.timeout = threads, timeout or TIMEOUT
 
     def prepare(self, lines, options=''):
         """options: simulator .option line(s) from spec['sim_options'], inserted after the .lib line"""
@@ -95,14 +96,18 @@ def _supply_currents(data, d, i=None):
     return out
 
 
-def run_static(d, profname, cond, spec, lo=0, hi=None, step=1, tag=None, threads=4, raw=False, plot=True):
+def run_static(d, profname, cond, spec, lo=0, hi=None, step=1, tag=None, threads=4, raw=False, plot=True, chunks=1):
     prof = spec['profiles'][profname]
     c = _prof_cond(d, prof, cond)
     node = _node(d, prof)
     hi = 2 ** d.nbits - 1 if hi is None else hi
+    opts = spec.get('sim_options', {}).get('dc', '')
     j = Job(d, profname, c, tag, threads)
-    j.prepare(D.static_deck(d, c, node, lo, hi, step, raw), spec.get('sim_options', {}).get('dc', ''))
-    data = j.simulate()
+    j.prepare(D.static_deck(d, c, node, lo, hi, step, raw), opts)
+    if chunks > 1:
+        data = _static_chunks(d, profname, c, node, lo, hi, step, j, opts, chunks)
+    else:
+        data = j.simulate()
     code, v = data['v(code)'], data['v(%s)' % node]
     vref = d.vref(c)
     a = prof.get('analysis', {})
@@ -128,6 +133,29 @@ def run_static(d, profname, cond, spec, lo=0, hi=None, step=1, tag=None, threads
     if plot:
         _plot_static(j, m, arr, node)
     return j.save(m, dict(node=node, sweep=[lo, hi, step]))
+
+
+def _static_chunks(d, profname, c, node, lo, hi, step, j, opts, chunks):
+    """Split the code sweep into `chunks` ngspice runs in parallel (one thread each), merge them into j.dir/data.txt.
+    Each DC point is solved on its own, so the merged curve equals one long sweep (to the solver tolerance).
+    The chunk folders are <results>/<profile>_chunks/<tag>_NN/; j.dir/deck.spice is the equivalent single deck."""
+    from concurrent.futures import ThreadPoolExecutor
+    codes = np.arange(lo, hi + 1, step)
+    parts = [p for p in np.array_split(codes, chunks) if len(p)]
+
+    def run(k):
+        jk = Job(d, profname + '_chunks', c, '%s_%02d' % (j.tag, k), threads=1, timeout=j.timeout)
+        jk.prepare(D.static_deck(d, c, node, int(parts[k][0]), int(parts[k][-1]), step, False), opts)
+        return jk.simulate()
+    t = time.time()
+    with ThreadPoolExecutor(len(parts)) as ex:
+        res = list(ex.map(run, range(len(parts))))
+    j.sim_s = time.time() - t
+    names = list(res[0])
+    data = {n: np.concatenate([r[n] for r in res]) for n in names}
+    np.savetxt(os.path.join(j.dir, 'data.txt'), np.column_stack([data[n] for n in names]), header=' '.join(names),
+               comments='', fmt='%.12e')
+    return data
 
 
 def _plot_static(j, m, arr, node):

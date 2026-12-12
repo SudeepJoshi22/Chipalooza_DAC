@@ -20,11 +20,13 @@ PDK come from one Docker image pinned by digest in `scripts/env.sh`, so everyone
 | `model/` | numpy Monte Carlo: `dacmc/grad/seg/hybrid_mc.py` (earlier), `arch.py` (R-2R vs fine string, one model), `area.py` |
 | `buffers/` | ngspice Monte Carlo of the reusable buffers (`follower_amp`, `lpopamp`) |
 | `r2r12/` | plain 12-bit R-2R DAC (exploration only): schematic generator; its tb.py/analyze.py are superseded by `bench/` |
-| `scripts/` | `setup.sh` (start here), `env.sh` (pinned image), `bench.sh` (run the bench), `dk.sh` (any command in the image), `gui.sh` (xschem window), `fetch_refs.sh` |
+| `scripts/` | `setup.sh` (start here), `env.sh` (pinned image), `new_design.sh` (start a design), `gui.sh` (xschem window), `bench.sh` (run the bench), `dk.sh` (any command in the image), `fetch_refs.sh` |
 | `docs/findings.md` | results so far |
 
 ## Quick start
 ```bash
+scripts/new_design.sh myarch --core                       # new design: folder, schematic with pins, bench YAML
+scripts/gui.sh designs/myarch/myarch.sch                  # draw it in xschem
 scripts/bench.sh typical designs/golden/faulty.yaml        # every test on a reference DAC, then results/report.md
 scripts/bench.sh netlist designs/r2r12/r2r12.yaml         # schematic -> netlist
 scripts/bench.sh static  designs/r2r12/r2r12.yaml --profile static_core

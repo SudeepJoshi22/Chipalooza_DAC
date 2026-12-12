@@ -2,7 +2,7 @@
 """DAC test bench for any DAC schematic. Run inside IIC-OSIC-TOOLS (scripts/bench.sh wraps it):
 
   bench.py netlist  DESIGN.yaml                       xschem schematic -> netlist (if 'schematic' is set)
-  bench.py static   DESIGN.yaml [--profile static_buf|static_core] [--lo --hi --step]
+  bench.py static   DESIGN.yaml [--profile static_buf|static_core] [--lo --hi --step] [--chunks N]
   bench.py settle   DESIGN.yaml [--dir up|down|both]
   bench.py glitch   DESIGN.yaml [--skew 100e-12]
   bench.py wake     DESIGN.yaml [--code 2048]
@@ -48,7 +48,7 @@ def apply_load(c, prof_cond, load):
 def one(d, spec, test, c, a, tag=None, threads=4):
     spec = dict(spec, profiles={k: dict(v, cond=apply_load(c, v.get('cond'), a.load)) for k, v in spec['profiles'].items()})
     if test in STATIC:
-        return R.run_static(d, test, c, spec, a.lo, a.hi, a.step, tag, threads, a.raw)
+        return R.run_static(d, test, c, spec, a.lo, a.hi, a.step, tag, threads, a.raw, chunks=getattr(a, 'chunks', 1))
     if test in STEP:
         return R.run_step(d, test, c, spec, tag, threads, a.raw, skew=getattr(a, 'skew', None))
     if test == 'wake':
@@ -96,6 +96,8 @@ def main():
     ap.add_argument('--profile', default='static_buf', choices=STATIC)
     ap.add_argument('--lo', type=int, default=0); ap.add_argument('--hi', type=int, default=None)
     ap.add_argument('--step', type=int, default=1)
+    ap.add_argument('--timeout', type=float, default=7200, help='seconds allowed per ngspice run (default 2 h)')
+    ap.add_argument('--chunks', type=int, default=1, help='static: split the sweep into N parallel ngspice runs')
     ap.add_argument('--dir', default='both', choices=['up', 'down', 'both'])
     ap.add_argument('--skew', type=float, default=None); ap.add_argument('--code', type=int, default=None)
     for k in ('temp', 'avdd', 'dvdd', 'vrefh', 'ibias'):
@@ -111,6 +113,7 @@ def main():
     ap.add_argument('--raw', action='store_true'); ap.add_argument('-v', '--verbose', action='store_true')
     a = ap.parse_args()
 
+    R.TIMEOUT = a.timeout
     d = D.Design(a.design)
     spec = R.load_spec(a.spec)
     c = cond_from(a)

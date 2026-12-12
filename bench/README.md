@@ -32,6 +32,16 @@ code was simulated.
 Step-by-step explanation of every command, with file and line references: [`WALKTHROUGH.md`](WALKTHROUGH.md).
 
 ## Adding a design
+Fastest way: `scripts/new_design.sh <name>` (full proposal pinout) or `scripts/new_design.sh <name> --core` (core only:
+avdd avss vrefh d0..d11 out). It creates `designs/<name>/` with a starting schematic that already has the pins and a
+matching YAML. Then:
+```bash
+scripts/gui.sh designs/<name>/<name>.sch                 # draw the circuit between the pins, Ctrl+S
+scripts/bench.sh netlist designs/<name>/<name>.yaml      # after every schematic change
+scripts/bench.sh typical designs/<name>/<name>.yaml -j 4
+```
+In the schematic, draw only the DAC (pins = ipin/opin/iopin). The bench adds sources, load, models and analyses.
+If you rename, add or delete pins, update `port_map` in the YAML to match. The YAML format by hand:
 ```yaml
 name: archA_6p6                 # results go to designs/<dir>/results/ (or 'results:')
 schematic: archA.sch            # optional; 'bench.py netlist' writes 'netlist' from it
@@ -41,6 +51,8 @@ nbits: 12
 logic_supply: dvdd              # dvdd: bits driven at 1.8 V (design has level shifters); avdd: 3.3 V core logic
 ibias: {direction: into_dut}    # required if ibias is mapped: into_dut | out_of_dut
 fixed_nets: {vrefl: 0}          # optional extra DC nets
+includes:                       # optional extra SPICE files the netlist needs ($VARS expanded), e.g. standard cells
+  - $PDK_ROOT/sky130A/libs.ref/sky130_fd_sc_hvl/spice/sky130_fd_sc_hvl.spice
 port_map:                       # every subckt port -> a bench net ({i} = bit index)
   avdd: avdd
   avss: avss
@@ -102,3 +114,9 @@ DNL (-0.694 / +1.409 LSB) to 0.002 LSB.
    -0.39 % gain error.
 Do not reuse them as they are. CACE evaluation scripts for this block should call `bench/dacbench/metrics.py`, so that
 the bench, CACE and the lab measurements (proposal test plan) all use one definition.
+
+## Memory
+Every container started by `scripts/dk.sh`, `bench.sh` or `gui.sh` is capped at `IIC_MEM` (default: half the RAM,
+set in `scripts/env.sh`); a run that needs more is killed with exit 137 instead of crashing WSL. ngspice needs about
+0.34 MB per sky130 transistor (resistors are cheap): measure a small run before a big one, and lower `-j`/`--chunks`
+when each run is large. Long runs: `--timeout SECONDS` (default 7200 per ngspice run).
