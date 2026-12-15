@@ -78,8 +78,9 @@ def build(design, spec):
         lines.append('| %s | %s | %s | %s (%d) %s%s | %s | %s | %s | %s |' % (
             row['name'], lim, f(typ_v), f(worst), len(vals), wtag, note, mark(wpass), mcs or '-', mcy or '-',
             mark(mcpass)))
-        out.append(dict(row=row, typ=typ_v, worst=worst, worst_tag=wtag, n_pvt=len(vals), pvt_pass=wpass,
-                        mc=mcs, mc_yield=mcy, mc_pass=mcpass))
+        b = lambda p: None if p is None else bool(p)       # numpy bools would be written to JSON as the text 'False'
+        out.append(dict(row=row, typ=typ_v, worst=worst, worst_tag=wtag, n_pvt=len(vals), pvt_pass=b(wpass),
+                        mc=mcs, mc_yield=mcy, mc_pass=b(mcpass)))
     idd = [r for r in runs if r['test'] == 'idd']
     if idd:
         lines.append('\n## Supply current (reported, not checked: commented out of proposal v3)\n')

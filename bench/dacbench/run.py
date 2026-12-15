@@ -1,5 +1,5 @@
 """Run tests: write the deck into its own job folder, run ngspice, parse, compute metrics, save metrics.json + plot."""
-import json, os, subprocess, time, shutil
+import json, os, subprocess, time, shutil, threading, functools
 import numpy as np
 import yaml
 from . import deck as D, metrics as M
@@ -158,6 +158,18 @@ def _static_chunks(d, profname, c, node, lo, hi, step, j, opts, chunks):
     return data
 
 
+_PLOT_LOCK = threading.Lock()     # pyplot keeps global state: jobs run in threads (-j), so one plot at a time
+
+
+def _one_plot_at_a_time(f):
+    @functools.wraps(f)
+    def g(*a, **k):
+        with _PLOT_LOCK:
+            return f(*a, **k)
+    return g
+
+
+@_one_plot_at_a_time
 def _plot_static(j, m, arr, node):
     import matplotlib
     matplotlib.use('Agg')
@@ -215,6 +227,7 @@ def run_wake(d, cond, spec, tag=None, threads=4, raw=False, **over):
     return j.save(m, dict(node=node, params=t))
 
 
+@_one_plot_at_a_time
 def _plot_tran(j, t, v, t0, vf, lsb, tol):
     import matplotlib
     matplotlib.use('Agg')
