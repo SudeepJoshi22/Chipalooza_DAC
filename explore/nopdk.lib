@@ -1,0 +1,34 @@
+* Stub corner library for the behavioural exploration designs (designs/explore/*.yaml, pdk_lib: ...).
+* The bench writes '.lib <pdk_lib> <corner>' into every deck, and '<corner>_mm' for Monte Carlo runs. Behavioural
+* netlists use no PDK device, so the sections only set mm_on: 1 switches on the random mismatch terms (agauss) that
+* explore/gen_beh.py writes, 0 keeps a run nominal. The process corner itself does nothing here.
+.lib tt
+.param mm_on=0
+.endl tt
+.lib ss
+.param mm_on=0
+.endl ss
+.lib ff
+.param mm_on=0
+.endl ff
+.lib sf
+.param mm_on=0
+.endl sf
+.lib fs
+.param mm_on=0
+.endl fs
+.lib tt_mm
+.param mm_on=1
+.endl tt_mm
+.lib ss_mm
+.param mm_on=1
+.endl ss_mm
+.lib ff_mm
+.param mm_on=1
+.endl ff_mm
+.lib sf_mm
+.param mm_on=1
+.endl sf_mm
+.lib fs_mm
+.param mm_on=1
+.endl fs_mm

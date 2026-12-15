@@ -1,0 +1,51 @@
+# Candidate B as a behavioural model (explore/README.md). Regenerate the netlist after any change:
+#   python3 explore/gen_beh.py designs/explore/archB.yaml
+# EVERY NUMBER BELOW IS A PLACEHOLDER FOR YOUR DECISION. Values marked [hybrid_mc] are the base scenario of
+# model/hybrid_mc.py and [area] the default of model/area.py, copied only so that the file runs; 0 means "ideal".
+name: archB
+netlist: net/archB.spice
+subckt: archB
+results: results_archB
+nbits: 12
+logic_supply: dvdd
+# behavioural models use no PDK device: this stub only switches mismatch on for 'mc' runs (path inside the container)
+pdk_lib: /foss/designs/explore/nopdk.lib
+ibias: {direction: into_dut}
+port_map:
+  avdd: avdd
+  avss: avss
+  dvdd: dvdd
+  dvss: dvss
+  vrefh: vrefh
+  ibias: ibias
+  ena: ena
+  ref_sel: ref_sel
+  buf_byp: buf_byp
+  "d{i}": "d{i}"
+  out: out
+  out_unbuf: out_unbuf
+  pva: probe_va                 # inner buffer A output
+  pvb: probe_vb                 # inner buffer B output
+  pcore: probe_core             # fine-stage output = output-buffer input
+beh:
+  arch: B
+  split: [6, 6]                 # [coarse bits, R-2R bits]; 6+6, 5+7, 7+5 are open
+  coarse:
+    r_unit: 20.0e+3             # ohm  [area]
+    sigma: 0.003                # relative 1-sigma per unit, MC only  [hybrid_mc]
+    grad: 0.0                   # total relative change bottom -> top of the string
+    r_on: 0.0                   # ohm, tap switch tree
+    c_bus: 0.0                  # F, each buffer-input bus
+  fine:                         # R-2R: 2R legs are two units in series
+    r_unit: 20.0e+3             # ohm, R  [area]
+    sigma: 0.003                # [hybrid_mc]
+    r_on: 200.0                 # ohm, each leg switch = 1 % of R  [hybrid_mc ron=0.01]
+    sigma_ron: 0.2              # relative 1-sigma of a leg switch, MC only  [hybrid_mc]
+    c_bus: 0.0                  # F, ladder output node
+  buf_in:                       # buffers A and B
+    vos_a: 0.0                  # V, systematic offset of A
+    vos_b: 0.0                  # V, systematic offset of B
+    sigma_vos: 1.0e-3           # V, random offset per buffer, MC only  [hybrid_mc]
+    # a0, gbw, sr, vhr, vfr, rout, rn, iq: ideal unless set (explore/README.md)
+  buf_out: {}                   # output buffer: ideal unless set
+  logic: {delay: 0.0}

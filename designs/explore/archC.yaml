@@ -1,0 +1,41 @@
+# Candidate C (current steering) as a behavioural model (explore/README.md). Regenerate after any change:
+#   python3 explore/gen_beh.py designs/explore/archC.yaml
+# EVERY NUMBER BELOW IS A PLACEHOLDER FOR YOUR DECISION. [expl] = docs/design_exploration.md (C, item 1);
+# r_load has no source in the repo. 0 means "ideal".
+name: archC
+netlist: net/archC.spice
+subckt: archC
+results: results_archC
+nbits: 12
+logic_supply: dvdd
+# behavioural models use no PDK device: this stub only switches mismatch on for 'mc' runs (path inside the container)
+pdk_lib: /foss/designs/explore/nopdk.lib
+ibias: {direction: into_dut}
+port_map:
+  avdd: avdd
+  avss: avss
+  dvdd: dvdd
+  dvss: dvss
+  vrefh: vrefh
+  ibias: ibias
+  ena: ena
+  ref_sel: ref_sel
+  buf_byp: buf_byp
+  "d{i}": "d{i}"
+  out: out
+  out_unbuf: out_unbuf
+  pcore: probe_core             # summing node = output-buffer input
+beh:
+  arch: C
+  split: [6, 6]                 # [unary bits, binary bits]  [expl]
+  cells:
+    r_load: 10.0e+3             # ohm, NO SOURCE: sets noise, settling with c_out, and the r_out_unit error only
+    ratio_err: 0.0              # r_load / servo resistor - 1 (systematic gain error)
+    sigma_ratio: 0.0            # MC only
+    sigma_unit: 0.015           # relative 1-sigma of a 1-LSB unit, MC only  [expl: ~1.5 % for 6+6]
+    grad: 0.0                   # along the unary switching order
+    r_out_unit: 0.0             # ohm, output resistance of a 1-LSB unit (0 = infinite)
+    headroom: 0.0               # V, cells lose current when avdd - v(core) < headroom (0 = never)
+    c_out: 0.0                  # F, summing node
+  buf_out: {}                   # output buffer: ideal unless set
+  logic: {delay: 0.0}
