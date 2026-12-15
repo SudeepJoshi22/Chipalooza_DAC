@@ -1,6 +1,14 @@
 # Project context: 12-bit DAC for Chipalooza Challenge #4 (Sky130)
 
-## STATUS 2026-12-02 (read this first; older sections below are history)
+## STATUS 2026-12-15 (read this first; older sections below are history)
+- Behavioural A/B/C models in `explore/` (user's patch); error budget in `explore/budget_results.md`. Deciding
+  inputs still missing: buffer offset MC, resistor matching vs size (A/B), current-cell headroom/r_out (C); C needs a
+  decision on full scale vs headroom.
+- `designs/series_r`: 12-bit straight scale-up of the imported 8-bit block (user's decisions); needs ~15 GB per
+  ngspice run, not simulated. `designs/rdac3v_8bit`: exact import; its follower_amp input diode leaks ~2.9 uA.
+- Containers are memory-capped (IIC_MEM). WSL once crashed from an uncapped 20k-transistor run: measure first.
+
+## STATUS 2026-12-02
 - The proposal (v3) was ACCEPTED. `proposal/rdac12_proposal.tex` is now v3 and is THE spec (reference only, not
   compiled). v2 is in git history. Power/area and the schedule table are commented out in v3 (not committed limits).
 - Phase: schematic design, gate = week of 28 Dec 2026. Architecture is still open (A, B, C in the proposal).

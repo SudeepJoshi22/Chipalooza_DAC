@@ -15,24 +15,20 @@ PDK come from one Docker image pinned by digest in `scripts/env.sh`, so everyone
 |---|---|
 | `proposal/` | `rdac12_proposal.tex`: the ACCEPTED proposal v3 = the spec |
 | `bench/` | test bench for any DAC schematic: static/settling/glitch/wake/noise/idd, PVT, Monte Carlo, spec report (`bench/README.md`) |
-| `designs/` | one YAML per design under test (`golden/` = behavioural reference DACs that verify the bench, `r2r12/`) |
+| `designs/` | designs under test: `golden/` (reference DACs that verify the bench), `r2r12/`, `rdac3v_8bit/` (imported 8-bit block), `series_r/` (12-bit string, not simulated yet), `explore/` (behavioural A/B/C) |
+| `explore/` | behavioural models of A/B/C, comparison and error-budget sweeps; results in `explore/budget_results.md` |
 | `CLAUDE.md` | handoff notes from the earlier session: challenge facts, decisions, open questions |
 | `model/` | numpy Monte Carlo: `dacmc/grad/seg/hybrid_mc.py` (earlier), `arch.py` (R-2R vs fine string, one model), `area.py` |
 | `buffers/` | ngspice Monte Carlo of the reusable buffers (`follower_amp`, `lpopamp`) |
 | `r2r12/` | plain 12-bit R-2R DAC (exploration only): schematic generator; its tb.py/analyze.py are superseded by `bench/` |
 | `scripts/` | `setup.sh` (start here), `env.sh` (pinned image), `new_design.sh` (start a design), `gui.sh` (xschem window), `bench.sh` (run the bench), `dk.sh` (any command in the image), `fetch_refs.sh` |
-| `docs/findings.md` | results so far |
+| `docs/` | `how_to_run.md` (tools, interactive shell), `findings.md` (earlier results), `dac_explorer.html` |
 
 ## Quick start
 ```bash
+scripts/bench.sh typical designs/golden/faulty.yaml        # every test on a reference DAC -> results_faulty/report.md
 scripts/new_design.sh myarch --core                       # new design: folder, schematic with pins, bench YAML
 scripts/gui.sh designs/myarch/myarch.sch                  # draw it in xschem
-scripts/bench.sh typical designs/golden/faulty.yaml        # every test on a reference DAC, then results/report.md
-scripts/bench.sh netlist designs/r2r12/r2r12.yaml         # schematic -> netlist
-scripts/bench.sh static  designs/r2r12/r2r12.yaml --profile static_core
+scripts/bench.sh netlist designs/myarch/myarch.yaml && scripts/bench.sh typical designs/myarch/myarch.yaml
+scripts/dk.sh . 'python3 explore/compare.py --mc 50 -j 8' # behavioural A/B/C side by side
 ```
-```bash
-scripts/fetch_refs.sh                                   # reference IP (only needed for buffers/ and area numbers)
-scripts/dk.sh r2r12 'python3 gen_sch.py --out .'        # writes r2r12.sch / r2r12.sym
-```
-See `r2r12/README.md` for netlisting and simulation.

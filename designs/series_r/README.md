@@ -7,9 +7,8 @@ Working folder for the 12-bit series-resistor (string) DAC.
   32 x dac_half (4096 unit resistors, unchanged unit), 5-level b7..b11 select tree (12 gates in series per path),
   ref_sel switch pair (string top = avdd / vrefh), buf_byp bypass switch with the buffer gated off (hvl and2),
   4 dummy columns, string bottom = avss, ibias and tst0..2 not connected.
-- Simulation size: about 20,800 transistors; ngspice needs about 7 GB for ONE run (sky130 devices cost ~0.34 MB
-  each in ngspice, resistors almost nothing). Needs WSL memory >= 12 GB; `run_static.sh` runs the full static
-  sweeps one at a time in the background and refuses to start with less memory.
+- NOT SIMULATED YET: about 20,800 transistors; one ngspice run needs more than 10 GB (~15 GB estimated), more than
+  the laptop has. `run_static.sh` runs the full static sweeps on a machine with >= 20 GB and refuses otherwise.
 - Everything else is copied from `designs/rdac3v_8bit/` (the imported sky130_ef_ip__rdac3v_8bit, Apache 2.0, see
   `LICENSE` and `../rdac3v_8bit/README.md` for source and commits), with one change:
 

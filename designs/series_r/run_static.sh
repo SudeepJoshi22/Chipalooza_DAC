@@ -1,17 +1,16 @@
 #!/bin/bash
-# Full static sweeps of the 12-bit series_r (about 7 GB per ngspice run: one run at a time, needs WSL memory >= 12 GB,
-# see C:\Users\<you>\.wslconfig). Runs in the background and survives closing the terminal.
+# Full static sweeps of the 12-bit series_r. One ngspice run needs more than 10 GB (killed at a 10 GB cap; ~15 GB
+# estimated from the 8-bit block), so this needs a machine with >= 20 GB. Runs in the background, one run at a time.
 #   designs/series_r/run_static.sh            1) 4-code timing test, 2) static_buf 0..4095, 3) static_core 0..4095
 #   tail -f designs/series_r/results/run_static.log      progress
 # Results: designs/series_r/results/static_buf|static_core/tt_27C_3.3V/ (metrics.json, plot.png, data.txt)
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 cd "$REPO" || exit 1
 MEM_GB=$(awk '/MemTotal/ {printf "%d", $2/1024/1024}' /proc/meminfo)
-if [ "$MEM_GB" -lt 11 ]; then
-  echo "WSL has ${MEM_GB} GB; series_r needs about 7 GB per run plus headroom. Set memory=12GB in .wslconfig, run"
-  echo "'wsl --shutdown' in PowerShell, reopen WSL, and try again."; exit 1
+if [ "$MEM_GB" -lt 20 ]; then
+  echo "This machine has ${MEM_GB} GB; one series_r run needs about 15 GB. Use a machine with >= 20 GB."; exit 1
 fi
-export IIC_MEM=10g          # container cap: one ngspice of ~7 GB fits, WSL keeps ~2 GB
+export IIC_MEM=$((MEM_GB - 3))g     # container cap: leave 3 GB for the system
 mkdir -p designs/series_r/results
 LOG=designs/series_r/results/run_static.log
 nohup bash -c '

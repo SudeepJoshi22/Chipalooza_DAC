@@ -29,7 +29,7 @@ Condition options for every command: `--corner --temp --avdd --dvdd --vrefh --re
 For a partial static sweep use `--lo --hi --step`. DNL and monotonicity are reported as `None` unless every consecutive
 code was simulated.
 
-Step-by-step explanation of every command, with file and line references: [`WALKTHROUGH.md`](WALKTHROUGH.md).
+What each command does, step by step, with the functions involved: [`WALKTHROUGH.md`](WALKTHROUGH.md).
 
 ## Adding a design
 Fastest way: `scripts/new_design.sh <name>` (full proposal pinout) or `scripts/new_design.sh <name> --core` (core only:
@@ -93,30 +93,14 @@ design has no `vrefh` pin), otherwise `vrefh`.
 - The bench load resistor is noiseless (`noisy=0`); the harness `ibias` source has its own supply, so it is not
   counted in the DUT's `avdd` current.
 
-## Problems found in the earlier scripts (why the bench replaces them)
-`r2r12/tb.py` + `r2r12/analyze.py`:
-1. Offset was the best-fit intercept, not V(128) - ideal as the spec says.
-2. INL used the endpoint line over all codes only; the spec's buffered INL is endpoint over 128..3967.
-3. With `--step > 1`, DNL and "monotonic" were still reported (as averages over the step); they are undefined there.
-4. Transient used `uic` with only `out` initialised: every internal node started at 0 V, so with a buffer or level
-   shifters the "settling" would include start-up. Fixed window of 3 us: too short for 30 pF and a 20 us spec.
-5. Default load 100 Mohm / 2 pF, not the spec's 100 kohm / 30 pF; output impedance was measured with the load in
-   parallel.
-6. Noise was integrated with a linear trapezoid on log-spaced points (small error; now exact power-law segments).
-7. Default ngspice tolerances (see above).
-The numbers it produced for r2r12 are still right for what they measured: the bench reproduces its INL (-9.18 LSB) and
-DNL (-0.694 / +1.409 LSB) to 0.002 LSB.
-
-`ref/sky130_ef_ip__rdac3v_8bit/cace/scripts/` (the 8-bit block's CACE scripts, which the proposal mentions reusing):
-1. `inl.py` computes INL against the IDEAL line (absolute error, includes offset and gain), not the endpoint method.
-2. `dnl.py` divides by the ideal LSB, not the measured one.
-3. `gain_error.py` computes `slope * 255 / FSR - 1`; the ideal slope is FSR/256, so a perfect DAC reports
-   -0.39 % gain error.
-Do not reuse them as they are. CACE evaluation scripts for this block should call `bench/dacbench/metrics.py`, so that
-the bench, CACE and the lab measurements (proposal test plan) all use one definition.
+## Why not the older scripts
+- `r2r12/tb.py` + `analyze.py`: wrong offset definition (best-fit intercept), INL not over 128..3967, `uic` transients
+  and a 3 us window, a 100 Mohm / 2 pF load, default tolerances. The bench reproduces their r2r12 INL/DNL to 0.002 LSB.
+- The 8-bit block's CACE scripts: `inl.py` uses the ideal line (not endpoint), `dnl.py` the ideal LSB, and
+  `gain_error.py` reports -0.39 % for a perfect DAC. CACE scripts for this block should call `dacbench/metrics.py`.
 
 ## Memory
-Every container started by `scripts/dk.sh`, `bench.sh` or `gui.sh` is capped at `IIC_MEM` (default: half the RAM,
-set in `scripts/env.sh`); a run that needs more is killed with exit 137 instead of crashing WSL. ngspice needs about
-0.34 MB per sky130 transistor (resistors are cheap): measure a small run before a big one, and lower `-j`/`--chunks`
-when each run is large. Long runs: `--timeout SECONDS` (default 7200 per ngspice run).
+Containers are capped at `IIC_MEM` (default half the RAM, `scripts/env.sh`); a run that needs more is killed (exit
+137) instead of crashing WSL. ngspice needs 0.35-0.7 MB per sky130 transistor (resistors are cheap), so a 20k-transistor
+netlist needs more than 10 GB: measure one point first, then size `-j` / `--chunks`. Long runs: `--timeout SECONDS`
+(default 7200 per ngspice run). `static --chunks N` splits a sweep into N parallel runs (N times the memory).
