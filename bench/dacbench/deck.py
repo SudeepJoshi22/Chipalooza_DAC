@@ -204,9 +204,18 @@ def bit_sources_dc(d, vl):
             % (k, k, vl, 2 ** k, 2 ** (k + 1)) for k in range(d.nbits)]
 
 
+# One XSPICE event-driven instance, connected to nothing else. With 'ngbehavior=hsa' (needed by the PDK) ngspice solves
+# every .dc point from scratch (src/spicelib/analysis/dctrcurv.c: 'if (newcompat.hs) CKTop(... MODEINITJCT ...)'). When
+# the deck contains an event-driven instance it takes the other branch and starts each point from the previous solution.
+# Same results, far fewer iterations (checked on ngspice-47 2026-12-26: golden tests unchanged).
+WARM_START = ['Vevt_dummy evt_a 0 0',
+              'aevt_adc [evt_a] [evt_d] evt_adc_m', '.model evt_adc_m adc_bridge(in_low=0.4 in_high=0.6)',
+              'aevt_inv evt_d evt_q evt_inv_m', '.model evt_inv_m d_inverter(rise_delay=1n fall_delay=1n)']
+
+
 def static_deck(d, cond, node, lo, hi, step, raw=False):
     L, vl = _common(d, cond, '%s static %s' % (d.name, node))
-    L += _load(d, cond, node)
+    L += _load(d, cond, node) + WARM_START
     L += ['Vcode code 0 0'] + bit_sources_dc(d, vl)
     L.append('.dc Vcode %d %d %d' % (lo, hi, step))
     sv = _saves(d, node, ['v(code)'])

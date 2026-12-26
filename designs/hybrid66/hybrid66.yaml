@@ -1,0 +1,26 @@
+# Complete 6+6 hybrid DAC: hybrid66_nobuf core + reference select + own output buffer + bypass, proposal v3 pins.
+name: hybrid66
+schematic: hybrid66.sch
+netlist: net/hybrid66.spice
+subckt: hybrid66
+nbits: 12
+logic_supply: dvdd                 # bits and controls enter at 1.8 V
+ibias:
+  direction: into_dut              # proposal: ibias is an input, 10 uA
+port_map:
+  avdd: avdd
+  avss: avss
+  dvdd: dvdd
+  dvss: dvss
+  vrefh: vrefh
+  ibias: ibias
+  ena: ena
+  ref_sel: ref_sel
+  buf_byp: buf_byp
+  "tst{i}": nc                     # reserved, not connected
+  "d{i}": "d{i}"
+  out: out
+  out_unbuf: out_unbuf
+includes:
+  - $PDK_ROOT/sky130A/libs.ref/sky130_fd_sc_hvl/spice/sky130_fd_sc_hvl.spice
+results: results_full

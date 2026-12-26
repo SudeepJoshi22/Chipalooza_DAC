@@ -1,0 +1,5 @@
+nobuf sL 21.039
+buf sL 30.378
+nobuf L 47.184
+buf L 10.419
+buf leg_dL 0.571

@@ -1,0 +1,9 @@
+* written by bench/dacbench/deck.py; ngspice reads .spiceinit from the deck's folder
+* (settings from $PDK_ROOT/sky130A/libs.tech/ngspice/spinit EXCEPT 'option klu': with KLU every DC point of the
+*  r2r12 sweep failed Newton and fell back to source stepping, 15x slower, tested 2026-12-02 on ngspice-47)
+set ngbehavior=hsa
+set skywaterpdk
+set ng_nomodcheck
+set enable_noisy_r
+set num_threads=4
+option noinit

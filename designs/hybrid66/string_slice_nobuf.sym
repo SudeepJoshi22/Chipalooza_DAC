@@ -1,0 +1,47 @@
+v {xschem version=3.4.8 file_version=1.2}
+G {}
+K {type=subcircuit
+format="@name @pinlist @symname"
+template="name=x1"}
+V {}
+S {}
+E {}
+P 4 5 -110 -90 110 -90 110 90 -110 90 -110 -90 {}
+T {@symname} 0 0 0 0 0.3 0.3 {hcenter=true vcenter=true}
+T {@name} 116 -88 0 0 0.2 0.2 {}
+B 5 -132.5 -62.5 -127.5 -57.5 {name=row dir=in }
+L 4 -130 -60 -110 -60 {}
+T {row} -105 -66 0 0 0.2 0.2 {}
+B 5 -132.5 -22.5 -127.5 -17.5 {name=blk dir=in }
+L 4 -130 -20 -110 -20 {}
+T {blk} -105 -26 0 0 0.2 0.2 {}
+B 5 -132.5 17.5 -127.5 22.5 {name=s0 dir=in }
+L 4 -130 20 -110 20 {}
+T {s0} -105 14 0 0 0.2 0.2 {}
+B 5 -132.5 57.5 -127.5 62.5 {name=s0b dir=in }
+L 4 -130 60 -110 60 {}
+T {s0b} -105 54 0 0 0.2 0.2 {}
+B 5 127.5 -32.5 132.5 -27.5 {name=b dir=inout }
+L 4 110 -30 130 -30 {}
+T {b} 105 -36 0 1 0.2 0.2 {}
+B 5 127.5 27.5 132.5 32.5 {name=a dir=inout }
+L 4 110 30 130 30 {}
+T {a} 105 24 0 1 0.2 0.2 {}
+B 5 -62.5 -112.5 -57.5 -107.5 {name=rhi dir=inout }
+L 4 -60 -110 -60 -90 {}
+T {rhi} -60 -85 0 0 0.2 0.2 {hcenter=true}
+B 5 17.5 -112.5 22.5 -107.5 {name=sel dir=out }
+L 4 20 -110 20 -90 {}
+T {sel} 20 -85 0 0 0.2 0.2 {hcenter=true}
+B 5 77.5 -112.5 82.5 -107.5 {name=vdd dir=inout }
+L 4 80 -110 80 -90 {}
+T {vdd} 80 -85 0 0 0.2 0.2 {hcenter=true}
+B 5 -62.5 107.5 -57.5 112.5 {name=rlo dir=inout }
+L 4 -60 90 -60 110 {}
+T {rlo} -60 72 0 0 0.2 0.2 {hcenter=true}
+B 5 17.5 107.5 22.5 112.5 {name=selp dir=in }
+L 4 20 90 20 110 {}
+T {selp} 20 72 0 0 0.2 0.2 {hcenter=true}
+B 5 77.5 107.5 82.5 112.5 {name=vss dir=inout }
+L 4 80 90 80 110 {}
+T {vss} 80 72 0 0 0.2 0.2 {hcenter=true}

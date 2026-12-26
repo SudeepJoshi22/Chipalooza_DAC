@@ -1,0 +1,21 @@
+# 6+6 hybrid DAC, version "buf" (see README.md). Core only: no output buffer, no enable, no ref_sel.
+name: hybrid66_buf
+schematic: hybrid66_buf.sch
+netlist: net/hybrid66_buf.spice
+subckt: hybrid66_buf
+nbits: 12
+logic_supply: dvdd                 # bits enter at 1.8 V, the design has the 8-bit block's level shifters
+ibias:
+  direction: into_dut              # assumption: the harness pushes 10 uA into the pin
+port_map:
+  avdd: avdd
+  avss: avss
+  dvdd: dvdd
+  dvss: dvss
+  ibias: ibias                     # 10 uA for the inner buffers
+  vrefh: vrefh                     # string top
+  "d{i}": "d{i}"
+  out: out
+includes:                          # standard cells (3.3 V gates, level shifter)
+  - $PDK_ROOT/sky130A/libs.ref/sky130_fd_sc_hvl/spice/sky130_fd_sc_hvl.spice
+results: results_buf

@@ -1,6 +1,15 @@
 # Project context: 12-bit DAC for Chipalooza Challenge #4 (Sky130)
 
-## STATUS 2026-12-15 (read this first; older sections below are history)
+## STATUS 2026-12-26 (read this first; older sections below are history)
+- Architecture chosen by the user: C, current-steering. 6 unary + 2 binary bits, 4 LSBs through an R-2R ladder, unit
+  current 0.5 uA, half-scale core, new two-stage x2 output amplifier.
+- `designs/hybrid/DESIGN.md` is the brief: schematic sheets, reference netlist, drawing rules, order of work, checks.
+  Next step: draw it in xschem, compare with `designs/hybrid/hybrid12_ref.spice`, run the bench.
+- DESIGN.md section 7 lists the decisions that are still open. Ask the user; do not choose.
+- Bench: static decks now carry one dummy event-driven instance (WARM_START in `bench/dacbench/deck.py`), which makes DC
+  sweeps of large netlists about 30 times faster. Rerun the two self-tests in the container after applying the patch.
+
+## STATUS 2026-12-15
 - Behavioural A/B/C models in `explore/` (user's patch); error budget in `explore/budget_results.md`. Deciding
   inputs still missing: buffer offset MC, resistor matching vs size (A/B), current-cell headroom/r_out (C); C needs a
   decision on full scale vs headroom.

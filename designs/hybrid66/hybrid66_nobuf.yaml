@@ -1,0 +1,18 @@
+# 6+6 hybrid DAC, version "nobuf" (see README.md). Core only: no output buffer, no enable, no ref_sel.
+name: hybrid66_nobuf
+schematic: hybrid66_nobuf.sch
+netlist: net/hybrid66_nobuf.spice
+subckt: hybrid66_nobuf
+nbits: 12
+logic_supply: dvdd                 # bits enter at 1.8 V, the design has the 8-bit block's level shifters
+port_map:
+  avdd: avdd
+  avss: avss
+  dvdd: dvdd
+  dvss: dvss
+  vrefh: vrefh                     # string top
+  "d{i}": "d{i}"
+  out: out
+includes:                          # standard cells (3.3 V gates, level shifter)
+  - $PDK_ROOT/sky130A/libs.ref/sky130_fd_sc_hvl/spice/sky130_fd_sc_hvl.spice
+results: results_nobuf
