@@ -1,17 +1,13 @@
 # hybrid66: 6-bit resistor string + 6-bit R-2R
 
-> **On hold since 2026-12-26, and this page is out of date:** it predates the complete DAC (`hybrid66.sch`) and its corner
-> results. The measured ladder mismatch is 0.70 % (not 0.5 %) and the string 0.136 %.
+**Status 2026-12-26: complete, on hold.** It is being compared with the current-steering design in `designs/hybrid`;
+the architecture is not chosen yet.
 
-Two versions of the same core, drawn with wires, no output buffer yet.
-
-| | `hybrid66_nobuf` | `hybrid66_buf` |
-|---|---|---|
-| Between string and ladder | nothing | two own buffers (`buf_inner`, size M) |
-| String | 64 x 500 ohm (103 uA) | 64 x 4 x 4.1 kohm (3 uA) |
-| Tap switch | 20 x the 8-bit `passtrans` | 1 x |
-| Ladder R | 100 kohm | 20 kohm, each 2R leg 2.19 kohm shorter to absorb its switch |
-| Extra pin | none | `ibias`, 10 uA into the pin (direction is an assumption) |
+| Schematic | What it is |
+|---|---|
+| `hybrid66` | the complete DAC: core `hybrid66_nobuf`, reference select, output buffer (size S), bias, all proposal pins |
+| `hybrid66_nobuf` | the core: nothing between string and ladder. String 64 x 500 ohm, ladder R = 100 kohm |
+| `hybrid66_buf` | alternative core with two inner buffers (size M), ladder 20 kohm. Stopped, no full sweep |
 
 ## How it works
 `d11..d6` pick segment k of the string, taps k and k+1. Even taps always go to bus `a`, odd taps to bus `b`.
@@ -21,51 +17,61 @@ Example: code 1000 = 15 x 64 + 40, so taps 15 and 16, plus 40/64 of the step: 0.
 
 ## Run
 ```
-scripts/gui.sh designs/hybrid66/hybrid66_nobuf.sch
-scripts/bench.sh netlist designs/hybrid66/hybrid66_nobuf.yaml
+scripts/gui.sh designs/hybrid66/hybrid66.sch
+scripts/bench.sh netlist designs/hybrid66/hybrid66.yaml
+scripts/bench.sh settle designs/hybrid66/hybrid66.yaml --dir up
 IIC_MEM=7g scripts/bench.sh static designs/hybrid66/hybrid66_nobuf.yaml --profile static_core --chunks 6 -j 6
 ```
-Use `static_core` (no load): a core cannot drive the 100 kohm load. About 1.1 GB per ngspice run.
-`gen_sch.py` drew the sheets and overwrites them, so do not rerun it after editing by hand. `calibrate.py` finds
-resistor lengths from the PDK model, `check_nets.py` lists floating nets, `render.sh` makes `img/*.png`.
+About 1.1 GB per ngspice run. A full sweep of the complete DAC is very slow, so its curve is the core sweep combined with the
+buffer's DC error (`buffer_check.py`, `buffered_curve.py`); 18 direct points (`full_points.py`) agree within 0.004 LSB.
+`gen_sch.py` overwrites the sheets, so do not rerun it after editing by hand. `calibrate.py` finds resistor lengths from
+the PDK model, `check_nets.py` lists floating nets, `render.sh` makes `img/*.png`.
 
 ## Decisions (user, 2026-12-26)
-6+6 split; string 0.2 % per segment; ladder units 1 %; leg switches 4 x; 20k ladder with shortened legs; build both
-versions; core only. The no-buffer version uses 100k because that option was specified with it: with 20k
-the model passes only 46 % of chips.
+6+6 split; string 0.2 % and ladder 0.5 % mismatch as targets; ladder 100 kohm; leg switches 4 x the 8-bit switch; own buffer
+size S at the output; reference switch 100 x; `ena` = 0 turns off the buffer only.
 
-## Evidence (`hybrid/split_model.py`, resistor network with the measured switch curve, 100-200 chips)
-Pass = core INL <= 3 and DNL <= 1 LSB. Not modelled: gradients, noise, drift, headroom.
-
-| Split (buffered, offset 0.35 mV, string 0.2 %, R-2R 1 %, R 50k) | nominal DNL | pass |
-|---|---|---|
-| 8+4 | -0.15 | 100 % |
-| 7+5 | -0.32 | 100 % |
-| 6+6 | -0.69 | 90 % |
-| 5+7 | -1.39 | 18 % |
-
-| 6+6 as built | INL p99 | pass |
-|---|---|---|
-| no buffer, 500 ohm segments, 100k | 2.0 | 100 % |
-| own buffer sigma 0.5 / 0.7 mV, 20k shortened legs | 2.7 / 3.4 | 75 / 73 % |
-
-With 0.5 % ladder units (4 x the area) the buffered version passes 96 / 93 %.
-
-## Transistor-level result (`static_core`, all 4096 codes, tt, 27 C, 3.3 V, no mismatch)
-| | INL | DNL | monotonic | model said |
+## Results: transistor level, no mismatch
+| LSB | INL, buffered | INL, core | DNL | gain |
 |---|---|---|---|---|
-| no buffer | -0.32 / +0.47 | -0.38 / +0.24 | yes | INL 0.48, DNL -0.37 / +0.24 |
-| own buffers | sweep running; 13 codes checked: code 1 is +8 LSB, code 4095 is -2.6 LSB | | | |
+| limit | +-4 | +-3 | +-1 | +-1 % |
+| tt, 27 C, 3.3 V, all codes | -0.38 / +0.45 | -0.32 / +0.47 | -0.38 / +0.24 | -0.25 % |
+| ss, -40 C, 3.0 V, all codes | -0.65 / +0.65 | -0.59 / +0.71 | -0.65 / +0.37 | -0.26 % |
+| ss, 110 C, 3.0 V, 18 codes | -0.32 / +0.29 | | -0.51 / +0.23 | -0.33 % |
+| ff, 110 C, 3.6 V, 18 codes | -0.29 / +0.13 | | -0.27 / +0.16 | -0.24 % |
 
-Corners, mismatch, settling and noise are not simulated at transistor level yet.
+| Typical unless noted | Result | Limit |
+|---|---|---|
+| Settling, full scale up / down | 1.90 / 3.58 us, about 100 mV undershoot going down | 20 us |
+| Noise | 16.1 uV rms | 50 uV |
+| Glitch | 5.96 LSB (6.51 at ss -40 C 3.0 V) | 10 LSB |
+| Wake-up | 1.96 us | 20 us |
+| Supply current | 166 uA on, 103 uA off (the string stays on) | none in v3 |
+
+## Results: with mismatch
+Resistor mismatch measured from the PDK (300 copies): string segment 0.136 %, ladder unit **0.70 %**, so the ladder misses its
+0.5 % target. Buffer offset sigma 0.9-1.5 mV (40 copies, transistor level). DNL below is from the network model, not
+transistor level: 3 sigma, ss, -40 C, 3.0 V.
+
+| Leg switch | ladder 0.70 % (as drawn) | ladder 0.5 % |
+|---|---|---|
+| 4 x (as drawn) | **-1.16, fails** | -1.03 |
+| 8 x | -0.79 | -0.67 |
+
+Core INL is about 1.5-1.6 LSB at 3 sigma. Not simulated: mismatch of the whole DAC at transistor level, layout parasitics.
+
+## Open decisions (user)
+1. Leg switches 8 x instead of 4 x, to meet DNL.
+2. A series switch on `out_unbuf`: it is wired straight to the pin, and each pF there adds about 0.9 us of settling.
+3. The 103 uA drawn when disabled: switch the string off, or state it in the review.
 
 ## Own buffer (`buffers/own/`, tt, 27 C, ideal bias, 60 mismatch copies)
 Input pair offset = A / sqrt(W L), A = 17.7 (5 V PMOS), 12.5 (5 V NMOS), 9.1 (native NMOS) mV um.
 
 | Size | gate area | offset sigma 0.35-3.15 V |
 |---|---|---|
-| S | 0.002 mm2 | 0.7-0.9 mV |
-| M (used) | 0.007 mm2 | 0.5-0.7 mV |
+| S (output buffer) | 0.002 mm2 | 0.7-0.9 mV |
+| M (inner buffers of `hybrid66_buf`) | 0.007 mm2 | 0.5-0.7 mV |
 | L | 0.014 mm2 | 0.4-0.55 mV |
 
 Without a series resistor M rings; 4 pF + 10 kohm settles a 100 mV step in 0.2 us. PDK trap: parallel devices need

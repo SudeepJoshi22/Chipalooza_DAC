@@ -1,6 +1,6 @@
 # hybrid12: design brief
 
-12-bit DAC for Chipalooza #4, architecture C of the proposal: current-steering cells plus a small R-2R ladder.
+12-bit DAC for Chipalooza #4, candidate C of the proposal (not chosen yet): current-steering cells plus a small R-2R ladder.
 The schematic is `hybrid12_schematic.pdf` (six sheets). The exact netlist is `hybrid12_ref.spice`.
 
 **Task for Claude Code:** draw it in xschem, prove the drawing equals the reference netlist, run the bench, report.
