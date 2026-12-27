@@ -13,7 +13,7 @@ DEV = dict(
     src=(2.4, 20.0),      # one of the two series source devices of a unit cell
     casc=(2.0, 1.0),      # cascode per unit
     sw=(1.0, 0.5),        # each switch per unit
-    runit=(2.0, 77.5),    # unit resistor R (res_high_po), 12.78 kohm at tt 27 C
+    runit=(2.85, 111.0),  # unit resistor R (res_high_po), same R as 2/77.5; width from the DRC list (user, 2026-12-27)
 )
 
 

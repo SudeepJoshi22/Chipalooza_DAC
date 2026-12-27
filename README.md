@@ -15,14 +15,14 @@ PDK come from one Docker image pinned by digest in `scripts/env.sh`, so everyone
 |---|---|
 | `proposal/` | `rdac12_proposal.tex`: the ACCEPTED proposal v3 = the spec |
 | `bench/` | test bench for any DAC schematic: static/settling/glitch/wake/noise/idd, PVT, Monte Carlo, spec report (`bench/README.md`) |
-| `designs/` | designs under test: `golden/` (reference DACs that verify the bench), `r2r12/`, `rdac3v_8bit/` (imported 8-bit block), `series_r/` (12-bit string, not simulated yet), `explore/` (behavioural A/B/C) |
+| `designs/` | designs under test: `golden/` (reference DACs that verify the bench), `r2r12/`, `rdac3v_8bit/` (imported 8-bit block), `series_r/` (12-bit string, not simulated yet), **`hybrid/` (the chosen DAC, current-steering)**, `hybrid66/` (string + R-2R, comparison design), `explore/` (behavioural A/B/C) |
 | `explore/` | behavioural models of A/B/C, comparison and error-budget sweeps; results in `explore/budget_results.md` |
 | `CLAUDE.md` | handoff notes from the earlier session: challenge facts, decisions, open questions |
 | `model/` | numpy Monte Carlo: `dacmc/grad/seg/hybrid_mc.py` (earlier), `arch.py` (R-2R vs fine string, one model), `area.py` |
 | `buffers/` | ngspice Monte Carlo of the reusable buffers (`follower_amp`, `lpopamp`) |
 | `r2r12/` | plain 12-bit R-2R DAC (exploration only): schematic generator; its tb.py/analyze.py are superseded by `bench/` |
 | `scripts/` | `setup.sh` (start here), `env.sh` (pinned image), `new_design.sh` (start a design), `gui.sh` (xschem window), `bench.sh` (run the bench), `dk.sh` (any command in the image), `fetch_refs.sh` |
-| `docs/` | `how_to_run.md` (tools, interactive shell), `findings.md` (earlier results), `dac_explorer.html` |
+| `docs/` | `how_to_run.md` (tools, interactive shell), `findings.md` (earlier results), `dac_explorer.html`, `design_selection.md` (which architecture and why) |
 
 ## Quick start
 ```bash

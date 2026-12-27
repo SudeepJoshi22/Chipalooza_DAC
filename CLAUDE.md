@@ -1,12 +1,10 @@
 # Project context: 12-bit DAC for Chipalooza Challenge #4 (Sky130)
 
-## STATUS 2026-12-26 (read this first; older sections below are history)
-- **Architecture is NOT chosen yet** (user, 2026-12-26). Two complete candidates are being compared; the choice is the user's:
-  - `designs/hybrid66` (on hold, do not change): 6-bit resistor string + 6-bit R-2R + own output buffer. See its README.
-  - `designs/hybrid`: current-steering, adapted from a paper (user's patch). 6 unary + 2 binary bits, 4 LSBs through an R-2R
-    ladder, unit current 0.5 uA, half-scale core, two-stage x2 output amplifier. `DESIGN.md` is the brief. Drawn in xschem
-    (`hybrid12.sch`), same circuit as `hybrid12_ref.spice` (`compare_ref.py`).
-- Next: `bash designs/hybrid/run_remaining.sh` (list in `designs/hybrid/REMAINING.md`), then the final comparison.
+## STATUS 2026-12-27 (read this first; older sections below are history)
+- **Architecture chosen by the user on 2026-12-27: C, current-steering, `designs/hybrid` (`hybrid12.sch`).** 6 unary + 2 binary
+  bits, 4 LSBs through an R-2R ladder, unit current 0.5 uA, half-scale core, two-stage x2 output amplifier, unit resistor
+  2.85/111. Why: `docs/design_selection.md`. Brief: `designs/hybrid/DESIGN.md`. Results: `designs/hybrid/RESULTS.md`.
+- `designs/hybrid66` (6-bit string + 6-bit R-2R) was not chosen. Keep it in the repo as the comparison design; do not delete it.
 - `designs/hybrid/DESIGN.md` section 7 lists the decisions that are still open. Ask the user; do not choose.
 - Bench: static decks now carry one dummy event-driven instance (WARM_START in `bench/dacbench/deck.py`), which makes DC
   sweeps of large netlists about 30 times faster. Both self-tests pass with it.

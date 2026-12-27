@@ -6,19 +6,19 @@ XA out sw p avdd sky130_fd_pr__pfet_g5v0d10v5 w=1 l=0.5 nf=1 ad=0.29 as=0.29 pd=
 XB dump swb p avdd sky130_fd_pr__pfet_g5v0d10v5 w=1 l=0.5 nf=1 ad=0.29 as=0.29 pd=2.58 ps=2.58 mult={nu} m={nu}
 .ends cs_cell
 .subckt r2r4 n0 n1 n2 n3 n4 avss
-XRL0_0 n0 L0_0 avss sky130_fd_pr__res_high_po w=2 l=77.5 mult=1 m=1
-XRL0_1 L0_0 avss avss sky130_fd_pr__res_high_po w=2 l=77.5 mult=1 m=1
-XRS0_0 n0 n1 avss sky130_fd_pr__res_high_po w=2 l=77.5 mult=1 m=1
-XRL1_0 n1 L1_0 avss sky130_fd_pr__res_high_po w=2 l=77.5 mult=1 m=1
-XRL1_1 L1_0 avss avss sky130_fd_pr__res_high_po w=2 l=77.5 mult=1 m=1
-XRS1_0 n1 n2 avss sky130_fd_pr__res_high_po w=2 l=77.5 mult=1 m=1
-XRL2_0 n2 L2_0 avss sky130_fd_pr__res_high_po w=2 l=77.5 mult=1 m=1
-XRL2_1 L2_0 avss avss sky130_fd_pr__res_high_po w=2 l=77.5 mult=1 m=1
-XRS2_0 n2 n3 avss sky130_fd_pr__res_high_po w=2 l=77.5 mult=1 m=1
-XRL3_0 n3 L3_0 avss sky130_fd_pr__res_high_po w=2 l=77.5 mult=1 m=1
-XRL3_1 L3_0 avss avss sky130_fd_pr__res_high_po w=2 l=77.5 mult=1 m=1
-XRS3_0 n3 n4 avss sky130_fd_pr__res_high_po w=2 l=77.5 mult=1 m=1
-XRT_0 n4 avss avss sky130_fd_pr__res_high_po w=2 l=77.5 mult=1 m=1
+XRL0_0 n0 L0_0 avss sky130_fd_pr__res_high_po w=2.85 l=111 mult=1 m=1
+XRL0_1 L0_0 avss avss sky130_fd_pr__res_high_po w=2.85 l=111 mult=1 m=1
+XRS0_0 n0 n1 avss sky130_fd_pr__res_high_po w=2.85 l=111 mult=1 m=1
+XRL1_0 n1 L1_0 avss sky130_fd_pr__res_high_po w=2.85 l=111 mult=1 m=1
+XRL1_1 L1_0 avss avss sky130_fd_pr__res_high_po w=2.85 l=111 mult=1 m=1
+XRS1_0 n1 n2 avss sky130_fd_pr__res_high_po w=2.85 l=111 mult=1 m=1
+XRL2_0 n2 L2_0 avss sky130_fd_pr__res_high_po w=2.85 l=111 mult=1 m=1
+XRL2_1 L2_0 avss avss sky130_fd_pr__res_high_po w=2.85 l=111 mult=1 m=1
+XRS2_0 n2 n3 avss sky130_fd_pr__res_high_po w=2.85 l=111 mult=1 m=1
+XRL3_0 n3 L3_0 avss sky130_fd_pr__res_high_po w=2.85 l=111 mult=1 m=1
+XRL3_1 L3_0 avss avss sky130_fd_pr__res_high_po w=2.85 l=111 mult=1 m=1
+XRS3_0 n3 n4 avss sky130_fd_pr__res_high_po w=2.85 l=111 mult=1 m=1
+XRT_0 n4 avss avss sky130_fd_pr__res_high_po w=2.85 l=111 mult=1 m=1
 .ends r2r4
 .subckt hd_bias avdd avss ibias en enb nb pb vbnc vbpc vcp
 * ibias pushed into the pin by the harness (10 uA); diode always on, mirrors gated by en
@@ -154,28 +154,28 @@ XE out en avdd avdd sky130_fd_pr__pfet_g5v0d10v5 w=4 l=0.5 nf=1 ad=1.16 as=1.16 
 XSA vtop selav_b avdd avdd sky130_fd_pr__pfet_g5v0d10v5 w=20 l=0.5 nf=1 ad=5.8 as=5.8 pd=40.58 ps=40.58 mult=4 m=4
 XSXn vtop selex vrefh avss sky130_fd_pr__nfet_g5v0d10v5 w=20 l=0.5 nf=1 ad=5.8 as=5.8 pd=40.58 ps=40.58 mult=4 m=4
 XSXp vtop selex_b vrefh avdd sky130_fd_pr__pfet_g5v0d10v5 w=20 l=0.5 nf=1 ad=5.8 as=5.8 pd=40.58 ps=40.58 mult=4 m=4
-XRD2_0 vtop D2_0 avss sky130_fd_pr__res_high_po w=2 l=77.5 mult=1 m=1
-XRD2_1 D2_0 D2_1 avss sky130_fd_pr__res_high_po w=2 l=77.5 mult=1 m=1
-XRD2_2 D2_1 D2_2 avss sky130_fd_pr__res_high_po w=2 l=77.5 mult=1 m=1
-XRD2_3 D2_2 D2_3 avss sky130_fd_pr__res_high_po w=2 l=77.5 mult=1 m=1
-XRD2_4 D2_3 D2_4 avss sky130_fd_pr__res_high_po w=2 l=77.5 mult=1 m=1
-XRD2_5 D2_4 D2_5 avss sky130_fd_pr__res_high_po w=2 l=77.5 mult=1 m=1
-XRD2_6 D2_5 D2_6 avss sky130_fd_pr__res_high_po w=2 l=77.5 mult=1 m=1
-XRD2_7 D2_6 vr avss sky130_fd_pr__res_high_po w=2 l=77.5 mult=1 m=1
-XRD1_0 vr D1_0 avss sky130_fd_pr__res_high_po w=2 l=77.5 mult=1 m=1
-XRD1_1 D1_0 D1_1 avss sky130_fd_pr__res_high_po w=2 l=77.5 mult=1 m=1
-XRD1_2 D1_1 D1_2 avss sky130_fd_pr__res_high_po w=2 l=77.5 mult=1 m=1
-XRD1_3 D1_2 D1_3 avss sky130_fd_pr__res_high_po w=2 l=77.5 mult=1 m=1
-XRD1_4 D1_3 D1_4 avss sky130_fd_pr__res_high_po w=2 l=77.5 mult=1 m=1
-XRD1_5 D1_4 D1_5 avss sky130_fd_pr__res_high_po w=2 l=77.5 mult=1 m=1
-XRD1_6 D1_5 D1_6 avss sky130_fd_pr__res_high_po w=2 l=77.5 mult=1 m=1
-XRD1_7 D1_6 avss avss sky130_fd_pr__res_high_po w=2 l=77.5 mult=1 m=1
+XRD2_0 vtop D2_0 avss sky130_fd_pr__res_high_po w=2.85 l=111 mult=1 m=1
+XRD2_1 D2_0 D2_1 avss sky130_fd_pr__res_high_po w=2.85 l=111 mult=1 m=1
+XRD2_2 D2_1 D2_2 avss sky130_fd_pr__res_high_po w=2.85 l=111 mult=1 m=1
+XRD2_3 D2_2 D2_3 avss sky130_fd_pr__res_high_po w=2.85 l=111 mult=1 m=1
+XRD2_4 D2_3 D2_4 avss sky130_fd_pr__res_high_po w=2.85 l=111 mult=1 m=1
+XRD2_5 D2_4 D2_5 avss sky130_fd_pr__res_high_po w=2.85 l=111 mult=1 m=1
+XRD2_6 D2_5 D2_6 avss sky130_fd_pr__res_high_po w=2.85 l=111 mult=1 m=1
+XRD2_7 D2_6 vr avss sky130_fd_pr__res_high_po w=2.85 l=111 mult=1 m=1
+XRD1_0 vr D1_0 avss sky130_fd_pr__res_high_po w=2.85 l=111 mult=1 m=1
+XRD1_1 D1_0 D1_1 avss sky130_fd_pr__res_high_po w=2.85 l=111 mult=1 m=1
+XRD1_2 D1_1 D1_2 avss sky130_fd_pr__res_high_po w=2.85 l=111 mult=1 m=1
+XRD1_3 D1_2 D1_3 avss sky130_fd_pr__res_high_po w=2.85 l=111 mult=1 m=1
+XRD1_4 D1_3 D1_4 avss sky130_fd_pr__res_high_po w=2.85 l=111 mult=1 m=1
+XRD1_5 D1_4 D1_5 avss sky130_fd_pr__res_high_po w=2.85 l=111 mult=1 m=1
+XRD1_6 D1_5 D1_6 avss sky130_fd_pr__res_high_po w=2.85 l=111 mult=1 m=1
+XRD1_7 D1_6 avss avss sky130_fd_pr__res_high_po w=2.85 l=111 mult=1 m=1
 XO avdd avss fb vr vbp pb nb vbnc vbpc en ota_ref
 XC avdd vbp vcp avss avdd fb avss cs_cell nu=64
-XRF_0 fb F_0 avss sky130_fd_pr__res_high_po w=2 l=77.5 mult=1 m=1
-XRF_1 F_0 F_1 avss sky130_fd_pr__res_high_po w=2 l=77.5 mult=1 m=1
-XRF_2 F_1 F_2 avss sky130_fd_pr__res_high_po w=2 l=77.5 mult=1 m=1
-XRF_3 F_2 avss avss sky130_fd_pr__res_high_po w=2 l=77.5 mult=1 m=1
+XRF_0 fb F_0 avss sky130_fd_pr__res_high_po w=2.85 l=111 mult=1 m=1
+XRF_1 F_0 F_1 avss sky130_fd_pr__res_high_po w=2.85 l=111 mult=1 m=1
+XRF_2 F_1 F_2 avss sky130_fd_pr__res_high_po w=2.85 l=111 mult=1 m=1
+XRF_3 F_2 avss avss sky130_fd_pr__res_high_po w=2.85 l=111 mult=1 m=1
 .ends hd_ref
 .subckt ota_buf avdd avss inp inn out pb nb vbnc vbpc en
 X0 tail pb avdd avdd sky130_fd_pr__pfet_g5v0d10v5 w=28 l=4 nf=1 ad=8.12 as=8.12 pd=56.58 ps=56.58 mult=1 m=1
@@ -204,14 +204,14 @@ XO1 out vo1 avdd avdd sky130_fd_pr__pfet_g5v0d10v5 w=20 l=0.5 nf=1 ad=5.8 as=5.8
 XO2 out nba avss avss sky130_fd_pr__nfet_g5v0d10v5 w=14 l=8 nf=1 ad=4.06 as=4.06 pd=28.58 ps=28.58 mult=3 m=3
 XCC vo1 zc sky130_fd_pr__cap_mim_m3_1 w=30 l=30 mult=4 m=4
 XRZ zc out avss sky130_fd_pr__res_high_po w=1 l=4 mult=1 m=1
-XRF2_0 out F2_0 avss sky130_fd_pr__res_high_po w=2 l=77.5 mult=1 m=1
-XRF2_1 F2_0 F2_1 avss sky130_fd_pr__res_high_po w=2 l=77.5 mult=1 m=1
-XRF2_2 F2_1 F2_2 avss sky130_fd_pr__res_high_po w=2 l=77.5 mult=1 m=1
-XRF2_3 F2_2 fb avss sky130_fd_pr__res_high_po w=2 l=77.5 mult=1 m=1
-XRF1_0 fb F1_0 avss sky130_fd_pr__res_high_po w=2 l=77.5 mult=1 m=1
-XRF1_1 F1_0 F1_1 avss sky130_fd_pr__res_high_po w=2 l=77.5 mult=1 m=1
-XRF1_2 F1_1 F1_2 avss sky130_fd_pr__res_high_po w=2 l=77.5 mult=1 m=1
-XRF1_3 F1_2 avss avss sky130_fd_pr__res_high_po w=2 l=77.5 mult=1 m=1
+XRF2_0 out F2_0 avss sky130_fd_pr__res_high_po w=2.85 l=111 mult=1 m=1
+XRF2_1 F2_0 F2_1 avss sky130_fd_pr__res_high_po w=2.85 l=111 mult=1 m=1
+XRF2_2 F2_1 F2_2 avss sky130_fd_pr__res_high_po w=2.85 l=111 mult=1 m=1
+XRF2_3 F2_2 fb avss sky130_fd_pr__res_high_po w=2.85 l=111 mult=1 m=1
+XRF1_0 fb F1_0 avss sky130_fd_pr__res_high_po w=2.85 l=111 mult=1 m=1
+XRF1_1 F1_0 F1_1 avss sky130_fd_pr__res_high_po w=2.85 l=111 mult=1 m=1
+XRF1_2 F1_1 F1_2 avss sky130_fd_pr__res_high_po w=2.85 l=111 mult=1 m=1
+XRF1_3 F1_2 avss avss sky130_fd_pr__res_high_po w=2.85 l=111 mult=1 m=1
 .ends amp2
 .subckt hybrid12 avdd avss dvdd dvss vrefh ibias ena ref_sel buf_byp tst0 tst1 tst2 d11 d10 d9 d8 d7 d6 d5 d4 d3 d2 d1 d0 out out_unbuf
 XLS0 avdd avss dvdd d0 b0 b0b hd_ls

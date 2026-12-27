@@ -96,7 +96,7 @@ def r2r4():
             r = s.put('sky130_fd_pr/res_high_po.sym', x + 180, 0, 'RS%d_0' % k, 'W=%g L=%g model=res_high_po spiceprefix=X mult=1' % DEV['runit'], rot=1)
             s.lab(r['B'], 'avss'); s.wire((x, 0), r['M']); s.wire(r['P'], (x + 360, 0))
     s.wire((0, 260), (1440, 260)); s.port(0, 260, 'avss', 'io', 1)
-    s.text(0, 290, 'all 13 resistors are the same unit, 12.78 kohm; 2 R is two units in series', 0.25); s.save((-160, -270, 1640, 360))
+    s.text(0, 290, 'all 13 resistors are the same unit, 12.8 kohm; 2 R is two units in series', 0.25); s.save((-160, -270, 1640, 360))
 
 
 def hd_ls():

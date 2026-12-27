@@ -38,22 +38,22 @@ C {devices/lab_wire.sym} 480 115 0 0 {name=l4 sig_type=std_logic lab=zc}
 N 480 190 480 220 {}
 N 480 220 1260 220 {}
 C {devices/opin.sym} 1260 220 0 0 {name=p3 lab=out}
-C {sky130_fd_pr/res_high_po.sym} 1080 250 2 0 {name=RF2_0 W=2 L=77.5 model=res_high_po spiceprefix=X mult=1}
+C {sky130_fd_pr/res_high_po.sym} 1080 250 2 0 {name=RF2_0 W=2.85 L=111 model=res_high_po spiceprefix=X mult=1}
 C {devices/lab_pin.sym} 1100 250 0 1 {name=l5 sig_type=std_logic lab=avss}
-C {sky130_fd_pr/res_high_po.sym} 1080 310 2 0 {name=RF2_1 W=2 L=77.5 model=res_high_po spiceprefix=X mult=1}
+C {sky130_fd_pr/res_high_po.sym} 1080 310 2 0 {name=RF2_1 W=2.85 L=111 model=res_high_po spiceprefix=X mult=1}
 C {devices/lab_pin.sym} 1100 310 0 1 {name=l6 sig_type=std_logic lab=avss}
-C {sky130_fd_pr/res_high_po.sym} 1080 370 2 0 {name=RF2_2 W=2 L=77.5 model=res_high_po spiceprefix=X mult=1}
+C {sky130_fd_pr/res_high_po.sym} 1080 370 2 0 {name=RF2_2 W=2.85 L=111 model=res_high_po spiceprefix=X mult=1}
 C {devices/lab_pin.sym} 1100 370 0 1 {name=l7 sig_type=std_logic lab=avss}
-C {sky130_fd_pr/res_high_po.sym} 1080 430 2 0 {name=RF2_3 W=2 L=77.5 model=res_high_po spiceprefix=X mult=1}
+C {sky130_fd_pr/res_high_po.sym} 1080 430 2 0 {name=RF2_3 W=2.85 L=111 model=res_high_po spiceprefix=X mult=1}
 C {devices/lab_pin.sym} 1100 430 0 1 {name=l8 sig_type=std_logic lab=avss}
 N 1080 460 1080 500 {}
-C {sky130_fd_pr/res_high_po.sym} 1080 530 2 0 {name=RF1_0 W=2 L=77.5 model=res_high_po spiceprefix=X mult=1}
+C {sky130_fd_pr/res_high_po.sym} 1080 530 2 0 {name=RF1_0 W=2.85 L=111 model=res_high_po spiceprefix=X mult=1}
 C {devices/lab_pin.sym} 1100 530 0 1 {name=l9 sig_type=std_logic lab=avss}
-C {sky130_fd_pr/res_high_po.sym} 1080 590 2 0 {name=RF1_1 W=2 L=77.5 model=res_high_po spiceprefix=X mult=1}
+C {sky130_fd_pr/res_high_po.sym} 1080 590 2 0 {name=RF1_1 W=2.85 L=111 model=res_high_po spiceprefix=X mult=1}
 C {devices/lab_pin.sym} 1100 590 0 1 {name=l10 sig_type=std_logic lab=avss}
-C {sky130_fd_pr/res_high_po.sym} 1080 650 2 0 {name=RF1_2 W=2 L=77.5 model=res_high_po spiceprefix=X mult=1}
+C {sky130_fd_pr/res_high_po.sym} 1080 650 2 0 {name=RF1_2 W=2.85 L=111 model=res_high_po spiceprefix=X mult=1}
 C {devices/lab_pin.sym} 1100 650 0 1 {name=l11 sig_type=std_logic lab=avss}
-C {sky130_fd_pr/res_high_po.sym} 1080 710 2 0 {name=RF1_3 W=2 L=77.5 model=res_high_po spiceprefix=X mult=1}
+C {sky130_fd_pr/res_high_po.sym} 1080 710 2 0 {name=RF1_3 W=2.85 L=111 model=res_high_po spiceprefix=X mult=1}
 C {devices/lab_pin.sym} 1100 710 0 1 {name=l12 sig_type=std_logic lab=avss}
 N 1080 740 1080 800 {}
 N 1080 480 -220 480 {}

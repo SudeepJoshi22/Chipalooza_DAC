@@ -1,6 +1,6 @@
 # hybrid12: design brief
 
-12-bit DAC for Chipalooza #4, candidate C of the proposal (not chosen yet): current-steering cells plus a small R-2R ladder.
+12-bit DAC for Chipalooza #4, candidate C of the proposal, chosen on 2026-12-27 (`docs/design_selection.md`): current-steering cells plus a small R-2R ladder.
 The schematic is `hybrid12_schematic.pdf` (six sheets). The exact netlist is `hybrid12_ref.spice`.
 
 **Task for Claude Code:** draw it in xschem, prove the drawing equals the reference netlist, run the bench, report.
@@ -10,7 +10,7 @@ what is still open; ask about those before the step that needs them.
 ## 1. What the circuit does
 
 One unit current cell gives Iu = 0.504 uA (at 3.3 V). A code switches between 0 and 256 unit currents into a resistor
-R = 12.78 kohm, so the core swings from 0 to vref/2. The output amplifier doubles that to 0..vref.
+R = 12.8 kohm, so the core swings from 0 to vref/2. The output amplifier doubles that to 0..vref.
 
 | Code bits | Made by | Size |
 |---|---|---|
@@ -39,7 +39,7 @@ simulations, not silicon.
 | `hybrid12_ref.spice`, `hybrid12_ref.yaml` | reference netlist; runs in the bench before anything is drawn |
 | `hybrid12.yaml` | bench config for the drawn schematic `hybrid12.sch` (you create it) |
 | `tools/loopgain.py` | phase margin of the servo and the amplifier inside the full DAC |
-| `tools/opmc.py` | quick mismatch check, about 25 to 40 s per chip. Not validated yet, see section 8 |
+| `tools/opmc.py` | quick mismatch check, about 25 to 40 s per chip. Validated below the top codes, see `RESULTS.md` |
 | `tools/draw_sheets.py` | redraws the PDF after a size change |
 
 ## 3. Cells and pin order
@@ -86,7 +86,7 @@ simulations, not silicon.
 | Cell | Check | Expected |
 |---|---|---|
 | `cs_cell` | vbp 1.551 V, vcp 1.025 V, out swept 0 to 1.65 V | 0.504 uA per unit, x1 3.12 V, x2 2.33 V |
-| `r2r4` | 1 uA into n0, n1, n2, n3, n4 in turn | core moves by R x 1, 1/2, 1/4, 1/8, 1/16; R = 12.78 kohm |
+| `r2r4` | 1 uA into n0, n1, n2, n3, n4 in turn | core moves by R x 1, 1/2, 1/4, 1/8, 1/16; R = 12.8 kohm |
 | `hd_dec3` | all 8 inputs | t<j> high when the number is j or more |
 | `hd_array` | codes 0, 64, 128 .. 4032 | 0, 1, 2 .. 63 unary cells on |
 | `hd_bias` | ibias 10 uA | nb 1.28, pb 2.01, vbnc 1.71, vbpc 1.58, vcp 1.03 V |
@@ -100,7 +100,7 @@ simulations, not silicon.
 | Cell source XS1 + XS2 | 2.4/20 twice in series | mismatch at a fixed current depends on total length only: L = 40 um gives 0.385 % per unit. Width sets the headroom |
 | Cell cascode XC | 2/1 | hides the output voltage from the source device |
 | Cell switches XA, XB | 1/0.5 | in series with a current, so their resistance does not matter |
-| Unit resistor | 2/77.5 | same R everywhere, so only matching counts. See open decision 1 |
+| Unit resistor | 2.85/111 | same R everywhere, so only matching counts. 2.85 um is one of the listed precision-resistor widths |
 | Mirror unit NMOS, PMOS | 14/16, 28/4 | long, for low noise and offset at 10 uA |
 | Amplifier input pair | 80/2 m2 | low noise and offset (sigma 2.3 mV at the output) |
 | Servo input pair | 20/2 m2 | smaller on purpose: 40/2 gave only 50 to 58 deg phase margin |
@@ -111,12 +111,12 @@ simulations, not silicon.
 
 Made by the user on 2026-12-26: half-scale core with x2 amplifier; 6+2+4 split with 96 um2 unit cells; Iu = 0.5 uA; new
 two-stage amplifier.
+Made by the user on 2026-12-27: this design is the one for the challenge; unit resistor 2.85/111 (was 2/77.5, same resistance).
 
 **Still open. The netlist holds a placeholder for each; ask the user.**
 
-1. **Unit resistor width.** The netlist uses 2 um, but the design rules rpm.1b to 1f list only 0.35, 0.69, 1.41, 2.85 and
-   5.73 um for precision resistors. Same R at a listed width: **2.85/111** (gain error about 0.5 % at 3 sigma, 0.013 mm2 of
-   resistor body for all 41 units) or **1.41/54.3** (about 0.75 %, 0.003 mm2). Limit 1 %. The percentages are hand estimates.
+1. **Top codes.** The output stops about 9 mV below avdd, which squeezes the last 10 to 27 codes (`RESULTS.md`). The circuit is
+   unchanged for now; the review should state it. Changing the output stage is open.
 2. **ibias direction.** Assumed: the harness pushes 10 uA into the pin. If it pulls current out, `hd_bias` needs a PMOS input.
 3. **Noise.** Simulated 33 uV rms against 20 typical and 50 maximum in the proposal. Accept it, or spend current and area.
 4. **Reference branch.** 64 units into 4 R. With 16 units into 16 R the noise was 48 uV; 64 costs 24 uA more and about 17 %
@@ -146,7 +146,7 @@ ngspice-47, sky130A models at the commit the container pins, schematic level.
 | 2000 behavioural chips, mean +- 3 sigma | DNL 0.65, INL 1.6 LSB | 1, 3 | model, not transistors |
 
 **Not done:** no full 4096-code sweep of the transistor netlist, no DAC-level Monte Carlo, no PVT sweep of the whole DAC,
-no run with vrefh below 3.3 V except servo stability at 1.0 V. `tools/opmc.py` has not been compared with a full sweep.
+no run with vrefh below 3.3 V except servo stability at 1.0 V. Superseded on 2026-12-27: see `RESULTS.md`.
 
 ## 9. Simulation notes
 

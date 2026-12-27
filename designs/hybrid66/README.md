@@ -1,7 +1,7 @@
 # hybrid66: 6-bit resistor string + 6-bit R-2R
 
-**Status 2026-12-26: complete, on hold.** It is being compared with the current-steering design in `designs/hybrid`;
-the architecture is not chosen yet.
+**Status 2026-12-27: complete, not chosen.** The user chose the current-steering design in `designs/hybrid`
+(`docs/design_selection.md`). This one stays here as the comparison design.
 
 | Schematic | What it is |
 |---|---|
@@ -60,7 +60,7 @@ transistor level: 3 sigma, ss, -40 C, 3.0 V.
 
 Core INL is about 1.5-1.6 LSB at 3 sigma. Not simulated: mismatch of the whole DAC at transistor level, layout parasitics.
 
-## Open decisions (user)
+## Needed before this design could be used
 1. Leg switches 8 x instead of 4 x, to meet DNL.
 2. A series switch on `out_unbuf`: it is wired straight to the pin, and each pF there adds about 0.9 us of settling.
 3. The 103 uA drawn when disabled: switch the string off, or state it in the review.
