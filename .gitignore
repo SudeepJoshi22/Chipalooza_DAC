@@ -10,6 +10,7 @@ proposal/*.out
 core.*
 **/trim_*/
 *.svg
+!designs/hybrid/img/arch_*.svg
 r2r12/render.out
 r2r12/sim_runall.log
 
