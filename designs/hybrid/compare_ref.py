@@ -46,17 +46,18 @@ def flat(c, top):
     go(top, {x: 'pin:' + x for x in c[top][0]}, '', {}); return out
 
 
-A, R = (flat(load(f), 'hybrid12') for f in sys.argv[1:3]); bad = []; ab, ba = {}, {}
-if set(A) != set(R): bad.append('instances only in one netlist: %s' % sorted(set(A) ^ set(R))[:10])
-for k in sorted(set(A) & set(R)):
-    (m, n, p), (m2, n2, p2) = A[k], R[k]
-    if m != m2 or len(n) != len(n2): bad.append('%s: %s %d / %s %d' % (k, m, len(n), m2, len(n2))); continue
-    for q in set(p) | set(p2):
-        d = 1 if q in ('m', 'mult', 'nf') else 0; a, b = p.get(q, d), p2.get(q, d)          # xschem omits m=1
-        if q in ('mult', 'm') and ('cap_mim' in m): a, b = p.get('m', 1), p2.get('m', 1)
-        if abs(a - b) > 1e-3 * max(abs(a), abs(b)): bad.append('%s: %s %g / %g' % (k, q, a, b))
-    for x, y in zip(n, n2):
-        if ab.setdefault(x, y) != y or ba.setdefault(y, x) != x: bad.append('%s: net %s / %s' % (k, x, y))
-    for x, y in zip(n, n2):
-        if (x.startswith('pin:') or y.startswith('pin:')) and x != y: bad.append('%s: pin %s / %s' % (k, x, y))
-print('%d devices and gates, %d nets: %s' % (len(A), len(ab), 'SAME CIRCUIT as the reference' if not bad else '%d DIFFERENCES' % len(bad))); print('\n'.join(bad[:25])); sys.exit(bool(bad))
+if __name__ == '__main__':
+    A, R = (flat(load(f), 'hybrid12') for f in sys.argv[1:3]); bad = []; ab, ba = {}, {}
+    if set(A) != set(R): bad.append('instances only in one netlist: %s' % sorted(set(A) ^ set(R))[:10])
+    for k in sorted(set(A) & set(R)):
+        (m, n, p), (m2, n2, p2) = A[k], R[k]
+        if m != m2 or len(n) != len(n2): bad.append('%s: %s %d / %s %d' % (k, m, len(n), m2, len(n2))); continue
+        for q in set(p) | set(p2):
+            d = 1 if q in ('m', 'mult', 'nf') else 0; a, b = p.get(q, d), p2.get(q, d)          # xschem omits m=1
+            if q in ('mult', 'm') and ('cap_mim' in m): a, b = p.get('m', 1), p2.get('m', 1)
+            if abs(a - b) > 1e-3 * max(abs(a), abs(b)): bad.append('%s: %s %g / %g' % (k, q, a, b))
+        for x, y in zip(n, n2):
+            if ab.setdefault(x, y) != y or ba.setdefault(y, x) != x: bad.append('%s: net %s / %s' % (k, x, y))
+        for x, y in zip(n, n2):
+            if (x.startswith('pin:') or y.startswith('pin:')) and x != y: bad.append('%s: pin %s / %s' % (k, x, y))
+    print('%d devices and gates, %d nets: %s' % (len(A), len(ab), 'SAME CIRCUIT as the reference' if not bad else '%d DIFFERENCES' % len(bad))); print('\n'.join(bad[:25])); sys.exit(bool(bad))

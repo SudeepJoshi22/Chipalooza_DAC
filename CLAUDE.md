@@ -4,6 +4,9 @@
 - **Architecture chosen by the user on 2026-12-27: C, current-steering, `designs/hybrid` (`hybrid12.sch`).** 6 unary + 2 binary
   bits, 4 LSBs through an R-2R ladder, unit current 0.5 uA, half-scale core, two-stage x2 output amplifier, unit resistor
   2.85/111. Why: `docs/design_selection.md`. Brief: `designs/hybrid/DESIGN.md`. Results: `designs/hybrid/RESULTS.md`.
+- Dates on the challenge site (read 2026-12-27; they replace the older ones below): schematic review week of **4 Jan 2027**, layout
+  review week of 8 Feb, final review week of 8 Mar, tapeout 19 May. 44 proposals accepted for up to 18 projects. Harness being
+  ported: github.com/RTimothyEdwards/sky130_ocd_chipalooza (slot pinout is there, slot size is not).
 - `designs/hybrid66` (6-bit string + 6-bit R-2R) was not chosen. Keep it in the repo as the comparison design; do not delete it.
 - `designs/hybrid/DESIGN.md` section 7 lists the decisions that are still open. Ask the user; do not choose.
 - Bench: static decks now carry one dummy event-driven instance (WARM_START in `bench/dacbench/deck.py`), which makes DC

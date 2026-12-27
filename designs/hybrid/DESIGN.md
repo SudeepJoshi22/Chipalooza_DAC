@@ -167,4 +167,5 @@ no run with vrefh below 3.3 V except servo stability at 1.0 V. Superseded on 202
   model gives DNL 0.99 LSB at 3 sigma, right at the limit.
 - The models vary only the threshold voltage between devices, not the current factor, and know nothing about gradients
   across the array. The layout must scatter the 63 cells.
-- Area is a hand estimate: 0.08 to 0.09 mm2 with routing. The slot size is not published yet.
+- Area: `tools/area.py` gives 0.085 mm2 of device footprints, so about 0.12 to 0.19 mm2 with routing (the older 0.08 to 0.09 was too
+  low). The Sky130 slot is not published; it is probably close to 0.14 mm2. See `docs/design_selection.md`.

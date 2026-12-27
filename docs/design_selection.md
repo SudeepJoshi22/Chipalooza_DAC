@@ -53,7 +53,7 @@ which were run before that change (2/77.5, same resistance).
 The mismatch rows of `hybrid12` come from `tools/opmc.py`, 40 chips, mean +- 3 sigma. It solves the transistor-level DAC at two codes
 and adds up the measured cell currents. A full 4096-code sweep of one chip agreed within 0.02 LSB (`designs/hybrid/RESULTS.md`).
 
-Full 4096-code sweep of the final version, typical: still running on 2026-12-27; with the earlier 2/77.5 resistor: monotonic, INL -0.00 / +0.04, DNL -0.04 / +0.00 up to code 4060 and -0.95 at the top codes.
+Full 4096-code sweep of the final version, typical: monotonic, INL -0.00 / +0.04, DNL -0.11 / +0.10 up to code 4060 and -0.95 at the top codes, 9 codes squeezed.
 
 ## Why C
 1. It passes as drawn. `hybrid66` first needs leg switches of twice the size, which its model puts at -0.79 LSB, plus a
@@ -78,5 +78,8 @@ resistor matching does not limit the gain; offset of the reference servo is the 
    model gives a DNL of 0.99 LSB, right at the limit.
 4. **Corners:** ff 110 C 3.6 V was checked at 51 codes, not all. Settling, glitch and noise of the whole DAC were compared at typical only.
 5. **Layout:** gradients, wiring resistance and parasitics are not in any number here. The 63 cells must be scattered.
-6. **Area:** hand estimate 0.08 to 0.09 mm2 with routing; the slot size is not published.
+6. **Area: borderline.** `designs/hybrid/tools/area.py` counts 0.085 mm2 of device footprints; with wiring, wells and guard rings that
+   becomes about 0.12 (tight) to 0.19 mm2 (loose), 0.14 expected. The Sky130 slot size is not published (checked 2026-12-27). Slots of the
+   sister chips: IHP 537 x 273 um = 0.147 mm2, GF180 1274 x 413 um = 0.526 mm2. The pad list in the Sky130 harness repository gives a
+   core close to the IHP one, so a slot of roughly 530 x 260 um = 0.14 mm2 (estimate). Resistors of 1.41/54.3 would save about 0.02 mm2.
 7. `ibias` direction, decoder supply, `tst` pins and others: `designs/hybrid/DESIGN.md`, section 7.
