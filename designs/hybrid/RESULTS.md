@@ -3,6 +3,23 @@
 2026-12-27. Transistor level, schematic only (no layout parasitics). Rerun with `bash designs/hybrid/run_remaining.sh`
 (finished runs are skipped). **The architecture is not chosen yet; that is the user's decision.**
 
+## Final version: unit resistor 2.85/111, run from the drawn schematic (`run_final.sh`)
+| Typical, 27 C, 3.3 V | |
+|---|---|
+| Settling up / down, wake-up | 3.66 / 3.08 us, 5.33 us |
+| Glitch, noise | 1.26 LSB, 33.9 uV rms |
+| Supply current on / off | 340 / 0.007 uA |
+| All 4096 codes | still running on 2026-12-27; with the earlier 2/77.5 resistor: monotonic, INL -0.00 / +0.04, DNL -0.04 / +0.00 up to code 4060 and -0.95 at the top codes |
+
+| Mismatch, 40 chips, mean +- 3 sigma | tt 27 C 3.3 V | ss -40 C 3.0 V |
+|---|---|---|
+| DNL below the top codes, LSB | -0.59 / +0.64 | -0.70 / +0.76 |
+| INL buffered, LSB | -1.65 / +1.23 | -1.96 / +1.46 |
+| Offset, mV | -7.7 / +8.2 | -7.7 / +8.2 |
+| Gain, % | -0.55 / +0.52 | -0.60 / +0.56 |
+
+Everything below was run with the earlier 2/77.5 resistor (same resistance).
+
 ## Full 4096-code sweeps (buffered output, 100 kohm || 30 pF)
 | Condition | INL, codes 128..3967 | DNL to code 4060 | DNL, all codes | squeezed codes (DNL < -0.5) |
 |---|---|---|---|---|
