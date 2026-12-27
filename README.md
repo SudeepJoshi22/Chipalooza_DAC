@@ -4,12 +4,17 @@
 schematic + simulation flow built on IIC-OSIC-TOOLS (xschem, ngspice, sky130A).
 
 ## The main design
-**`designs/hybrid`**, a current-steering DAC: 63 equal current cells for the upper 6 bits, 2 binary cells, a 4-bit R-2R ladder and a
-x2 output amplifier. Schematic complete and simulated before layout; layout not started.
+![Block diagram of the DAC](designs/hybrid/img/arch_overview.svg)
+
+A current-steering DAC: 63 equal current cells make the upper 6 bits, 2 smaller cells the next 2, and an R-2R ladder the last 4. A servo
+ties the cell current to the reference and an amplifier doubles the voltage. **How it works, with a worked example and results:
+[designs/hybrid/README.md](designs/hybrid/README.md).**
+
+Status: schematic complete and simulated, layout not started. Why this design was chosen:
+[docs/design_selection.md](docs/design_selection.md).
 ```bash
 scripts/gui.sh designs/hybrid/hybrid12.sch                # open it in xschem
 ```
-Brief: `designs/hybrid/DESIGN.md`. Results: `designs/hybrid/RESULTS.md`. Why this one: `docs/design_selection.md`.
 
 ## Start here
 ```bash

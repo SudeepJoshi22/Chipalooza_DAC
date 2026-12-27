@@ -3,7 +3,7 @@
 ## STATUS 2026-12-27 (read this first; older sections below are history)
 - **Architecture chosen by the user on 2026-12-27: C, current-steering, `designs/hybrid` (`hybrid12.sch`). It is the main design of this repo.** 6 unary + 2 binary
   bits, 4 LSBs through an R-2R ladder, unit current 0.5 uA, half-scale core, two-stage x2 output amplifier, unit resistor
-  2.85/111. Why: `docs/design_selection.md`. Brief: `designs/hybrid/DESIGN.md`. Results: `designs/hybrid/RESULTS.md`.
+  2.85/111. Why: `docs/design_selection.md`. How it works: `designs/hybrid/README.md`. Brief: `designs/hybrid/DESIGN.md`. Results: `designs/hybrid/RESULTS.md`.
 - Dates on the challenge site (read 2026-12-27; they replace the older ones below): schematic review week of **4 Jan 2027**, layout
   review week of 8 Feb, final review week of 8 Mar, tapeout 19 May. 44 proposals accepted for up to 18 projects. Harness being
   ported: github.com/RTimothyEdwards/sky130_ocd_chipalooza (slot pinout is there, slot size is not).
