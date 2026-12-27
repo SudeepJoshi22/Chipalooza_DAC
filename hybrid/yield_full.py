@@ -10,7 +10,7 @@ for c, T, v in (('tt', 27, 3.3), ('ss', -40, 3.0)):
     q = next(q for q in ron if (q['c'], q['T'], q['v']) == (c, T, v))
     s.VDD, s.LSB = v, v / 4096; s.RON['tt'] = (q['V'], list(np.array(q['R']) / (1e3 if max(q['R']) > 500 else 1)))
     rng = np.random.default_rng(1)
-    m = np.array([s.met(s.solve(6, q['rl'], q['rs'], 4, 1 / 20, False, rng, .002, .005, 0, .05)) for _ in range(N)])
+    m = np.array([s.met(s.solve(6, q['rl'], q['rs'], 4, 1 / 20, False, rng, .00136, .00696, 0, .05)) for _ in range(N)])
     tot = m[:, 0] + rng.choice(curv, N)
     print('%s %g C %.1f V: core INL p99 %.2f, DNL %.2f/%+.2f, core pass %.1f %% | with buffer INL median %.2f p99 %.2f, INL<=4 and DNL ok %.1f %%' % (
         c, T, v, np.percentile(m[:, 0], 99), m[:, 1].min(), m[:, 2].max(), 100 * np.mean((m[:, 0] <= 3) & (m[:, 1] >= -1) & (m[:, 2] <= 1)),

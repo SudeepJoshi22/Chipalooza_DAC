@@ -1,7 +1,7 @@
 # Project context: 12-bit DAC for Chipalooza Challenge #4 (Sky130)
 
 ## STATUS 2026-12-27 (read this first; older sections below are history)
-- **Architecture chosen by the user on 2026-12-27: C, current-steering, `designs/hybrid` (`hybrid12.sch`).** 6 unary + 2 binary
+- **Architecture chosen by the user on 2026-12-27: C, current-steering, `designs/hybrid` (`hybrid12.sch`). It is the main design of this repo.** 6 unary + 2 binary
   bits, 4 LSBs through an R-2R ladder, unit current 0.5 uA, half-scale core, two-stage x2 output amplifier, unit resistor
   2.85/111. Why: `docs/design_selection.md`. Brief: `designs/hybrid/DESIGN.md`. Results: `designs/hybrid/RESULTS.md`.
 - Dates on the challenge site (read 2026-12-27; they replace the older ones below): schematic review week of **4 Jan 2027**, layout
@@ -23,7 +23,7 @@
 ## STATUS 2026-12-02
 - The proposal (v3) was ACCEPTED. `proposal/rdac12_proposal.tex` is now v3 and is THE spec (reference only, not
   compiled). v2 is in git history. Power/area and the schedule table are commented out in v3 (not committed limits).
-- Phase: schematic design, gate = week of 28 Dec 2026. Architecture is still open (A, B, C in the proposal).
+- Phase: schematic design. (Gate date and architecture: see the 2026-12-27 status above.)
 - ROLE RULE (user, 2026-12-02): Claude does infra, tooling and verification only. Every analog design decision
   (architecture, split, sizes, buffer choice, spec interpretation, trims) is ASKED, never made.
 - Infra: `bench/` = test bench for any DAC schematic (see bench/README.md). Designs live in `designs/<name>/*.yaml`.

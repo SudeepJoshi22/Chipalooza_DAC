@@ -1,7 +1,7 @@
 # Paper design (hybrid12): results, and comparison with hybrid66
 
-2026-12-27. Transistor level, schematic only (no layout parasitics). Rerun with `bash designs/hybrid/run_remaining.sh`
-(finished runs are skipped). **The architecture is not chosen yet; that is the user's decision.**
+2026-12-27. Transistor level, schematic only (no layout parasitics). This is the main design of the
+repository (`docs/design_selection.md`). Rerun the checks with `bash designs/hybrid/run_final.sh`.
 
 ## Final version: unit resistor 2.85/111, run from the drawn schematic (`run_final.sh`)
 | Typical, 27 C, 3.3 V | |

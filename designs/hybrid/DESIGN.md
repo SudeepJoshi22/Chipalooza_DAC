@@ -1,11 +1,11 @@
 # hybrid12: design brief
 
 12-bit DAC for Chipalooza #4, candidate C of the proposal, chosen on 2026-12-27 (`docs/design_selection.md`): current-steering cells plus a small R-2R ladder.
-The schematic is `hybrid12_schematic.pdf` (six sheets). The exact netlist is `hybrid12_ref.spice`.
+The schematic is `hybrid12.sch`. The exact netlist is `hybrid12_ref.spice`.
 
-**Task for Claude Code:** draw it in xschem, prove the drawing equals the reference netlist, run the bench, report.
-The role rule in CLAUDE.md holds: never change a size, a topology or a limit yourself. Ask the user. Section 7 lists
-what is still open; ask about those before the step that needs them.
+**Status: the main design.** Drawn in xschem (`hybrid12.sch`), same circuit as the reference netlist, simulated before layout.
+Open it with `scripts/gui.sh designs/hybrid/hybrid12.sch`. Results: `RESULTS.md`. Why this design: `docs/design_selection.md`.
+Sizes, topology and limits are the user's decisions; section 7 lists what is still open.
 
 ## 1. What the circuit does
 
@@ -34,10 +34,11 @@ simulations, not silicon.
 
 | File | Use |
 |---|---|
-| `hybrid12_schematic.pdf` | what to draw |
+| `hybrid12.sch` | the schematic (12 sheets, pictures in `img/`), drawn by `gen_sch.py` |
+| `hybrid12_schematic.pdf` | original overview drawing; still shows the old 2/77.5 unit resistor |
 | `gen_netlist.py` | all sizes (tables `DEV` and `S`); writes the reference netlist |
 | `hybrid12_ref.spice`, `hybrid12_ref.yaml` | reference netlist; runs in the bench before anything is drawn |
-| `hybrid12.yaml` | bench config for the drawn schematic `hybrid12.sch` (you create it) |
+| `hybrid12.yaml` | bench config for the drawn schematic |
 | `tools/loopgain.py` | phase margin of the servo and the amplifier inside the full DAC |
 | `tools/opmc.py` | quick mismatch check, about 25 to 40 s per chip. Validated below the top codes, see `RESULTS.md` |
 | `tools/draw_sheets.py` | redraws the PDF after a size change |
@@ -67,21 +68,20 @@ simulations, not silicon.
 - Transistors: `sky130_fd_pr/pfet_g5v0d10v5` and `nfet_g5v0d10v5`, nf=1, multiplicity in `mult`. The netlist line must end
   up with both `mult=` and `m=`; `mult` alone does not multiply the device in ngspice.
 - `cs_cell` weight: symbol parameter `nu`, all five devices `mult=nu`. Do not call it `m` or `M`: ngspice reads that as a
-  multiplier of the whole cell. Passing `nu` through xschem has not been tried, so check the first netlist by eye.
+  multiplier of the whole cell.
 - Bodies: all PMOS on avdd, except X1 and X2 of the two OTAs, which sit on `tail`. All NMOS on avss.
 - Resistors: `res_high_po`, body pin on avss. 2 R, 4 R and 8 R are chains of unit resistors, never one long one.
 - Logic: hvl cells with VGND = VNB = avss, VPB = VPWR = avdd, as in `designs/rdac3v_8bit` and `designs/series_r`.
 - tst[2:0] and dvss stay unconnected inside.
 
-## 5. Order of work
+## 5. Changing the design
 
-1. Apply the patch, run `bench/tests/test_metrics.py` and `bench/tests/test_golden.py` in the container (section 9 says why).
-2. Run the reference netlist once: `scripts/bench.sh typical designs/hybrid/hybrid12_ref.yaml`. This is the baseline.
-3. Draw the cells bottom-up. After each one, netlist it, compare it with the same subcircuit in the reference (netgen), and
-   check the numbers below.
-4. Draw `hybrid12`, netlist it with `scripts/bench.sh netlist designs/hybrid/hybrid12.yaml`, compare the whole netlist.
-5. Run `typical` on the drawn version. It must agree with step 2.
-6. Then corners, mismatch and the open points of section 8, in the order the user wants.
+1. Change the size in `gen_netlist.py`, then `python3 gen_netlist.py hybrid12_ref.spice`.
+2. Redraw with `scripts/dk.sh designs/hybrid 'python3 gen_sch.py && bash render.sh'`. This overwrites the sheets, so edits made by
+   hand in xschem are lost; for those, change the reference netlist to match instead.
+3. `scripts/bench.sh netlist designs/hybrid/hybrid12.yaml`
+4. `python3 designs/hybrid/compare_ref.py designs/hybrid/net/hybrid12.spice designs/hybrid/hybrid12_ref.spice` must say SAME CIRCUIT.
+5. `bash designs/hybrid/run_final.sh` runs the checks (about an hour or more).
 
 | Cell | Check | Expected |
 |---|---|---|
@@ -129,29 +129,16 @@ Made by the user on 2026-12-27: this design is the one for the challenge; unit r
 
 ## 8. What was simulated, and what was not
 
-ngspice-47, sky130A models at the commit the container pins, schematic level.
+Whole DAC: `RESULTS.md`. Loop checks from the original sizing, not repeated on the final version: servo phase margin 65 deg typical and
+60 worst of 6 conditions; output amplifier INL 0.23 LSB in the worst corner.
 
-| Result | Value | Spec max | Netlist state |
-|---|---|---|---|
-| Nominal offset, gain error | 0.009 mV, -0.044 % | 10 mV, 1 % | current |
-| Nominal INL, from 71 codes | below 0.05 LSB | 4 LSB | current |
-| One mismatch chip (seed 1, opmc.py) | DNL -0.16/+0.35, INL -0.36/+0.82 LSB | 1, 4 | current |
-| Servo phase margin | 65 deg typical, 60 worst of 6 conditions | - | current |
-| Amplifier: INL worst corner, offset sigma | 0.23 LSB, 2.3 mV | 4 LSB, 10 mV | current |
-| Noise | 33 uV typical, 39 worst of 3 conditions | 50 | before the last servo change |
-| Settling 128 to 3967 and back | 3.7 us, 3.2 us | 20 us | before mref 64 and the last servo change |
-| Wake-up | 5.0 us | 20 us | same |
-| Glitch 2047 to 2048 | 2.1 LSB | 10 LSB | same |
-| Supply current on, off | 315 uA, 6.5 nA; about 340 uA expected now | not a committed limit | same |
-| 2000 behavioural chips, mean +- 3 sigma | DNL 0.65, INL 1.6 LSB | 1, 3 | model, not transistors |
-
-**Not done:** no full 4096-code sweep of the transistor netlist, no DAC-level Monte Carlo, no PVT sweep of the whole DAC,
-no run with vrefh below 3.3 V except servo stability at 1.0 V. Superseded on 2026-12-27: see `RESULTS.md`.
+**Not done:** 200 mismatch chips (40 so far); settling, glitch and noise of the whole DAC at the corners; `vrefh` below 3.3 V except
+servo stability at 1.0 V; anything after layout.
 
 ## 9. Simulation notes
 
-- A run needs about 0.9 GB of memory. Watch IIC_MEM and the number of parallel jobs. One 4096-code sweep should take about
-  15 minutes per job (from the time per code here; no complete sweep was run).
+- A run needs about 0.9 GB of memory. Watch IIC_MEM and the number of parallel jobs. One 4096-code sweep takes
+  45 to 90 minutes in one job; the last 100 codes and hot fast corners are much slower.
 - The patch adds one dummy event-driven instance to every static deck (`WARM_START` in `bench/dacbench/deck.py`). With
   `ngbehavior=hsa`, ngspice otherwise solves every sweep point from scratch: 7.7 s per code instead of about 0.2 s. Results
   agree to 9 digits, and both bench self-tests pass here.
