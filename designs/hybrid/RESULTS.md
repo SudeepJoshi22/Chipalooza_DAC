@@ -9,7 +9,7 @@
 | Settling up / down, wake-up | 3.66 / 3.08 us, 5.33 us |
 | Glitch, noise | 1.26 LSB, 33.9 uV rms |
 | Supply current on / off | 340 / 0.007 uA |
-| All 4096 codes | monotonic, INL -0.00 / +0.04, DNL -0.11 / +0.10 up to code 4060 and -0.95 at the top codes, 9 codes squeezed |
+| All 4096 codes | monotonic, INL -0.00 / +0.04, DNL -0.04 / +0.01 up to code 4060 (codes 4033..4035 re-run: the sweep had a 0.1 LSB solver error there) and -0.95 at the top codes, 9 codes squeezed |
 
 | Mismatch, 40 chips, mean +- 3 sigma | tt 27 C 3.3 V | ss -40 C 3.0 V |
 |---|---|---|

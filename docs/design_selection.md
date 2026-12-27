@@ -53,7 +53,7 @@ which were run before that change (2/77.5, same resistance).
 The mismatch rows of `hybrid12` come from `tools/opmc.py`, 40 chips, mean +- 3 sigma. It solves the transistor-level DAC at two codes
 and adds up the measured cell currents. A full 4096-code sweep of one chip agreed within 0.02 LSB (`designs/hybrid/RESULTS.md`).
 
-Full 4096-code sweep of the final version, typical: monotonic, INL -0.00 / +0.04, DNL -0.11 / +0.10 up to code 4060 and -0.95 at the top codes, 9 codes squeezed.
+Full 4096-code sweep of the final version, typical: monotonic, INL -0.00 / +0.04, DNL -0.04 / +0.01 up to code 4060 (codes 4033..4035 re-run: the sweep had a 0.1 LSB solver error there) and -0.95 at the top codes, 9 codes squeezed.
 
 ## Why C
 1. It passes as drawn. `hybrid66` first needs leg switches of twice the size, which its model puts at -0.79 LSB, plus a
