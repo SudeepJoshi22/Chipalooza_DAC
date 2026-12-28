@@ -74,6 +74,7 @@ S = dict(
     r_ncas=(10.0, 1.0), r_pcas=(20.0, 1.0), r_pmir=(24.0, 4.0),
     # feedback network: n unit resistors each
     nfb=4, ndiv=8, nref=4, mref=64,
+    split=6, src=None,                          # v2: number of unary bits (6 or 7); src = (W, L) of the cell source devices, None = DEV
     # ---- v2: output amplifier type. 'a' = v1 (class A), 'ab' = folded cascode + class-AB output (ota_ab)
     amp='a', cff=0.0,
     r_cc=0, r_cc_m=1, r_rz=0,                   # v2: servo compensation, MiM side (um) from fb to the gate of the reference branch
@@ -84,6 +85,15 @@ S = dict(
     ab_op=(20.0, 0.5), ab_op_m=5, ab_on=(20.0, 0.5), ab_on_m=2,
     ab_cc=(30.0, 30.0), ab_cc_m=1, ab_rzp=(1.0, 4.0), ab_rzn=(1.0, 4.0),
 )
+
+
+# ---- the improved design: changes on top of the v1 table above (found in log/, plan 16 'k5' and 17b 'k5_pm8')
+V2 = dict(S, amp='ab', split=6,
+          ab_in=(80.0, 2.0), ab_in_m=3, ab_tail_m=2, ab_sink_m=2, ab_ncas=(20.0, 1.0),       # first stage: 20 uA tail, large input pair for low offset
+          ab_op_m=20, ab_on=(10.0, 0.7), ab_dp=(48.0, 0.5), ab_dn=(2.5, 0.7),                # output devices and the diodes that set their quiescent current
+          ab_cc=(27.0, 27.0), ab_rzp=(1.0, 22.0), ab_rzn=(1.0, 22.0), cff=21.0,              # compensation
+          r_in=(80.0, 2.0), r_pmir=(24.0, 8.0), r_tail_m=1, r_sink_m=1,                      # servo: larger pair, half the current
+          d_bnc=(1.6, 6.5))                                                                  # lower NMOS cascode bias: gain at 110 C
 
 
 def bias(S=S):
@@ -149,11 +159,19 @@ def hd_dec3():
     return L + ['.ends hd_dec3']
 
 
-def hd_ucell():
+def hd_dec4():
+    """4-bit binary to 15-line thermometer, from the 3-bit decoder: a = MSB. t<j> = a OR u<j>, t8 = a, t<8+j> = a AND u<j>"""
+    L = ['.subckt hd_dec4 avdd avss a b c d ' + ' '.join('t%d' % j for j in range(1, 16)), 'XD avdd avss b c d ' + ' '.join('u%d' % j for j in range(1, 8)) + ' hd_dec3']
+    for j in range(1, 8): L += [hvl('O%d' % j, 'or2_1', ['a', 'u%d' % j], 'x%d' % j), hvl('A%d' % j, 'and2_1', ['a', 'u%d' % j], 'x%d' % (8 + j))]
+    L.append(hvl('M', 'buf_1', ['a'], 'x8'))
+    return L + [hvl('B%d' % j, 'buf_4', ['x%d' % j], 't%d' % j) for j in range(1, 16)] + ['.ends hd_dec4']
+
+
+def hd_ucell(nu=4):
     """unary cell: on when r1 OR (r0 AND c). swn = NOT(...) drives the 'on' switch directly."""
     return ['.subckt hd_ucell avdd avss vbp vcp r0 c r1 core',
             hvl('G', 'a21oi_1', ['r0', 'c', 'r1'], 'swn'), hvl('I', 'inv_1', ['swn'], 'swp'),
-            'XC avdd vbp vcp swn swp core avss cs_cell nu=4', '.ends hd_ucell']
+            'XC avdd vbp vcp swn swp core avss cs_cell nu=%d' % nu, '.ends hd_ucell']
 
 
 def hd_array():
@@ -171,6 +189,23 @@ def hd_array():
         L.append('XB%d avdd vbp vcp b%db b%d %s avss cs_cell nu=%d' % (b, b, b, node, nu))
     L += ['XLAD core n1 n2 n3 n4 avss r2r4', '.ends hd_array']
     return L
+
+
+def hd_array7():
+    """7 unary + 1 binary bit: 16 rows x 8 columns, 127 cells of 2 units; b4 = one 1-unit cell; 4 LSBs through the ladder"""
+    L = ['.subckt hd_array avdd avss vbp vcp ' + ' '.join('b%d b%db' % (i, i) for i in range(11, -1, -1)) + ' core',
+         'XR avdd avss b11 b10 b9 b8 ' + ' '.join('r%d' % j for j in range(1, 16)) + ' hd_dec4',
+         'XK avdd avss b7 b6 b5 ' + ' '.join('c%d' % j for j in range(1, 8)) + ' hd_dec3']
+    for k in range(1, 128):
+        i, j = (k - 1) // 8, (k - 1) % 8 + 1
+        L.append('XU%d avdd avss vbp vcp %s %s %s core hd_ucell' % (k, 'avdd' if i == 0 else 'r%d' % i, 'avss' if j == 8 else 'c%d' % j, 'avss' if i == 15 else 'r%d' % (i + 1)))
+    for b, nu, node in ((4, 1, 'core'), (3, 1, 'n1'), (2, 1, 'n2'), (1, 1, 'n3'), (0, 1, 'n4')):
+        L.append('XB%d avdd vbp vcp b%db b%d %s avss cs_cell nu=%d' % (b, b, b, node, nu))
+    return L + ['XLAD core n1 n2 n3 n4 avss r2r4', '.ends hd_array']
+
+
+def dev(S):
+    return dict(DEV, src=S['src']) if S.get('src') else DEV
 
 
 def hd_ref(S=S):
@@ -271,10 +306,10 @@ def top(S=S, name='hybrid12', probes=()):
 
 
 def netlist(S=S, name='hybrid12', probes=()):
-    L = cs_cell() + r2r4() + bias(S) + hd_ls() + hd_dec3() + hd_ucell() + hd_array() + hd_ref(S) + amp2(S) + top(S, name, probes)
+    L = cs_cell(dev(S)) + r2r4() + bias(S) + hd_ls() + hd_dec3() + (hd_dec4() + hd_ucell(2) + hd_array7() if S['split'] == 7 else hd_ucell() + hd_array()) + hd_ref(S) + amp2(S) + top(S, name, probes)
     return '\n'.join(L) + '\n'
 
 
 if __name__ == '__main__':
     import sys
-    open(sys.argv[1], 'w').write(netlist())
+    open(sys.argv[1], 'w').write(netlist(V2))

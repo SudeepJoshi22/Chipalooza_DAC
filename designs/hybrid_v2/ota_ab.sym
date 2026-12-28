@@ -1,0 +1,47 @@
+v {xschem version=3.4.8 file_version=1.2}
+G {}
+K {type=subcircuit
+format="@name @pinlist @symname"
+template="name=x1"}
+V {}
+S {}
+E {}
+P 4 5 -130 -80 130 -80 130 80 -130 80 -130 -80 {}
+T {@symname} 0 0 0 0 0.3 0.3 {hcenter=true vcenter=true}
+T {@name} 136 78 0 0 0.2 0.2 {}
+B 5 -62.5 -102.5 -57.5 -97.5 {name=avdd dir=inout }
+L 4 -60 -100 -60 -80 {}
+T {avdd} -60 -75 0 0 0.2 0.2 {hcenter=true}
+B 5 -102.5 97.5 -97.5 102.5 {name=avss dir=inout }
+L 4 -100 100 -100 80 {}
+T {avss} -100 62 0 0 0.2 0.2 {hcenter=true}
+B 5 -152.5 37.5 -147.5 42.5 {name=inp dir=in }
+L 4 -150 40 -130 40 {}
+T {inp} -125 34 0 0 0.2 0.2 {}
+B 5 -152.5 -42.5 -147.5 -37.5 {name=inn dir=in }
+L 4 -150 -40 -130 -40 {}
+T {inn} -125 -46 0 0 0.2 0.2 {}
+B 5 147.5 -42.5 152.5 -37.5 {name=vgp dir=out }
+L 4 150 -40 130 -40 {}
+T {vgp} 125 -46 0 1 0.2 0.2 {}
+B 5 147.5 37.5 152.5 42.5 {name=vgn dir=out }
+L 4 150 40 130 40 {}
+T {vgn} 125 34 0 1 0.2 0.2 {}
+B 5 -2.5 -102.5 2.5 -97.5 {name=pb dir=in }
+L 4 0 -100 0 -80 {}
+T {pb} 0 -75 0 0 0.2 0.2 {hcenter=true}
+B 5 -52.5 97.5 -47.5 102.5 {name=nb dir=in }
+L 4 -50 100 -50 80 {}
+T {nb} -50 62 0 0 0.2 0.2 {hcenter=true}
+B 5 -2.5 97.5 2.5 102.5 {name=vbnc dir=in }
+L 4 0 100 0 80 {}
+T {vbnc} 0 62 0 0 0.2 0.2 {hcenter=true}
+B 5 57.5 -102.5 62.5 -97.5 {name=vbpc dir=in }
+L 4 60 -100 60 -80 {}
+T {vbpc} 60 -75 0 0 0.2 0.2 {hcenter=true}
+B 5 47.5 97.5 52.5 102.5 {name=en dir=in }
+L 4 50 100 50 80 {}
+T {en} 50 62 0 0 0.2 0.2 {hcenter=true}
+B 5 97.5 97.5 102.5 102.5 {name=enb dir=in }
+L 4 100 100 100 80 {}
+T {enb} 100 62 0 0 0.2 0.2 {hcenter=true}

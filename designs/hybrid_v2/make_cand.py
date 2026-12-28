@@ -1,0 +1,12 @@
+#!/usr/bin/env python3
+"""Write complete-DAC candidates (netlist + bench yaml) into cand/.  python3 make_cand.py"""
+import os, sys; H = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [H, H + '/log/plans']
+import gen_netlist as g
+from k5 import K5
+K = dict(K5, r_pmir=(24., 8.))
+CAND = dict(A6=dict(K, split=6), B7=dict(K, split=7), C7s=dict(K, split=7, src=(2.0, 16.0)))
+Y = open(H + '/../hybrid/hybrid12_ref.yaml').read().split('\n', 1)[1]
+for n, ov in CAND.items():
+    bad = [k for k in ov if k not in g.S]; assert not bad, bad
+    open('%s/cand/%s.spice' % (H, n), 'w').write(g.netlist(dict(g.S, **ov)))
+    open('%s/cand/%s.yaml' % (H, n), 'w').write('# complete DAC, candidate %s, written by make_cand.py\n' % n + Y.replace('name: hybrid12_ref', 'name: ' + n).replace('hybrid12_ref.spice', n + '.spice').replace('results: results_ref', 'results: results_' + n))

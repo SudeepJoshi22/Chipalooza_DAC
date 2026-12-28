@@ -16,7 +16,7 @@ LIB = os.path.expandvars('$PDK_ROOT/sky130A/libs.tech/combined/sky130.lib.spice'
 
 
 def block(S):
-    L = g.cs_cell() + g.r2r4() + g.bias(S) + g.hd_ref(S) + g.amp2(S)
+    L = g.cs_cell(g.dev(S)) + g.r2r4() + g.bias(S) + g.hd_ref(S) + g.amp2(S)
     return '\n'.join(L) + """
 XBIAS avdd avss ibias en enb nb pb vbnc vbpc vcp hd_bias
 XREF avdd avss vrefh enb 0 avdd en pb nb vbnc vbpc vcp vbp fb hd_ref
@@ -34,6 +34,9 @@ def deck(S, c, non, nsw, body, ctl, mc=0, sw='dc 0'):
         '.temp %g' % c['temp'], '.option reltol=1e-5 vntol=1e-9', '.param non=%d nsw=%d' % (non, nsw), 'Vavdd avdd 0 dc %g ac %d' % (v, 'noise v(out)' in ctl), 'Vavss avss 0 0',
         'Vvrefh vrefh 0 %g' % v, 'Ven en 0 %g' % v, 'Venb enb 0 0', 'Vibs ibsup 0 %g' % v, 'Iib ibsup ibias 1e-05',
         'Rload out 0 100k noisy=0', 'Cload out 0 30p', 'Vsw sw 0 ' + sw.replace('VDD', '%g' % v), 'Esw swb 0 avdd sw 1']) + '\n' + (block(S) if nsw else re.sub(r'(?m)^XA2 .*$', '', block(S))) + body + '\n.control\nset wr_singlescale\nset wr_vecnames\n' + ctl + '\n.endc\n.end\n'
+
+
+TRACK = 'Bx 0 core I=v(k)*i(Vsns)/non\nVk k 0 0\nVsns corea core 0'           # extra current = k x the array's own unit current
 
 
 def run(txt, want=None):
@@ -82,15 +85,15 @@ def servo(S, c):
 
 def top(S, c):
     """top codes 4064..4095 through the real output stage; reference = straight line through codes 128 and 3967 of the core"""
-    t = deck(S, c, 254, 0, 'Bx 0 core I=v(k)*0.5035u*%g\nVk k 0 0' % (c['avdd'] / 3.3), 'dc Vk 0 1.9375 0.0625\nwrdata a.txt v(out) v(core)')
-    a = run(t, 1); LSB = c['avdd'] / 4096; e = (a[:, 1] - 2 * a[:, 2]) / LSB; d = np.diff(a[:, 1]) / LSB - 1
+    t = deck(S, c, 254, 0, TRACK, 'dc Vk 0 1.9375 0.0625\nwrdata a.txt v(out) v(core)')
+    a = run(t.replace('XA1 avdd vbp vcp 0 avdd core', 'XA1 avdd vbp vcp 0 avdd corea'), 1); LSB = c['avdd'] / 4096; e = (a[:, 1] - 2 * a[:, 2]) / LSB; d = np.diff(a[:, 1]) / LSB - 1
     return dict(vtop=round(float(a[-1, 1]), 5), short_mV=round(float(2 * a[-1, 2] - a[-1, 1]) * 1e3, 2), squeezed=int((d < -.5).sum()), minDNL=round(float(d.min()), 3))
 
 
 def lin(S, c):
     """INL and DNL added by amplifier + finite cell output resistance (no mismatch): core current swept over codes 32..4064; line through 128 and 3967"""
-    t = deck(S, c, 128, 0, 'Bx 0 core I=v(k)*0.5035u*%g\nVk k 0 0' % (c['avdd'] / 3.3), 'dc Vk -126 126 1\nwrdata a.txt v(out) v(core)')
-    a = run(t, 1); n = (128 + a[:, 0]) * 16; LSB = c['avdd'] / 4096; e = (a[:, 1] - 2 * a[:, 2]) / LSB; i, j = 6, 246
+    t = deck(S, c, 128, 0, TRACK, 'dc Vk -126 126 1\nwrdata a.txt v(out) v(core)')
+    a = run(t.replace('XA1 avdd vbp vcp 0 avdd core', 'XA1 avdd vbp vcp 0 avdd corea'), 1); n = (128 + a[:, 0]) * 16; LSB = c['avdd'] / 4096; e = (a[:, 1] - 2 * a[:, 2]) / LSB; i, j = 6, 246
     e = e - e[i] - (e[j] - e[i]) * (n - n[i]) / (n[j] - n[i]); m = (n >= 128) & (n <= 3968)
     return dict(inl_min=round(float(e[m].min()), 3), inl_max=round(float(e[m].max()), 3), at=int(n[m][np.argmax(abs(e[m]))]))
 
