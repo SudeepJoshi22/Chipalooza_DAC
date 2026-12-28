@@ -1,0 +1,15 @@
+block                                   mid     high    10-1k  1k-100k   uV rms
+ref: 64-unit reference branch          21.6     41.9      2.7     21.4
+array current cells                    15.3     21.3      1.9     15.2
+ref: divider resistors                  9.2     17.8      0.9      9.2
+ref: 4R feedback resistor               9.2     17.8      0.9      9.2
+ref: servo sinks                        8.7     16.8      2.6      8.3
+ref: servo input pair                   7.8     15.2      3.2      7.1
+amp: feedback resistors                13.0     13.0      1.3     13.0
+amp: input pair                        12.5     12.5      5.5     11.3
+ref: servo mirror+cascodes              5.7     11.0      2.0      5.3
+amp: sinks                             10.6     10.7      3.2     10.1
+ladder resistors                        9.2      9.2      0.9      9.2
+amp: mirror                             4.9      5.0      1.3      4.7
+root sum of squares                    39.9     63.5      8.9     38.8
+TOTAL reported by ngspice              33.1     51.3      8.6     31.9
