@@ -1,0 +1,14 @@
+Wide simulation set of v2 with self-timed latches, transistor level, before layout. Made by tools/summary_pvt.py from run_pvt.sh.
+
+## 64 codes over the range (step 63) and the last 64 codes, one code at a time
+job            condition                              INL-     INL+  offs mV   gain %    minDNL squeezed / monotonic
+
+## settling, wake-up, noise, current
+glitch_ff        hybrid12_ref.yaml 2047->2048 ff 110 C: output peak 0.02 LSB, area -66 LSB ns, settled to 0.5 LSB in 61 ns; core peak 6.6 LSB, area -3 LSB ns
+glitch_ff        hybrid12_ref.yaml 1919->1920 ff 110 C: output peak 0.01 LSB, area -64 LSB ns, settled to 0.5 LSB in 59 ns; core peak 3.2 LSB, area -1 LSB ns
+glitch_skew1     hybrid12_ref.yaml 2047->2048 tt 27 C skew 1 ns: output peak 0.02 LSB, area -57 LSB ns, settled to 0.5 LSB in 51 ns; core peak 6.0 LSB, area -1 LSB ns
+glitch_skew3     hybrid12_ref.yaml 2047->2048 tt 27 C skew 3 ns: output peak 0.02 LSB, area -59 LSB ns, settled to 0.5 LSB in 53 ns; core peak 6.0 LSB, area -3 LSB ns
+glitch_tt        hybrid12_ref.yaml 2047->2048 tt 27 C: output peak 0.02 LSB, area -56 LSB ns, settled to 0.5 LSB in 50 ns; core peak 6.0 LSB, area +0 LSB ns
+glitch_tt        hybrid12_ref.yaml 2048->2047 tt 27 C: output peak 0.00 LSB, area +58 LSB ns, settled to 0.5 LSB in 52 ns; core peak 6.3 LSB, area +2 LSB ns
+glitch_tt        hybrid12_ref.yaml 639->640 tt 27 C: output peak 0.03 LSB, area -48 LSB ns, settled to 0.5 LSB in 46 ns; core peak 2.7 LSB, area +8 LSB ns
+glitch_tt        hybrid12_ref.yaml 1919->1920 tt 27 C: output peak 0.01 LSB, area -54 LSB ns, settled to 0.5 LSB in 49 ns; core peak 2.6 LSB, area +2 LSB ns

@@ -1,7 +1,15 @@
 # Project context: 12-bit DAC for Chipalooza Challenge #4 (Sky130)
 
-## STATUS 2026-12-27 (read this first; older sections below are history)
-- **Architecture chosen by the user on 2026-12-27: C, current-steering, `designs/hybrid` (`hybrid12.sch`). It is the main design of this repo.** 6 unary + 2 binary
+## STATUS 2026-12-29 (read this first; older sections below are history)
+- **Main design since 2026-12-29 (user's decision): `designs/hybrid_v2` (`hybrid12.sch`).** Same principle as v1 (`designs/hybrid`, kept for comparison): 6+2+4,
+  current cells + R-2R. New: class-AB amplifier (settles in 0.8 us instead of 3.7), larger servo input pair, snake order, self-timed latches (no glitch).
+- Read `designs/hybrid_v2/README.md`, `log/LESSONS.md` (what was tried) and `log/NEXT.md` (unfinished simulations, ideas) in that folder.
+- Experiments go on branch `explore-hybrid-v2`, where the user allows free exploration (2026-12-29). Adopting a result into `main` is the user's decision.
+- Bench: a design with latches needs `latch_twin: true` and `dc_netlist:` in its YAML (`bench/dacbench/twin.py`). Digital timing: `tools/digbench.py`.
+- One full-DAC simulator needs up to 1.8 GB; at most 3 at once on this laptop.
+
+## STATUS 2026-12-27
+- **Architecture chosen by the user on 2026-12-27: C, current-steering, `designs/hybrid` (`hybrid12.sch`). It was the main design until 2026-12-29 (now v1).** 6 unary + 2 binary
   bits, 4 LSBs through an R-2R ladder, unit current 0.5 uA, half-scale core, two-stage x2 output amplifier, unit resistor
   2.85/111. Why: `docs/design_selection.md`. How it works: `designs/hybrid/README.md`. Brief: `designs/hybrid/DESIGN.md`. Results: `designs/hybrid/RESULTS.md`.
 - Dates on the challenge site (read 2026-12-27; they replace the older ones below): schematic review week of **4 Jan 2027**, layout

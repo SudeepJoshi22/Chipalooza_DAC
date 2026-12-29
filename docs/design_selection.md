@@ -3,6 +3,8 @@
 **Decision (2026-12-27):** the block goes to the schematic review as `designs/hybrid` (top sheet `hybrid12.sch`), a
 current-steering DAC. The string + R-2R design `designs/hybrid66` stays in the repository for comparison.
 
+**Update (2026-12-29):** the improved version `designs/hybrid_v2`, with the same architecture, is now the main design. This report compares version 1.
+
 All results are ngspice simulations with the Sky130 models, before layout. Limits are from the accepted proposal
 (`proposal/rdac12_proposal.tex`, v3). 1 LSB = 0.806 mV at 3.3 V.
 

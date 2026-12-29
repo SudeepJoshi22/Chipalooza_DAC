@@ -1,6 +1,9 @@
 # hybrid12: 12-bit current-steering DAC
 
-The main design of this repository: a 12-bit voltage-output DAC in Sky130 for Chipalooza Challenge #4. It takes a 12-bit code and
+**Version 1. The main design is now [designs/hybrid_v2](../hybrid_v2/README.md)**, which keeps this principle and is about 4 times faster. This page explains how both
+work; amplifier details and results are those of v1.
+
+A 12-bit voltage-output DAC in Sky130 for Chipalooza Challenge #4. It takes a 12-bit code and
 gives code / 4096 x vref at the output, where vref is the 3.3 V supply or an external pin.
 
 **Status:** schematic complete and simulated. No layout yet, so every number here is from simulation.

@@ -138,3 +138,6 @@ therefore use `hybrid12_dc.spice`: the same analog circuit without the timing ce
 (`tools/dc_equiv.py`), and the output differs by 0.0000 LSB from the real circuit at 3 codes, both at tt 27 C and at ss -40 C.
 
 It was a solver problem and not a circuit problem: the solution has the latches open, and a transient check of the complete DAC shows the latch signal flat after a step.
+
+With mismatch switched on, the two netlists cannot be compared chip by chip: the same seed gives different random numbers when the number of devices changes
+(seed 5, code 128: 1.4 LSB apart). Only the statistics over many chips are comparable.

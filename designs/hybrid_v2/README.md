@@ -1,9 +1,11 @@
 # hybrid12 v2: faster and cleaner, same principle
 
-An exploration on branch `explore-hybrid-v2` (29 Dec 2026). The principle is that of the main design v1 (`designs/hybrid`): 63 equal current
-cells + 2 binary cells + 4-bit R-2R ladder, then a x2 amplifier. The amplifier, the reference servo and the digital decoder are new.
+**The main design of this repository since 29 December 2026.** A 12-bit voltage-output DAC in Sky130 for Chipalooza Challenge #4. The principle is that of
+v1 (`designs/hybrid`): 63 equal current cells + 2 binary cells + 4-bit R-2R ladder, then a x2 amplifier. The amplifier, the reference servo and the digital
+timing are new. How the cells and the ladder work, with a worked example: [designs/hybrid/README.md](../hybrid/README.md).
 
-**Nothing here is adopted.** `main` still holds v1. Whether v2 replaces it is your decision (list at the end).
+**Status:** schematic complete, no layout yet. Every number is from simulation. A wide set of corner simulations is still running: see
+[log/NEXT.md](log/NEXT.md) for what is not known yet. Further experiments happen on branch `explore-hybrid-v2`.
 
 ![v1 against v2](img/v1_v2.png)
 
@@ -12,16 +14,16 @@ Complete DAC, transistor level, before layout, tt 27 C 3.3 V, 100 kohm || 30 pF,
 
 | | Limit | v1 | v2 | |
 |---|---|---|---|---|
-| Settling, full scale, up / down | 20 us | 3.66 / 3.08 us | **0.80 / 0.78 us** | 4 times faster |
-| Settling, slowest corner simulated | 20 us | not run | 1.03 / 1.06 us | ff, 110 C, high R and C |
+| Settling, full scale, up / down | 20 us | 3.66 / 3.08 us | **0.81 / 0.78 us** | 4 times faster |
+| Settling, slowest corner simulated | 20 us | not run | 1.03 / 1.06 us | ff, 110 C, high R and C; before the latches, which add 0.007 us |
 | Codes lost at the top (DNL < -0.5) | | 9 | **0** | |
 | DNL, all 4096 codes, no mismatch | +-1 LSB | -0.95 | **-0.04** | monotonic |
 | DNL with mismatch, 3 sigma, ss -40 C 3.0 V | +-1 LSB | -0.70 / +0.76 | -0.71 / +0.66 | same cells, so the same |
 | INL with mismatch, 3 sigma, ss -40 C 3.0 V | +-4 LSB | -1.96 / +1.46 | -1.64 / +1.62 | about the same |
 | Offset, 3 sigma, tt | +-10 mV | -7.7 / +8.2 mV | **-5.9 / +5.4 mV** | |
 | Gain error, 3 sigma, tt | +-1 % | -0.55 / +0.52 % | **-0.33 / +0.22 %** | |
-| Glitch 2047 to 2048 | 10 LSB | 1.26 LSB | **0.04 LSB** | |
-| Steps with a blinking cell (digital path, all 126 steps) | | not run | **0 of 126** | worst error 24 LSB ns |
+| Glitch 2047 to 2048 | 10 LSB | 1.26 LSB | **0.02 LSB** | also at ss -40 C and ff 110 C |
+| Steps with a blinking cell (digital path) | | not run | **0 of 126** | same in 6 more corners |
 | Noise at code 2048 | 50 uV | 33.9 uV | 31.2 uV | |
 | Supply current, on / off | | 340 / 0.007 uA | 338 / 0.009 uA | |
 | Wake-up | 20 us | **5.3 us** | 8.8 us | worse |
@@ -51,7 +53,7 @@ amplifier's speed.
 - More devices to lay out: 926 devices and gates (v1: 649), most of the extra ones small logic gates. Area +4 %.
 - About 8 ns extra delay in the latches; it does not matter against 800 ns settling.
 - Noise is only slightly better. The spec is measured at mid-scale; **near full scale it is 49 uV typical and up to 60 uV hot**, v1 was no better
-  (52 uV typical). The proposal defines the 50 uV limit at code 2048, so both pass it; see decision 3.
+  (52 uV typical). The proposal defines the 50 uV limit at code 2048, so both pass it; see open decision 2.
 
 ## The self-timed latches
 A code change makes the decoder outputs wobble for a few ns. v2 hides that: `hd_edge` notices any change of an input bit, `hd_strobe` then closes 20
@@ -63,13 +65,16 @@ It needs no clock pin. When nothing changes the latches are open, so the DAC can
 |---|---|
 | `log/LESSONS.md` | every question asked, the answer, and the failed ideas |
 | `log/EXPERIMENTS.md` | all runs in tables; exact changes in `log/plans/`, raw data in `log/experiments.jsonl` |
-| `log/final_results.txt` | final checks of the drawn schematic |
+| `log/NEXT.md` | what is still running, and ideas not tried yet |
+| `log/digbench.txt` | all 126 steps of the digital path at 7 corners |
+| `log/final_results.txt` | checks of the version before the latches |
 | `img/*.png` | the sheets as pictures |
 
 ## Run it
 ```bash
 scripts/gui.sh designs/hybrid_v2/hybrid12.sch                          # open the schematic
-bash designs/hybrid_v2/run_final.sh                                    # all final checks, about 2 hours, 3 simulators at a time
+bash designs/hybrid_v2/run_final.sh                                    # basic checks, about 2 hours, 3 simulators at a time
+bash designs/hybrid_v2/run_pvt.sh                                      # corners, external reference, 400 mismatch chips: many hours
 python3 designs/hybrid_v2/tools/summary.py                             # collect them into log/final_results.txt
 scripts/dk.sh designs/hybrid_v2 "python3 lab.py log/plans/05_combine_again.py"    # repeat one block experiment
 ```
@@ -81,13 +86,13 @@ circuit (926 devices and gates). `lab.py` is the fast block bench: real amplifie
 - Corners: the block bench covers 12; the complete DAC only those in `log/final_results.txt`.
 - 40 mismatch chips per condition, not 200.
 - Settling and glitch have not been simulated together with mismatch.
-- **Being repeated now:** the table above comes from the version before the latches (commit 648a6bb); its glitch and settling rows are being simulated
-  again. The static rows should not change, because the latches only affect timing. New results: `log/pvt_results.txt`, `log/digbench.txt`.
+- The latches came last. Settling, glitch and the digital path were simulated with them; the all-code sweep, mismatch, noise, current and wake-up rows are from
+  the version just before (commit 648a6bb). The analog circuit is the same, so these rows should not change; the running set repeats most of them.
 
-## Decisions for you
-1. **Adopt v2 as the main design?** My recommendation is yes. The cost is a more complex amplifier to lay out by the review week of 8 February.
-2. **Split:** keep 6+2+4 (recommended) or take 7+1+4: model DNL 0.44 instead of 0.62 LSB at 3 sigma, but 127 cells to place.
-3. **Noise:** +32 uA in the reference branch lowers the noise near full scale from 49 to 42 uV (variant `n1`, plan 20). Not included.
-4. **Input timing (solved, please review):** the latches also absorb bits that arrive at different times. With 1 ns between the bits no cell blinks
-   at any step; before, this gave a 14 LSB glitch (v1: 13).
-5. The open points of v1 (ibias direction, `tst` pins, output when disabled) are unchanged: `designs/hybrid/DESIGN.md` section 7.
+## Decisions
+Made by the user on 29 December 2026: v2 is the main design.
+
+Still open:
+1. **Split:** v2 has 6+2+4. 7+1+4 would give 0.44 instead of 0.62 LSB DNL at 3 sigma (model), but needs 127 cells instead of 63.
+2. **Noise:** +32 uA in the reference branch lowers the noise near full scale from 49 to 42 uV (variant `n1`, plan 20). Not included.
+3. The open points of v1 (ibias direction, `tst` pins, output when disabled): `designs/hybrid/DESIGN.md` section 7. Its point 1 (top codes) is solved in v2.
