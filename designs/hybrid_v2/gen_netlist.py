@@ -5,6 +5,7 @@
 
 The drawn xschem schematic must match this netlist (netgen). Change a size here and in the schematic together.
 """
+import re
 P = 'sky130_fd_pr__pfet_g5v0d10v5'
 N = 'sky130_fd_pr__nfet_g5v0d10v5'
 RH = 'sky130_fd_pr__res_high_po'
@@ -75,6 +76,8 @@ S = dict(
     # feedback network: n unit resistors each
     nfb=4, ndiv=8, nref=4, mref=64,
     safe=0,                                     # v2: 1 = make-before-break decoders: no line can drop out for a moment (glitch)
+    hold=0,                                     # v2: 1 = self-timed latches on all row, column and binary lines (replaces safe and bmatch)
+    h_n=12, h_taps=(4, 13, 22),                 # buffers in the per-bit delay line; taps of the pulse stretcher
     snake=0,                                    # v2: 1 = every second row counts its columns backwards: no column line moves when a row fills up (glitch)
     bmatch=0,                                   # v2: 1 = binary bits pass the same gates as the unary cells (glitch)
     split=6, src=None,                          # v2: number of unary bits (6 or 7); src = (W, L) of the cell source devices, None = DEV
@@ -91,7 +94,7 @@ S = dict(
 
 
 # ---- the improved design: changes on top of the v1 table above (found in log/, plan 16 'k5' and 17b 'k5_pm8')
-V2 = dict(S, amp='ab', split=6, snake=1, bmatch=1, safe=1,                                # 6+2+4, hazard-free decoders in snake order
+V2 = dict(S, amp='ab', split=6, snake=1, hold=1,                                         # 6+2+4, snake order, self-timed latches
           ab_in=(80.0, 2.0), ab_in_m=3, ab_tail_m=2, ab_sink_m=2, ab_ncas=(20.0, 1.0),       # first stage: 20 uA tail, large input pair for low offset
           ab_op_m=20, ab_on=(10.0, 0.7), ab_dp=(48.0, 0.5), ab_dn=(2.5, 0.7),                # output devices and the diodes that set their quiescent current
           ab_cc=(27.0, 27.0), ab_rzp=(1.0, 22.0), ab_rzn=(1.0, 22.0), cff=21.0,              # compensation
@@ -243,6 +246,7 @@ def hd_array7():
 def array(S):
     L = (hd_dec4_safe() if S['safe'] else hd_dec4()) + hd_ucell(2) + hd_array7() if S['split'] == 7 else hd_ucell() + hd_array()
     if S['snake']: L = snake(L, S)
+    if S['hold']: return hold(L, S)
     return match_binary(L, S) if S['bmatch'] else L
 
 
@@ -269,6 +273,38 @@ def snake(L, S):
 def hd_filt():
     """majority of x now, one and two delay steps ago: removes pulses shorter than one step and delays both edges equally (one step)"""
     return ['.subckt hd_filt avdd avss x q'] + taps('x', 2) + [hvl('A', 'and2_1', ['x', 'x_t1'], 'y'), hvl('O', 'or2_1', ['x', 'x_t1'], 'z'), hvl('M', 'a21o_1', ['z', 'x_t2', 'y'], 'q'), '.ends hd_filt']
+
+
+def chain(n, k, tag):
+    """k buffers in a row on net n: nets n_1 .. n_k"""
+    return [hvl('%s%d' % (tag, i), 'buf_1', [n if i == 1 else '%s_%d' % (n, i - 1)], '%s_%d' % (n, i)) for i in range(1, k + 1)]
+
+
+def hold(L, S):
+    """Self-timed latches. hd_edge delays a bit and gives a pulse at each edge. hd_strobe joins the 12 pulses and stretches them: g is low from the first
+    edge until the decoders are quiet. hd_lat keeps a line while g is low. All 20 lines (7 rows, 7 columns, 6 binary) change together when g rises."""
+    n = S['h_n']; t1, t2, t3 = S['h_taps']; e = ['e%d' % i for i in range(12)]
+    out = ['.subckt hd_edge avdd avss b q e'] + chain('b', n - 1, 'D') + [hvl('DQ', 'buf_1', ['b_%d' % (n - 1)], 'q'), hvl('X', 'xor2_1', ['b', 'q'], 'e'), '.ends hd_edge',
+           '.subckt hd_strobe avdd avss ' + ' '.join(e) + ' g']
+    out += [hvl('N%d' % k, 'nor3_1', e[3 * k:3 * k + 3], 'n%d' % k) for k in range(4)] + [hvl('A0', 'nand2_1', ['n0', 'n1'], 'a0'), hvl('A1', 'nand2_1', ['n2', 'n3'], 'a1'), hvl('O', 'or2_1', ['a0', 'a1'], 'p')]
+    out += chain('p', t3, 'S') + [hvl('T', 'or3_1', ['p_%d' % t1, 'p_%d' % t2, 'p_%d' % t3], 'st'), hvl('G', 'nor3_1', ['a0', 'a1', 'st'], 'g0'), hvl('B1', 'buf_2', ['g0'], 'g1'), hvl('B2', 'buf_8', ['g1'], 'g'), '.ends hd_strobe']
+    out += ['.subckt hd_lat avdd avss d g q', hvl('L', 'dlxtp_1', ['d', 'g'], 'x'), hvl('B', 'buf_4', ['x'], 'q'), '.ends hd_lat',
+            '.subckt hd_latc avdd avss d g q qb', hvl('L', 'dlxtp_1', ['d', 'g'], 'x'), hvl('B', 'buf_4', ['x'], 'q'), hvl('I', 'inv_4', ['x'], 'qb'), '.ends hd_latc',
+            '.subckt hd_bdrv avdd avss b g sw swb', hvl('D1', 'buf_1', ['b'], 'b1'), hvl('D2', 'buf_1', ['b1'], 'b2'), 'XL avdd avss b2 g y hd_lat', hvl('G', 'a21oi_1', ['y', 'avdd', 'avss'], 'sw'), hvl('I', 'inv_1', ['sw'], 'swb'), '.ends hd_bdrv']
+    rw = lambda l: re.sub(r'\bb(\d+)\b', r'q\1', l); inarr = False
+    for l in L:
+        w = l.split()
+        if l.startswith('.subckt hd_array'):
+            inarr = True; out += [l] + ['XE%d avdd avss b%d q%d e%d hd_edge' % (i, i, i, i) for i in range(12)] + ['XS avdd avss ' + ' '.join(e) + ' g hd_strobe']; continue
+        if l.startswith('.ends'): inarr = False
+        if not inarr: out.append(l); continue
+        if w[0] == 'XR': out.append(rw(re.sub(r'\br(\d)\b', r'dr\1', l))); out += ['XLR%d avdd avss dr%d g r%d hd_lat' % (j, j, j) for j in range(1, 8)]
+        elif w[0] == 'XK': out.append(re.sub(r'\bc(\d)\b', r'dc\1', l)); out += ['XLC%d avdd avss dc%d g c%d cb%d hd_latc' % (j, j, j, j) for j in range(1, 8)]
+        elif w[0].startswith('XIC'): pass
+        elif w[0][:2] == 'XX': out.append(rw(l))
+        elif w[0][:2] == 'XB' and w[-2] == 'cs_cell': b = w[0][2:]; out += ['XD%s avdd avss q%s g s%s s%sb hd_bdrv' % (b, b, b, b), l.replace(' b%sb b%s ' % (b, b), ' s%s s%sb ' % (b, b))]; assert ' s%s ' % b in out[-1]
+        else: out.append(l)
+    return out
 
 
 def match_binary(L, S):

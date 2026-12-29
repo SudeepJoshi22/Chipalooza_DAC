@@ -42,45 +42,13 @@ XI1 x avss avss avdd avdd qb sky130_fd_sc_hvl__inv_2
 XI2 qb avss avss avdd avdd q sky130_fd_sc_hvl__inv_2
 .ends hd_ls
 .subckt hd_dec3 avdd avss a b c t1 t2 t3 t4 t5 t6 t7
-XDa1_0 a avss avss avdd avdd a_t1_0 sky130_fd_sc_hvl__buf_1
-XDa1_1 a_t1_0 avss avss avdd avdd a_t1_1 sky130_fd_sc_hvl__buf_1
-XDa1_2 a_t1_1 avss avss avdd avdd a_t1 sky130_fd_sc_hvl__buf_1
-XDa2_0 a_t1 avss avss avdd avdd a_t2_0 sky130_fd_sc_hvl__buf_1
-XDa2_1 a_t2_0 avss avss avdd avdd a_t2_1 sky130_fd_sc_hvl__buf_1
-XDa2_2 a_t2_1 avss avss avdd avdd a_t2 sky130_fd_sc_hvl__buf_1
-XDa3_0 a_t2 avss avss avdd avdd a_t3_0 sky130_fd_sc_hvl__buf_1
-XDa3_1 a_t3_0 avss avss avdd avdd a_t3_1 sky130_fd_sc_hvl__buf_1
-XDa3_2 a_t3_1 avss avss avdd avdd a_t3 sky130_fd_sc_hvl__buf_1
-XDa4_0 a_t3 avss avss avdd avdd a_t4_0 sky130_fd_sc_hvl__buf_1
-XDa4_1 a_t4_0 avss avss avdd avdd a_t4_1 sky130_fd_sc_hvl__buf_1
-XDa4_2 a_t4_1 avss avss avdd avdd a_t4 sky130_fd_sc_hvl__buf_1
-XDb1_0 b avss avss avdd avdd b_t1_0 sky130_fd_sc_hvl__buf_1
-XDb1_1 b_t1_0 avss avss avdd avdd b_t1_1 sky130_fd_sc_hvl__buf_1
-XDb1_2 b_t1_1 avss avss avdd avdd b_t1 sky130_fd_sc_hvl__buf_1
-XDb2_0 b_t1 avss avss avdd avdd b_t2_0 sky130_fd_sc_hvl__buf_1
-XDb2_1 b_t2_0 avss avss avdd avdd b_t2_1 sky130_fd_sc_hvl__buf_1
-XDb2_2 b_t2_1 avss avss avdd avdd b_t2 sky130_fd_sc_hvl__buf_1
-XDb3_0 b_t2 avss avss avdd avdd b_t3_0 sky130_fd_sc_hvl__buf_1
-XDb3_1 b_t3_0 avss avss avdd avdd b_t3_1 sky130_fd_sc_hvl__buf_1
-XDb3_2 b_t3_1 avss avss avdd avdd b_t3 sky130_fd_sc_hvl__buf_1
-XDc1_0 c avss avss avdd avdd c_t1_0 sky130_fd_sc_hvl__buf_1
-XDc1_1 c_t1_0 avss avss avdd avdd c_t1_1 sky130_fd_sc_hvl__buf_1
-XDc1_2 c_t1_1 avss avss avdd avdd c_t1 sky130_fd_sc_hvl__buf_1
-XDc2_0 c_t1 avss avss avdd avdd c_t2_0 sky130_fd_sc_hvl__buf_1
-XDc2_1 c_t2_0 avss avss avdd avdd c_t2_1 sky130_fd_sc_hvl__buf_1
-XDc2_2 c_t2_1 avss avss avdd avdd c_t2 sky130_fd_sc_hvl__buf_1
-XDcx c_t2 avss avss avdd avdd c_m sky130_fd_sc_hvl__buf_1
-XSa_o a a_t4 avss avss avdd avdd a_or sky130_fd_sc_hvl__or2_1
-XSa_a a a_t4 avss avss avdd avdd a_and sky130_fd_sc_hvl__and2_1
-XSb_o b_t1 b_t3 avss avss avdd avdd b_or sky130_fd_sc_hvl__or2_1
-XSb_a b_t1 b_t3 avss avss avdd avdd b_and sky130_fd_sc_hvl__and2_1
-XG1 a_or b_or c_m avss avss avdd avdd x1 sky130_fd_sc_hvl__or3_1
-XG2 a_or b_or avss avss avdd avdd x2 sky130_fd_sc_hvl__or2_1
-XG3 b_and c_m a_or avss avss avdd avdd x3 sky130_fd_sc_hvl__a21o_1
-XG4 a_t2 avss avss avdd avdd x4 sky130_fd_sc_hvl__buf_1
-XG5 b_or c_m a_and avss avss avdd avdd x5 sky130_fd_sc_hvl__o21a_1
-XG6 a_and b_and avss avss avdd avdd x6 sky130_fd_sc_hvl__and2_1
-XG7 a_and b_and c_m avss avss avdd avdd x7 sky130_fd_sc_hvl__and3_1
+XG1 a b c avss avss avdd avdd x1 sky130_fd_sc_hvl__or3_1
+XG2 a b avss avss avdd avdd x2 sky130_fd_sc_hvl__or2_1
+XG3 b c a avss avss avdd avdd x3 sky130_fd_sc_hvl__a21o_1
+XG4 a avss avss avdd avdd x4 sky130_fd_sc_hvl__buf_1
+XG5 b c a avss avss avdd avdd x5 sky130_fd_sc_hvl__o21a_1
+XG6 a b avss avss avdd avdd x6 sky130_fd_sc_hvl__and2_1
+XG7 a b c avss avss avdd avdd x7 sky130_fd_sc_hvl__and3_1
 XB1 x1 avss avss avdd avdd t1 sky130_fd_sc_hvl__buf_4
 XB2 x2 avss avss avdd avdd t2 sky130_fd_sc_hvl__buf_4
 XB3 x3 avss avss avdd avdd t3 sky130_fd_sc_hvl__buf_4
@@ -89,50 +57,110 @@ XB5 x5 avss avss avdd avdd t5 sky130_fd_sc_hvl__buf_4
 XB6 x6 avss avss avdd avdd t6 sky130_fd_sc_hvl__buf_4
 XB7 x7 avss avss avdd avdd t7 sky130_fd_sc_hvl__buf_4
 .ends hd_dec3
-.subckt hd_bdrv avdd avss b sw swb
-XDb1_0 b avss avss avdd avdd b_t1_0 sky130_fd_sc_hvl__buf_1
-XDb1_1 b_t1_0 avss avss avdd avdd b_t1_1 sky130_fd_sc_hvl__buf_1
-XDb1_2 b_t1_1 avss avss avdd avdd b_t1 sky130_fd_sc_hvl__buf_1
-XDb2_0 b_t1 avss avss avdd avdd b_t2_0 sky130_fd_sc_hvl__buf_1
-XDb2_1 b_t2_0 avss avss avdd avdd b_t2_1 sky130_fd_sc_hvl__buf_1
-XDb2_2 b_t2_1 avss avss avdd avdd b_t2 sky130_fd_sc_hvl__buf_1
-XB1 b_t2 avss avss avdd avdd x sky130_fd_sc_hvl__buf_1
-XB2 x avss avss avdd avdd y sky130_fd_sc_hvl__buf_4
+.subckt hd_edge avdd avss b q e
+XD1 b avss avss avdd avdd b_1 sky130_fd_sc_hvl__buf_1
+XD2 b_1 avss avss avdd avdd b_2 sky130_fd_sc_hvl__buf_1
+XD3 b_2 avss avss avdd avdd b_3 sky130_fd_sc_hvl__buf_1
+XD4 b_3 avss avss avdd avdd b_4 sky130_fd_sc_hvl__buf_1
+XD5 b_4 avss avss avdd avdd b_5 sky130_fd_sc_hvl__buf_1
+XD6 b_5 avss avss avdd avdd b_6 sky130_fd_sc_hvl__buf_1
+XD7 b_6 avss avss avdd avdd b_7 sky130_fd_sc_hvl__buf_1
+XD8 b_7 avss avss avdd avdd b_8 sky130_fd_sc_hvl__buf_1
+XD9 b_8 avss avss avdd avdd b_9 sky130_fd_sc_hvl__buf_1
+XD10 b_9 avss avss avdd avdd b_10 sky130_fd_sc_hvl__buf_1
+XD11 b_10 avss avss avdd avdd b_11 sky130_fd_sc_hvl__buf_1
+XDQ b_11 avss avss avdd avdd q sky130_fd_sc_hvl__buf_1
+XX b q avss avss avdd avdd e sky130_fd_sc_hvl__xor2_1
+.ends hd_edge
+.subckt hd_strobe avdd avss e0 e1 e2 e3 e4 e5 e6 e7 e8 e9 e10 e11 g
+XN0 e0 e1 e2 avss avss avdd avdd n0 sky130_fd_sc_hvl__nor3_1
+XN1 e3 e4 e5 avss avss avdd avdd n1 sky130_fd_sc_hvl__nor3_1
+XN2 e6 e7 e8 avss avss avdd avdd n2 sky130_fd_sc_hvl__nor3_1
+XN3 e9 e10 e11 avss avss avdd avdd n3 sky130_fd_sc_hvl__nor3_1
+XA0 n0 n1 avss avss avdd avdd a0 sky130_fd_sc_hvl__nand2_1
+XA1 n2 n3 avss avss avdd avdd a1 sky130_fd_sc_hvl__nand2_1
+XO a0 a1 avss avss avdd avdd p sky130_fd_sc_hvl__or2_1
+XS1 p avss avss avdd avdd p_1 sky130_fd_sc_hvl__buf_1
+XS2 p_1 avss avss avdd avdd p_2 sky130_fd_sc_hvl__buf_1
+XS3 p_2 avss avss avdd avdd p_3 sky130_fd_sc_hvl__buf_1
+XS4 p_3 avss avss avdd avdd p_4 sky130_fd_sc_hvl__buf_1
+XS5 p_4 avss avss avdd avdd p_5 sky130_fd_sc_hvl__buf_1
+XS6 p_5 avss avss avdd avdd p_6 sky130_fd_sc_hvl__buf_1
+XS7 p_6 avss avss avdd avdd p_7 sky130_fd_sc_hvl__buf_1
+XS8 p_7 avss avss avdd avdd p_8 sky130_fd_sc_hvl__buf_1
+XS9 p_8 avss avss avdd avdd p_9 sky130_fd_sc_hvl__buf_1
+XS10 p_9 avss avss avdd avdd p_10 sky130_fd_sc_hvl__buf_1
+XS11 p_10 avss avss avdd avdd p_11 sky130_fd_sc_hvl__buf_1
+XS12 p_11 avss avss avdd avdd p_12 sky130_fd_sc_hvl__buf_1
+XS13 p_12 avss avss avdd avdd p_13 sky130_fd_sc_hvl__buf_1
+XS14 p_13 avss avss avdd avdd p_14 sky130_fd_sc_hvl__buf_1
+XS15 p_14 avss avss avdd avdd p_15 sky130_fd_sc_hvl__buf_1
+XS16 p_15 avss avss avdd avdd p_16 sky130_fd_sc_hvl__buf_1
+XS17 p_16 avss avss avdd avdd p_17 sky130_fd_sc_hvl__buf_1
+XS18 p_17 avss avss avdd avdd p_18 sky130_fd_sc_hvl__buf_1
+XS19 p_18 avss avss avdd avdd p_19 sky130_fd_sc_hvl__buf_1
+XS20 p_19 avss avss avdd avdd p_20 sky130_fd_sc_hvl__buf_1
+XS21 p_20 avss avss avdd avdd p_21 sky130_fd_sc_hvl__buf_1
+XS22 p_21 avss avss avdd avdd p_22 sky130_fd_sc_hvl__buf_1
+XT p_4 p_13 p_22 avss avss avdd avdd st sky130_fd_sc_hvl__or3_1
+XG a0 a1 st avss avss avdd avdd g0 sky130_fd_sc_hvl__nor3_1
+XB1 g0 avss avss avdd avdd g1 sky130_fd_sc_hvl__buf_2
+XB2 g1 avss avss avdd avdd g sky130_fd_sc_hvl__buf_8
+.ends hd_strobe
+.subckt hd_lat avdd avss d g q
+XL d g avss avss avdd avdd x sky130_fd_sc_hvl__dlxtp_1
+XB x avss avss avdd avdd q sky130_fd_sc_hvl__buf_4
+.ends hd_lat
+.subckt hd_latc avdd avss d g q qb
+XL d g avss avss avdd avdd x sky130_fd_sc_hvl__dlxtp_1
+XB x avss avss avdd avdd q sky130_fd_sc_hvl__buf_4
+XI x avss avss avdd avdd qb sky130_fd_sc_hvl__inv_4
+.ends hd_latc
+.subckt hd_bdrv avdd avss b g sw swb
+XD1 b avss avss avdd avdd b1 sky130_fd_sc_hvl__buf_1
+XD2 b1 avss avss avdd avdd b2 sky130_fd_sc_hvl__buf_1
+XL avdd avss b2 g y hd_lat
 XG y avdd avss avss avss avdd avdd sw sky130_fd_sc_hvl__a21oi_1
 XI sw avss avss avdd avdd swb sky130_fd_sc_hvl__inv_1
 .ends hd_bdrv
-.subckt hd_filt avdd avss x q
-XDx1_0 x avss avss avdd avdd x_t1_0 sky130_fd_sc_hvl__buf_1
-XDx1_1 x_t1_0 avss avss avdd avdd x_t1_1 sky130_fd_sc_hvl__buf_1
-XDx1_2 x_t1_1 avss avss avdd avdd x_t1 sky130_fd_sc_hvl__buf_1
-XDx2_0 x_t1 avss avss avdd avdd x_t2_0 sky130_fd_sc_hvl__buf_1
-XDx2_1 x_t2_0 avss avss avdd avdd x_t2_1 sky130_fd_sc_hvl__buf_1
-XDx2_2 x_t2_1 avss avss avdd avdd x_t2 sky130_fd_sc_hvl__buf_1
-XA x x_t1 avss avss avdd avdd y sky130_fd_sc_hvl__and2_1
-XO x x_t1 avss avss avdd avdd z sky130_fd_sc_hvl__or2_1
-XM z x_t2 y avss avss avdd avdd q sky130_fd_sc_hvl__a21o_1
-.ends hd_filt
 .subckt hd_ucell avdd avss vbp vcp r0 c r1 core
 XG r0 c r1 avss avss avdd avdd swn sky130_fd_sc_hvl__a21oi_1
 XI swn avss avss avdd avdd swp sky130_fd_sc_hvl__inv_1
 XC avdd vbp vcp swn swp core avss cs_cell nu=4
 .ends hd_ucell
 .subckt hd_array avdd avss vbp vcp b11 b11b b10 b10b b9 b9b b8 b8b b7 b7b b6 b6b b5 b5b b4 b4b b3 b3b b2 b2b b1 b1b b0 b0b core
-XR avdd avss b11 b10 b9 r1 r2 r3 r4 r5 r6 r7 hd_dec3
-XX0 b8 b9 avss avss avdd avdd x0 sky130_fd_sc_hvl__xor2_1
-XX1 b7 b9 avss avss avdd avdd x1 sky130_fd_sc_hvl__xor2_1
-XX2 b6 b9 avss avss avdd avdd x2 sky130_fd_sc_hvl__xor2_1
-XF0 avdd avss x0 k0 hd_filt
-XF1 avdd avss x1 k1 hd_filt
-XF2 avdd avss x2 k2 hd_filt
-XK avdd avss k0 k1 k2 c1 c2 c3 c4 c5 c6 c7 hd_dec3
-XIC1 c1 avss avss avdd avdd cb1 sky130_fd_sc_hvl__inv_2
-XIC2 c2 avss avss avdd avdd cb2 sky130_fd_sc_hvl__inv_2
-XIC3 c3 avss avss avdd avdd cb3 sky130_fd_sc_hvl__inv_2
-XIC4 c4 avss avss avdd avdd cb4 sky130_fd_sc_hvl__inv_2
-XIC5 c5 avss avss avdd avdd cb5 sky130_fd_sc_hvl__inv_2
-XIC6 c6 avss avss avdd avdd cb6 sky130_fd_sc_hvl__inv_2
-XIC7 c7 avss avss avdd avdd cb7 sky130_fd_sc_hvl__inv_2
+XE0 avdd avss b0 q0 e0 hd_edge
+XE1 avdd avss b1 q1 e1 hd_edge
+XE2 avdd avss b2 q2 e2 hd_edge
+XE3 avdd avss b3 q3 e3 hd_edge
+XE4 avdd avss b4 q4 e4 hd_edge
+XE5 avdd avss b5 q5 e5 hd_edge
+XE6 avdd avss b6 q6 e6 hd_edge
+XE7 avdd avss b7 q7 e7 hd_edge
+XE8 avdd avss b8 q8 e8 hd_edge
+XE9 avdd avss b9 q9 e9 hd_edge
+XE10 avdd avss b10 q10 e10 hd_edge
+XE11 avdd avss b11 q11 e11 hd_edge
+XS avdd avss e0 e1 e2 e3 e4 e5 e6 e7 e8 e9 e10 e11 g hd_strobe
+XR avdd avss q11 q10 q9 dr1 dr2 dr3 dr4 dr5 dr6 dr7 hd_dec3
+XLR1 avdd avss dr1 g r1 hd_lat
+XLR2 avdd avss dr2 g r2 hd_lat
+XLR3 avdd avss dr3 g r3 hd_lat
+XLR4 avdd avss dr4 g r4 hd_lat
+XLR5 avdd avss dr5 g r5 hd_lat
+XLR6 avdd avss dr6 g r6 hd_lat
+XLR7 avdd avss dr7 g r7 hd_lat
+XX0 q8 q9 avss avss avdd avdd k0 sky130_fd_sc_hvl__xor2_1
+XX1 q7 q9 avss avss avdd avdd k1 sky130_fd_sc_hvl__xor2_1
+XX2 q6 q9 avss avss avdd avdd k2 sky130_fd_sc_hvl__xor2_1
+XK avdd avss k0 k1 k2 dc1 dc2 dc3 dc4 dc5 dc6 dc7 hd_dec3
+XLC1 avdd avss dc1 g c1 cb1 hd_latc
+XLC2 avdd avss dc2 g c2 cb2 hd_latc
+XLC3 avdd avss dc3 g c3 cb3 hd_latc
+XLC4 avdd avss dc4 g c4 cb4 hd_latc
+XLC5 avdd avss dc5 g c5 cb5 hd_latc
+XLC6 avdd avss dc6 g c6 cb6 hd_latc
+XLC7 avdd avss dc7 g c7 cb7 hd_latc
 XU1 avdd avss vbp vcp avdd c1 r1 core hd_ucell
 XU2 avdd avss vbp vcp avdd c2 r1 core hd_ucell
 XU3 avdd avss vbp vcp avdd c3 r1 core hd_ucell
@@ -196,17 +224,17 @@ XU60 avdd avss vbp vcp r7 cb4 avss core hd_ucell
 XU61 avdd avss vbp vcp r7 cb3 avss core hd_ucell
 XU62 avdd avss vbp vcp r7 cb2 avss core hd_ucell
 XU63 avdd avss vbp vcp r7 cb1 avss core hd_ucell
-XD5 avdd avss b5 s5 s5b hd_bdrv
+XD5 avdd avss q5 g s5 s5b hd_bdrv
 XB5 avdd vbp vcp s5 s5b core avss cs_cell nu=2
-XD4 avdd avss b4 s4 s4b hd_bdrv
+XD4 avdd avss q4 g s4 s4b hd_bdrv
 XB4 avdd vbp vcp s4 s4b core avss cs_cell nu=1
-XD3 avdd avss b3 s3 s3b hd_bdrv
+XD3 avdd avss q3 g s3 s3b hd_bdrv
 XB3 avdd vbp vcp s3 s3b n1 avss cs_cell nu=1
-XD2 avdd avss b2 s2 s2b hd_bdrv
+XD2 avdd avss q2 g s2 s2b hd_bdrv
 XB2 avdd vbp vcp s2 s2b n2 avss cs_cell nu=1
-XD1 avdd avss b1 s1 s1b hd_bdrv
+XD1 avdd avss q1 g s1 s1b hd_bdrv
 XB1 avdd vbp vcp s1 s1b n3 avss cs_cell nu=1
-XD0 avdd avss b0 s0 s0b hd_bdrv
+XD0 avdd avss q0 g s0 s0b hd_bdrv
 XB0 avdd vbp vcp s0 s0b n4 avss cs_cell nu=1
 XLAD core n1 n2 n3 n4 avss r2r4
 .ends hd_array

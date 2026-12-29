@@ -1,0 +1,4 @@
+hybrid12_ref = v2 as of commit 648a6bb (hazard-free decoders); A6h = self-timed latches
+hybrid12_ref tt 27 C 3.3 V / 1.8 V: 126 steps, 24 with a blinking cell; error area median 80, worst 216 (1919->1920), 216 (895->896), 215 (2943->2944) LSB ns; wrong end codes 0
+    blinking at: 639->640 640->639 767->768 768->767 895->896 896->895 1663->1664 1664->1663 1791->1792 1792->1791 1919->1920 1920->1919 2687->2688 2688->2687 2815->2816 2816->2815 ...
+[] A6h tt 27 C 3.3 V / 1.8 V: 126 steps, 0 with a blinking cell; error area median 8, worst 24 (448->447), 24 (3456->3455), 24 (1472->1471) LSB ns; wrong end codes 0

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Draws hybrid12 v2 as xschem sheets. Sheets that did not change in structure are drawn by the v1 script with the v2 sizes;
-new here: ota_ab (first stage with class-AB level shift), amp2, and the hazard-free digital part: hd_dec3, hd_filt, hd_bdrv, hd_array.
+new here: ota_ab (first stage with class-AB level shift), amp2, and the self-timed digital part: hd_edge, hd_strobe, hd_lat, hd_latc, hd_bdrv, hd_array.
 Only the chosen 6+2+4 split can be drawn; the 7+1+4 candidate exists as a netlist (make_cand.py).
 Run:  scripts/dk.sh designs/hybrid_v2 'python3 gen_sch.py'      It overwrites the .sch/.sym files, also hand edits."""
 import importlib.util, os, sys
@@ -73,16 +73,17 @@ def amp2():
     s.pinlist(-360, 560, ['vbnc', 'vbpc', 'en', 'enb']); s.save((-500, -360, 1640, 1310))
 
 
-def delay(s, n, steps, y, x0=0, port=True):
-    """delay line: `steps` groups of G.ND buffers; the net after group k is n_t<k>. Returns the x of the end."""
-    x = x0; last = (x0 - 160, y)
-    if port: s.port(*last, n)
-    else: s.lab(last, n, left=True)
-    for k in range(1, steps + 1):
-        for i in range(G.ND):
-            g = s.gate('xD%s%d_%d' % (n, k, i), 'buf_1', x, y); s.wire(last, g['A']); last = g['X']; nm = '%s_t%d' % (n, k) if i == G.ND - 1 else '%s_t%d_%d' % (n, k, i)
-            e = (x + 110, y); s.wire(last, e); s.named(x + 70, y, nm); last = e; x += 170
-    return last
+def chain(s, n, k, tag, x, y, per=99, port=True, last=None):
+    """k buffers in a row: nets n_1 .. n_k (the last one can get another name)"""
+    p0 = (x - 100, y)
+    if port: s.port(*p0, n)
+    else: s.lab(p0, n, left=True)
+    for i in range(1, k + 1):
+        r, q = divmod(i - 1, per); X, Yy = x + 170 * q, y + 140 * r; g = s.gate('x%s%d' % (tag, i) if not (last and i == k) else 'xDQ', 'buf_1', X, Yy)
+        if q == 0 and r: e = (X - 100, Yy); s.lab(e, '%s_%d' % (n, i - 1), left=True); p0 = e
+        s.wire(p0, g['A']); o = g['X']; nm = last if last and i == k else '%s_%d' % (n, i); p0 = (X + 110, Yy); s.wire(o, p0)
+        if last and i == k: s.port(*p0, nm, 'o')
+        else: s.named(X + 60, Yy, nm)
 
 
 def logic(s, name, kind, x, y, ins, out, buf=None, port=True):
@@ -97,42 +98,58 @@ def logic(s, name, kind, x, y, ins, out, buf=None, port=True):
     return g
 
 
-def hd_dec3():
-    symbol('hd_dec3', 'avdd avss a b c ' + ' '.join('t%d' % j for j in range(1, 8)), dict({'t%d' % j: ('r', 40 * (j - 4), 'out') for j in range(1, 8)}, a=('l', -40, 'in'), b=('l', 0, 'in'),
-           c=('l', 40, 'in'), avdd=('t', 0, 'inout'), avss=('b', 0, 'inout')), 80, 150)
-    s = Sheet('hd_dec3', '3 bits to 7 lines: t<j> high when (a b c) >= j.  Make before break: no line drops out while the bits change')
-    s.text(-160, -90, 'delay lines: a leads and lags the most, c switches in the middle', 0.3)
-    delay(s, 'a', 4, 0); delay(s, 'b', 3, 140); e = delay(s, 'c', 2, 280); g = s.gate('xDcx', 'buf_1', e[0] + 60, 280); s.wire(e, g['A']); q = (e[0] + 170, 280); s.wire(g['X'], q); s.lab(q, 'c_m')
-    s.text(-160, 380, '_or: rises early, falls late      _and: rises late, falls early', 0.3)
-    for name, kind, x, y, i1, i2, o in (('xSa_o', 'or2_1', 0, 480, 'a', 'a_t4', 'a_or'), ('xSa_a', 'and2_1', 0, 600, 'a', 'a_t4', 'a_and'), ('xSb_o', 'or2_1', 0, 720, 'b_t1', 'b_t3', 'b_or'), ('xSb_a', 'and2_1', 0, 840, 'b_t1', 'b_t3', 'b_and')):
-        logic(s, name, kind, x, y, dict(A=i1, B=i2), o, port=False)
-    for j, (kind, ins) in enumerate((('or3_1', dict(A='a_or', B='b_or', C='c_m')), ('or2_1', dict(A='a_or', B='b_or')), ('a21o_1', dict(A1='b_and', A2='c_m', B1='a_or')), ('buf_1', dict(A='a_t2')),
-                                     ('o21a_1', dict(A1='b_or', A2='c_m', B1='a_and')), ('and2_1', dict(A='a_and', B='b_and')), ('and3_1', dict(A='a_and', B='b_and', C='c_m'))), 1):
-        logic(s, 'xG%d' % j, kind, 760, 360 + 140 * j, ins, 'x%d' % j, buf=('xB%d' % j, 'buf_4', 't%d' % j))
-    s.pinlist(-160, 1000, ['avdd', 'avss']); s.save((-320, -200, 2200, 1440))
+def hd_edge():
+    symbol('hd_edge', 'avdd avss b q e', dict(b=('l', 0, 'in'), q=('r', -15, 'out'), e=('r', 15, 'out'), avdd=('t', 0, 'inout'), avss=('b', 0, 'inout')), 60, 35)
+    s = Sheet('hd_edge', 'Delays one bit (b to q); e is a pulse at every edge of b'); chain(s, 'b', S['h_n'], 'D', 0, 0, per=6, last='q')
+    logic(s, 'xX', 'xor2_1', 0, 320, dict(A='b', B='q'), 'e'); s.pinlist(-100, 440, ['avdd', 'avss']); s.save((-260, -120, 1180, 560))
 
 
-def hd_filt():
-    symbol('hd_filt', 'avdd avss x q', dict(x=('l', 0, 'in'), q=('r', 0, 'out'), avdd=('t', 0, 'inout'), avss=('b', 0, 'inout')), 60, 40)
-    s = Sheet('hd_filt', 'Pulse filter: majority of x now, 1 and 2 steps ago'); delay(s, 'x', 2, 0)
-    logic(s, 'xA', 'and2_1', 0, 180, dict(A='x', B='x_t1'), 'y', port=False); logic(s, 'xO', 'or2_1', 0, 340, dict(A='x', B='x_t1'), 'z', port=False); logic(s, 'xM', 'a21o_1', 520, 260, dict(A1='z', A2='x_t2', B1='y'), 'q')
-    s.pinlist(-160, 480, ['avdd', 'avss']); s.save((-320, -120, 1180, 620))
+def hd_strobe():
+    es = ['e%d' % i for i in range(12)]; symbol('hd_strobe', 'avdd avss ' + ' '.join(es) + ' g', dict({e: ('l', 30 * i - 165, 'in') for i, e in enumerate(es)}, g=('r', 0, 'out'), avdd=('t', 0, 'inout'), avss=('b', 0, 'inout')), 80, 200)
+    s = Sheet('hd_strobe', 'Any edge makes g low at once; g goes high again when the decoders are quiet')
+    for k in range(4):
+        g = s.gate('xN%d' % k, 'nor3_1', 0, 160 * k)
+        for p, e in zip('ABC', es[3 * k:3 * k + 3]): q = (-150, g[p][1]); s.wire(q, g[p]); s.port(*q, e)
+        q = (130, 160 * k); s.wire(g['Y'], q); s.lab(q, 'n%d' % k)
+    logic(s, 'xA0', 'nand2_1', 420, 80, dict(A='n0', B='n1'), 'a0', port=False); logic(s, 'xA1', 'nand2_1', 420, 400, dict(A='n2', B='n3'), 'a1', port=False); logic(s, 'xO', 'or2_1', 780, 80, dict(A='a0', B='a1'), 'p', port=False)
+    s.text(-150, 680, 'pulse stretcher: the taps keep st high until the slowest path is quiet', 0.3); chain(s, 'p', S['h_taps'][2], 'S', 0, 760, per=8, port=False); t1, t2, t3 = S['h_taps']
+    logic(s, 'xT', 'or3_1', 780, 400, dict(A='p_%d' % t1, B='p_%d' % t2, C='p_%d' % t3), 'st', port=False)
+    g = logic(s, 'xG', 'nor3_1', 1140, 240, dict(A='a0', B='a1', C='st'), 'g0', port=False); logic(s, 'xB1', 'buf_2', 1500, 240, dict(A='g0'), 'g1', port=False); logic(s, 'xB2', 'buf_8', 1860, 240, dict(A='g1'), 'g')
+    s.pinlist(-150, 1220, ['avdd', 'avss']); s.save((-320, -120, 2160, 1340))
+
+
+def latch(s, x, y, d='d'):
+    l = s.gate('xL', 'dlxtp_1', x, y)
+    for p, n in (('D', d), ('GATE', 'g')): e = (x - 160, l[p][1]); s.wire(e, l[p]); s.port(*e, n)
+    return l
+
+
+def hd_lat():
+    symbol('hd_lat', 'avdd avss d g q', dict(d=('l', -10, 'in'), g=('l', 20, 'in'), q=('r', -10, 'out'), avdd=('t', 0, 'inout'), avss=('b', 0, 'inout')), 50, 35)
+    s = Sheet('hd_lat', 'Line latch: q follows d while g is high, holds while g is low'); l = latch(s, 0, 0); y = l['Q'][1]; b = s.gate('xB', 'buf_4', 300, y); s.wire(l['Q'], b['A']); s.named(180, y, 'x'); s.wire(b['X'], (460, y)); s.port(460, y, 'q', 'o')
+    s.pinlist(-160, 140, ['avdd', 'avss']); s.save((-300, -120, 900, 260))
+
+
+def hd_latc():
+    symbol('hd_latc', 'avdd avss d g q qb', dict(d=('l', -10, 'in'), g=('l', 20, 'in'), q=('r', -10, 'out'), qb=('r', 20, 'out'), avdd=('t', 0, 'inout'), avss=('b', 0, 'inout')), 50, 35)
+    s = Sheet('hd_latc', 'Column latch with both polarities (qb drives the backward rows)'); l = latch(s, 0, 0); y = l['Q'][1]; b = s.gate('xB', 'buf_4', 300, y); s.wire(l['Q'], b['A']); s.named(140, y, 'x'); s.wire(b['X'], (460, y)); s.port(460, y, 'q', 'o')
+    i = s.gate('xI', 'inv_4', 300, y + 140); s.wire((190, y), (190, y + 140), i['A']); s.wire(i['Y'], (460, y + 140)); s.port(460, y + 140, 'qb', 'o'); s.pinlist(-160, 180, ['avdd', 'avss']); s.save((-300, -120, 900, 320))
 
 
 def hd_bdrv():
-    symbol('hd_bdrv', 'avdd avss b sw swb', dict(b=('l', 0, 'in'), sw=('r', -30, 'out'), swb=('r', 30, 'out'), avdd=('t', 0, 'inout'), avss=('b', 0, 'inout')), 70, 50)
-    s = Sheet('hd_bdrv', 'Driver of a binary cell: same delay as the path decoder + unary cell'); e = delay(s, 'b', 2, 0)
-    a = s.gate('xB1', 'buf_1', e[0] + 60, 0); b = s.gate('xB2', 'buf_4', e[0] + 230, 0); s.wire(e, a['A']); s.wire(a['X'], b['A']); s.named(e[0] + 140, 0, 'x'); g = s.gate('xG', 'a21oi_1', e[0] + 460, 0); q = (e[0] + 340, g['A1'][1])
-    s.wire(b['X'], (e[0] + 320, 0), (e[0] + 320, q[1]), g['A1']); s.named(e[0] + 340, q[1], 'y'); s.lab(g['A2'], 'avdd', left=True); s.lab(g['B1'], 'avss', left=True)
-    i = s.gate('xI', 'inv_1', e[0] + 700, 100); x = e[0] + 600; s.wire(g['Y'], (x, 0), (x + 260, 0)); s.port(x + 260, 0, 'sw', 'o'); s.wire((x, 0), (x, 100), i['A']); s.wire(i['Y'], (x + 260, 100)); s.port(x + 260, 100, 'swb', 'o')
-    s.pinlist(-160, 140, ['avdd', 'avss']); s.save((-320, -120, x + 420, 260))
+    symbol('hd_bdrv', 'avdd avss b g sw swb', dict(b=('l', 0, 'in'), g=('l', 30, 'in'), sw=('r', -30, 'out'), swb=('r', 30, 'out'), avdd=('t', 0, 'inout'), avss=('b', 0, 'inout')), 70, 50)
+    s = Sheet('hd_bdrv', 'Driver of a binary cell: latch + the same gates as in a unary cell'); a = s.gate('xD1', 'buf_1', 0, 0); b = s.gate('xD2', 'buf_1', 200, 0); s.port(-120, 0, 'b'); s.wire((-120, 0), a['A']); s.wire(a['X'], b['A']); s.named(100, 0, 'b1')
+    l = s.put('hd_lat.sym', 440, 10, 'xL'); s.wire(b['X'], l['d']); s.named(300, 0, 'b2'); s.lab(l['avdd'], 'avdd'); s.lab(l['avss'], 'avss'); q = (l['g'][0] - 40, l['g'][1]); s.wire(q, (q[0], 160), (-120, 160)); s.wire(q, l['g']); s.port(-120, 160, 'g')
+    g = s.gate('xG', 'a21oi_1', 760, 0); q = (620, g['A1'][1]); s.wire(l['q'], (600, 0), (600, q[1]), g['A1']); s.named(620, q[1], 'y'); s.lab(g['A2'], 'avdd', left=True); s.lab(g['B1'], 'avss', left=True)
+    i = s.gate('xI', 'inv_1', 1000, 100); x = 900; s.wire(g['Y'], (x, 0), (x + 260, 0)); s.port(x + 260, 0, 'sw', 'o'); s.wire((x, 0), (x, 100), i['A']); s.wire(i['Y'], (x + 260, 100)); s.port(x + 260, 100, 'swb', 'o')
+    s.pinlist(-120, 240, ['avdd', 'avss']); s.save((-280, -120, 1320, 360))
 
 
 def hd_array():
     bits = ['b%d%s' % (i, z) for i in range(11, -1, -1) for z in ('', 'b')]
     symbol('hd_array', 'avdd avss vbp vcp ' + ' '.join(bits) + ' core', dict({b: ('l', -880 + 160 * (k // 2) + (-20, 20)[k % 2], 'in') for k, b in enumerate(bits)}, avdd=('t', -80, 'inout'), vbp=('t', 0, 'in'),
            vcp=('t', 80, 'in'), avss=('b', 0, 'inout'), core=('r', 0, 'out')), 150, 960)
-    s = Sheet('hd_array', 'Current-cell array: 63 unary cells in snake order (d11..d6), binary cells (d5..d0), 4-bit R-2R ladder'); X = lambda j: 320 * j; Y = lambda i: 360 * i
+    s = Sheet('hd_array', 'Current-cell array: 63 unary cells in snake order, binary cells, ladder; all lines latched by g'); X = lambda j: 320 * j; Y = lambda i: 360 * i
     for i in range(8):
         J = 8 if i < 7 else 7; y = Y(i)
         for r, dy, dx, up in (('avdd', -140, -35, -80), ('vbp', -125, 0, -80), ('vcp', -110, 35, -80), ('avss', 120, 0, 80)):
@@ -144,34 +161,37 @@ def hd_array():
     R = s.put('hd_dec3.sym', -760, Y(4) - 180, 'xR'); xend = X(8) - 105
     for k, net in ((0, 'avdd'), (8, 'avss')): s.wire((140, Y(k) - 180), (xend if k == 0 else X(7) - 105, Y(k) - 180)); s.lab((140, Y(k) - 180), net, left=True)
     for j in range(1, 8):
-        a = R['t%d' % j]; ch = -600 + 50 * min(j, 8 - j); s.wire(a, (ch, a[1]), (ch, Y(j) - 180), (xend, Y(j) - 180)); s.named(-300, Y(j) - 180, 'r%d' % j)
+        a = R['t%d' % j]; ch = -600 + 50 * min(j, 8 - j); y = Y(j) - 180; l = s.put('hd_lat.sym', -160, y + 10, 'xLR%d' % j); s.wire(a, (ch, a[1]), (ch, y), l['d']); s.wire(l['q'], (xend, y)); s.named(-330, y, 'dr%d' % j); s.named(0, y, 'r%d' % j)
+        s.lab(l['avdd'], 'avdd'); s.lab(l['avss'], 'avss'); s.lab(l['g'], 'g', left=True)
     # column lines: c<j> for the even rows, inverted and in reverse order (cb) for the odd rows
     K = s.put('hd_dec3.sym', -760, -520, 'xK', flip=1, rot=2)
     for j in range(1, 8):
-        a = K['t%d' % j]; s.wire(a, (X(j) - 130, a[1]), (X(j) - 130, Y(6))); s.named(X(j) - 130, -300, 'c%d' % j)
-        s.wire((X(j) - 148, -240), (X(j) - 148, Y(7) if j <= 7 else Y(5))); s.lab((X(j) - 148, -240), 'cb%d' % (8 - j), left=True)
-        v = s.gate('xIC%d' % j, 'inv_2', 320 * j, -760); s.lab(v['A'], 'c%d' % j, left=True); s.lab(v['Y'], 'cb%d' % j)
+        a = K['t%d' % j]; e = (a[0] + 60, a[1]); s.wire(a, e); s.lab(e, 'dc%d' % j); s.wire((X(j) - 130, -260), (X(j) - 130, Y(6))); s.lab((X(j) - 130, -260), 'c%d' % j)
+        s.wire((X(j) - 148, -240), (X(j) - 148, Y(7))); s.lab((X(j) - 148, -240), 'cb%d' % (8 - j), left=True)
+        l = s.put('hd_latc.sym', 320 * j, -520, 'xLC%d' % j); s.lab(l['d'], 'dc%d' % j, left=True); s.lab(l['g'], 'g', left=True); s.lab(l['q'], 'c%d' % j); s.lab(l['qb'], 'cb%d' % j); s.lab(l['avdd'], 'avdd'); s.lab(l['avss'], 'avss')
     s.wire((X(8) - 130, -260), (X(8) - 130, Y(6))); s.lab((X(8) - 130, -260), 'avss')
-    for p, n in zip('abc', ('b11', 'b10', 'b9')): s.wire((-980, R[p][1]), R[p]); s.port(-980, R[p][1], n)
+    for p, n in zip('abc', ('q11', 'q10', 'q9')): s.lab(R[p], n, left=True)
     for d in (R, K): s.lab(d['avdd'], 'avdd'); s.lab(d['avss'], 'avss')
     s.text(-1700, -1130, 'column code: XOR with the lowest row bit makes every second row count backwards', 0.35)
-    for k, (p, n) in enumerate(zip('abc', ('b8', 'b7', 'b6'))):
-        y = -1000 + 130 * k; g = s.gate('xX%d' % k, 'xor2_1', -1500, y); f = s.put('hd_filt.sym', -1280, y, 'xF%d' % k); s.wire(g['X'], f['x']); s.named(-1400, y, 'x%d' % k)
-        s.wire((-1700, g['A'][1]), g['A']); s.port(-1700, g['A'][1], n); s.lab(g['B'], 'b9', left=True); s.lab(f['avdd'], 'avdd'); s.lab(f['avss'], 'avss'); s.lab(f['q'], 'k%d' % k); s.lab(K[p], 'k%d' % k, left=True)
+    for k, n in enumerate(('q8', 'q7', 'q6')):
+        y = -1000 + 130 * k; g = s.gate('xX%d' % k, 'xor2_1', -1500, y); s.lab(g['A'], n, left=True); s.lab(g['B'], 'q9', left=True); s.lab(g['X'], 'k%d' % k); s.lab(K['abc'[k]], 'k%d' % k, left=True)
+    s.text(-2100, -160, 'every input bit: delay q and edge pulse e', 0.35); T = s.put('hd_strobe.sym', -1300, 700, 'xS'); s.lab(T['avdd'], 'avdd'); s.lab(T['avss'], 'avss'); s.lab(T['g'], 'g')
+    for i in range(12):
+        l = s.put('hd_edge.sym', -1900, 160 * i, 'xE%d' % i); e = (-2060, 160 * i); s.wire(e, l['b']); s.port(*e, 'b%d' % i); s.lab(l['q'], 'q%d' % i); s.lab(l['e'], 'e%d' % i); s.lab(l['avdd'], 'avdd'); s.lab(l['avss'], 'avss'); s.lab(T['e%d' % i], 'e%d' % i, left=True)
     yb = Y(7) + 260; xr = X(8) + 220
     for j in range(1, 9): s.wire((X(j) + 110, 0), (X(j) + 110, yb))
     s.wire((X(1) + 110, yb), (xr, yb), (xr, 20), (4800, 20)); s.port(4800, 20, 'core', 'o'); s.named(xr + 60, 20, 'core')
     xc = 3650; D = s.put('r2r4.sym', 4420, 1000, 'xLAD'); s.lab(D['avss'], 'avss'); xd = xc + 300; s.wire((xd, 20), (xd, D['n0'][1]), D['n0'])
     for k, (b, nu) in enumerate(((5, 2), (4, 1), (3, 1), (2, 1), (1, 1), (0, 1))):
-        c = s.put('cs_cell.sym', xc, 200 + 300 * k, 'xB%d' % b, 'nu=%d' % nu); d = s.put('hd_bdrv.sym', xc - 300, 200 + 300 * k, 'xD%d' % b); s.wire((xc - 520, d['b'][1]), d['b']); s.port(xc - 520, d['b'][1], 'b%d' % b); s.lab(d['avdd'], 'avdd'); s.lab(d['avss'], 'avss')
+        c = s.put('cs_cell.sym', xc, 200 + 300 * k, 'xB%d' % b, 'nu=%d' % nu); d = s.put('hd_bdrv.sym', xc - 300, 200 + 300 * k, 'xD%d' % b); s.lab(d['b'], 'q%d' % b, left=True); s.lab(d['g'], 'g', left=True); s.lab(d['avdd'], 'avdd'); s.lab(d['avss'], 'avss')
         for p, q, n in (('sw', 'sw', 's%d'), ('swb', 'swb', 's%db')): s.wire(d[q], c[p]); s.named(xc - 170, c[p][1], n % b)
         for p in ('avdd', 'vbp', 'vcp'): q = (c[p][0], c[p][1]); s.lab(q, p, left=p == 'avdd') if p != 'vbp' else (s.wire(q, (q[0], q[1] - 30)), s.lab((q[0], q[1] - 30), p))
         s.lab(c['dump'], 'avss')
         if b > 3: s.wire(c['out'], (xd, c['out'][1]))
         else: ch = xd + 60 * (4 - b); n = D['n%d' % (4 - b)]; s.wire(c['out'], (ch, c['out'][1]), (ch, n[1]), n)
     s.pinlist(-980, 1700, ['avdd', 'avss', 'vbp', 'vcp']); s.text(-980, 1880, 'not used inside:', 0.3); s.pinlist(-980, 1950, ['b%db' % i for i in range(11, -1, -1)])
-    s.save((-1900, -1220, 4960, yb + 100))
+    s.save((-2260, -1220, 4960, yb + 100))
 
 
 if __name__ == '__main__':
-    os.chdir(H); V.hd_ls(); V.cs_cell(); V.r2r4(); hd_dec3(); hd_filt(); hd_bdrv(); V.hd_ucell(); V.ota('ota_ref', 'r'); ota_ab(); V.hd_ref(); amp2(); V.hd_bias(); hd_array(); V.hybrid12(); print('done')
+    os.chdir(H); V.hd_ls(); V.cs_cell(); V.r2r4(); V.hd_dec3(); hd_edge(); hd_strobe(); hd_lat(); hd_latc(); hd_bdrv(); V.hd_ucell(); V.ota('ota_ref', 'r'); ota_ab(); V.hd_ref(); amp2(); V.hd_bias(); hd_array(); V.hybrid12(); print('done')
