@@ -51,7 +51,7 @@ brought it back. The amplifier's own INL in the worst corner is now below 0.3 LS
 Variants with 40 uA tail and 1.5 times the output current (+70 uA) were not faster: they overshoot by 80 to 100 LSB and need time to recover.
 
 ## 12. Split of the current cells
-Statistical model fed with the transistor-level mismatch (`scripts/split_model.txt`), checked against the 40-chip runs:
+Statistical model (not transistor level) fed with the transistor-level mismatch (`scripts/split_model.txt`), checked against the 40-chip runs:
 - **INL depends only on the total cell area**, not on the split. Half the area: 1.4 times the INL.
 - **DNL improves with every extra unary bit**: 3 sigma 0.88 (5+3), 0.62 (6+2), 0.44 (7+1), 0.29 (8+0) LSB at equal area.
 - 7+1 doubles the number of cells to place and wire (127 instead of 63).
@@ -60,3 +60,34 @@ Statistical model fed with the transistor-level mismatch (`scripts/split_model.t
 - An AC source left on the supply for the noise test spoiled the loop-gain test (plans 03b, 04). Repeated in plan 05.
 - A fixed test current drove the output into the supply in the high-resistance corners. Now it follows the DAC's own unit current (plan 18).
 - "Supply current when off" from a DC solution gave impossible values (-15 uA, +23 uA). In a real switch-off it is 0.008 uA in every corner (`scripts/powerdown.txt`).
+
+## 14. A faster amplifier shows the core's glitches
+v2's first version had a glitch of 4.3 LSB at 2047 to 2048 where v1 had 1.3 (limit 10). The amplifier did not cause it: v1's core has the same
+disturbance, its slow amplifier hid it. `tools/blink.py` records every cell switch in 20 ps steps and showed the cause: at a carry, one **row line drops
+for 0.4 ns**, and 15 cells (960 LSB) switch off and on again. The decoder is logically correct before and after, but not in between. This is
+called a hazard: two gates that should hand over a line do it at slightly different times.
+
+## 15. Four attempts at the glitch (complete DAC, 2047 to 2048 / 2048 to 2047, LSB)
+| Attempt | up / down | What we learned |
+|---|---|---|
+| Original decoder (A6) | 4.29 / 5.51 | |
+| + binary cells delayed to match the 63 cells (A6m) | 3.69 / not run | helps little: timing between groups was not the main cause |
+| + snake order (A6s) | 2.84 / 8.27 | better up, worse down: a hidden hazard only moved |
+| + hazard-free decoders (A6f) | **0.04 / 0.10** | the cause itself is gone |
+
+- **Snake order:** every second row counts backwards, so at a row change the columns stay put. Before, all 7 columns had to clear at the moment a row was added.
+- **Hazard-free decoder ("make before break"):** each input bit gets an early and a late copy. Lines that must stay on see the new reason to be on
+  before the old reason disappears.
+- The first safe version was clean at 2047 to 2048 but still blinked at 1535 to 1536 and 639 to 640. The XOR gates of the snake order make
+  their own short pulses. A small pulse filter behind each XOR and one more buffer in the lowest bit's path fixed that.
+- **Check every step, not only the famous one.** `scripts/hazard_check.py` tests all decoder steps with random gate delays (+-30 %) in
+  seconds: 14 of 30 steps blinked in the old 4-bit decoder and 6 of 14 in the 3-bit one, now 0.
+
+## 16. 7+1+4 or 6+2+4?
+7+1+4 has the better 3-sigma DNL (0.44 instead of 0.62 LSB in the model). It also needs 127 cells instead of 63 and 2 % more area. The other reason
+for it, a smaller glitch, disappeared with the hazard-free decoder. v2 therefore keeps 6+2+4: DNL already has margin, and the layout is due in
+February. The 7+1+4 netlist is kept (`cand/B7f`).
+
+## 17. Load
+v2 is stable with 5 to 100 pF (phase margin 44 degrees at 100 pF); at 200 pF it is 35 degrees and the output rings. With 10 kohm instead of
+100 kohm it still works but 6 top codes are squeezed.

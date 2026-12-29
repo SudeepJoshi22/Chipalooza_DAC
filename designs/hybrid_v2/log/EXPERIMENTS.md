@@ -1,6 +1,6 @@
 # All block-bench experiments
 
-Written by `log/make_table.py` from `log/experiments.jsonl` (139 runs). Newest last. Do not edit by hand.
+Written by `log/make_table.py` from `log/experiments.jsonl` (151 runs). Newest last. Do not edit by hand.
 
 Bench: real bias, servo, ladder and amplifier; the current-cell array is lumped (see `lab.py`). Typical corner, 27 C, 3.3 V, unless the name says otherwise.
 PM = phase margin in degrees at low / mid / high code. "invalid" = a mistake in the bench, explained in the raw log and in `LESSONS.md`; repeated in a later plan.
@@ -304,3 +304,22 @@ Base circuit and exact changes: `log/plans/20_tradeoffs.py`
 | n4 | n1 + n2 + n3 | 0.86 / 0.84 | 0 / 0 | 5.1, 69/65/76 | 77/97/87 | 26.2 / 39.2 | 408 |
 | s2 | s1 with smaller caps and input x2 | 1.00 / 0.81 | 84 / 0 | 8.0, 65/55/64 | 75/102/89 | 30.6 / 48.5 | 420 |
 | p1 | low-power: output current 1/2 | 0.79 / 0.91 | 0 / 18 | 4.2, 55/53/65 | 79/95/88 | 31.2 / 48.9 | 320 |
+
+## Plan 21_final_corners
+
+Base circuit and exact changes: `log/plans/21_final_corners.py`
+
+| Run | Question | settle up / down (us) | overshoot (LSB) | amp loop: MHz, PM low/mid/high | loop gain (dB) | servo PM | top codes squeezed | amp INL (LSB) | noise mid / high (uV) | Iavdd (uA) |
+|---|---|---|---|---|---|---|---|---|---|---|
+| v2 | final v2 sizes, all corners | 0.79 / 0.77 | 0 / 5 | 4.7, 67/63/71 | 77/98/88 | 66 | 0 | -0.01 / +0.00 | 31.2 / 48.9 | 348 |
+| v2 (ss, -40 C, 3 V) | final v2 sizes, all corners | 0.74 / 0.68 | 0 / 18 | 5.5, 62/61/69 | 84/102/92 | 63 | 0 | -0.00 / +0.00 | 27.4 / 43.1 | 325 |
+| v2 (ss, 110 C, 3 V) | final v2 sizes, all corners | 0.81 / 0.81 | 0 / 11 | 3.8, 68/61/73 | 67/90/75 | 71 | 0 | -0.02 / +0.01 | 35.2 / 54.5 | 319 |
+| v2 (ff, -40 C, 3.6 V) | final v2 sizes, all corners | 0.80 / 0.77 | 0 / 0 | 5.8, 68/64/72 | 82/101/93 | 60 | 0 | -0.00 / +0.00 | 28.2 / 44.6 | 375 |
+| v2 (ff, 110 C, 3.6 V) | final v2 sizes, all corners | 0.87 / 0.87 | 0 / 0 | 4.0, 72/64/73 | 61/84/73 | 67 | 0 | -0.04 / +0.01 | 36.0 / 56.1 | 363 |
+| v2 (sf, 110 C, 3 V) | final v2 sizes, all corners | 0.81 / 0.80 | 0 / 11 | 3.8, 68/61/72 | 62/79/62 | 68 | 0 | -0.04 / +0.07 | 35.4 / 54.8 | 318 |
+| v2 (fs, -40 C, 3 V) | final v2 sizes, all corners | 0.73 / 0.68 | 0 / 7 | 5.6, 66/63/71 | 81/101/91 | 63 | 0 | -0.01 / +0.00 | 27.6 / 43.5 | 332 |
+| v2 (ss_hh, -40 C, 3 V) | final v2 sizes, all corners | 0.96 / 0.85 | 0 / 0 | 5.3, 66/65/73 | 84/102/92 | 58 | 0 | -0.00 / +0.00 | 29.3 / 46.4 | 304 |
+| v2 (ss_hh, 110 C, 3 V) | final v2 sizes, all corners | 0.97 / 0.92 | 0 / 0 | 3.7, 73/65/76 | 67/90/75 | 67 | 0 | -0.02 / +0.01 | 37.5 / 58.5 | 300 |
+| v2 (ff_ll, -40 C, 3.6 V) | final v2 sizes, all corners | 0.82 / 0.69 | 1 / 26 | 5.9, 63/61/68 | 82/101/93 | 66 | 0 | -0.00 / +0.00 | 26.0 / 40.9 | 412 |
+| v2 (ff_hh, 110 C, 3.6 V) | final v2 sizes, all corners | 1.03 / 1.04 | 0 / 0 | 3.9, 76/68/76 | 61/84/73 | 65 | 0 | -0.04 / +0.01 | 38.4 / 60.2 | 339 |
+| v2 (ss_ll, 110 C, 3 V) | final v2 sizes, all corners | 0.66 / 0.78 | 0 / 37 | 4.0, 63/57/68 | 67/90/74 | 72 | 0 | -0.02 / +0.01 | 32.7 / 50.2 | 348 |

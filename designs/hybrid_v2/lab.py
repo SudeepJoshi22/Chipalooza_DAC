@@ -151,7 +151,7 @@ def batch(path):
     ns = {}; exec(open(path).read(), ns); ov = lambda d: dict(ns.get('BASE', {}), **d)
     conds = ns.get('CONDS', [('tt', 27, 3.3)])
     jobs = [(n, w, ov(d), dict(corner=k[0], temp=float(k[1]), avdd=float(k[2]))) for n, w, d in ns['EXPS'] for k in conds]
-    with ThreadPoolExecutor(3) as ex: list(ex.map(lambda q: experiment(q[0], q[2], ns.get('TESTS'), q[3], j=2, why=q[1]), jobs))
+    with ThreadPoolExecutor(int(os.environ.get("JOBS", 3))) as ex: list(ex.map(lambda q: experiment(q[0], q[2], ns.get('TESTS'), q[3], j=2, why=q[1]), jobs))
 
 
 if __name__ == '__main__':

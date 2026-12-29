@@ -11,7 +11,7 @@ D = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'); sys.path.ins
 from compare_ref import flat, load
 dev = flat(load(sys.argv[1]), 'hybrid12')
 CELL_W = dict(a21o_1=4.32, a21oi_1=3.36, and2_1=3.36, and3_1=3.84, buf_1=2.40, buf_4=4.80, inv_1=1.44, inv_2=2.40, lsbuflv2hv_1=21.12,
-              nand2_1=2.40, o21a_1=4.32, or2_1=3.36, or3_1=3.84)                    # um, hvl LEF; lsbuflv2hv_1 is two rows high
+              nand2_1=2.40, o21a_1=4.32, or2_1=3.36, or3_1=3.84, xor2_1=5.28)                    # um, hvl LEF; lsbuflv2hv_1 is two rows high
 ROW = 4.07
 
 
