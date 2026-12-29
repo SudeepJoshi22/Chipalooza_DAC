@@ -105,14 +105,12 @@ XI sw avss avss avdd avdd swb sky130_fd_sc_hvl__inv_1
 XDx1_0 x avss avss avdd avdd x_t1_0 sky130_fd_sc_hvl__buf_1
 XDx1_1 x_t1_0 avss avss avdd avdd x_t1_1 sky130_fd_sc_hvl__buf_1
 XDx1_2 x_t1_1 avss avss avdd avdd x_t1 sky130_fd_sc_hvl__buf_1
+XDx2_0 x_t1 avss avss avdd avdd x_t2_0 sky130_fd_sc_hvl__buf_1
+XDx2_1 x_t2_0 avss avss avdd avdd x_t2_1 sky130_fd_sc_hvl__buf_1
+XDx2_2 x_t2_1 avss avss avdd avdd x_t2 sky130_fd_sc_hvl__buf_1
 XA x x_t1 avss avss avdd avdd y sky130_fd_sc_hvl__and2_1
-XDy1_0 y avss avss avdd avdd y_t1_0 sky130_fd_sc_hvl__buf_1
-XDy1_1 y_t1_0 avss avss avdd avdd y_t1_1 sky130_fd_sc_hvl__buf_1
-XDy1_2 y_t1_1 avss avss avdd avdd y_t1 sky130_fd_sc_hvl__buf_1
-XDy2_0 y_t1 avss avss avdd avdd y_t2_0 sky130_fd_sc_hvl__buf_1
-XDy2_1 y_t2_0 avss avss avdd avdd y_t2_1 sky130_fd_sc_hvl__buf_1
-XDy2_2 y_t2_1 avss avss avdd avdd y_t2 sky130_fd_sc_hvl__buf_1
-XO y y_t2 avss avss avdd avdd q sky130_fd_sc_hvl__or2_1
+XO x x_t1 avss avss avdd avdd z sky130_fd_sc_hvl__or2_1
+XM z x_t2 y avss avss avdd avdd q sky130_fd_sc_hvl__a21o_1
 .ends hd_filt
 .subckt hd_dec4 avdd avss a b c d t1 t2 t3 t4 t5 t6 t7 t8 t9 t10 t11 t12 t13 t14 t15
 XD avdd avss b c d u1 u2 u3 u4 u5 u6 u7 hd_dec3

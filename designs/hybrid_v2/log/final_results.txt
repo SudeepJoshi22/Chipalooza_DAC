@@ -1,0 +1,126 @@
+Final checks of the drawn schematic hybrid12.sch (v2). Made by tools/summary.py from the logs of run_final.sh.
+
+## blink_carries
+hybrid12.yaml 639->640 tt 27 C: on-weight min 512 max 640 LSB, error area -143 LSB ns
+  cells: xu9.swn BLINK 3.62,4.17; xu10.swn step 4.17; s5 step 2.46; s4 step 2.46; s3 step 2.46; s2 step 2.46; s1 step 2.46; s0 step 2.46
+  lines: c6 step 3.91; c7 BLINK 3.37,3.91
+hybrid12.yaml 1151->1152 tt 27 C: on-weight min 1088 max 1152 LSB, error area -72 LSB ns
+  cells: xu18.swn step 3.60; s5 step 2.47; s4 step 2.45; s3 step 2.45; s2 step 2.45; s1 step 2.45; s0 step 2.45
+  lines: c2 step 3.45
+hybrid12.yaml 2304->2303 tt 27 C: on-weight min 2303 max 2367 LSB, error area +60 LSB ns
+  cells: xu36.swn step 3.75; s5 step 2.80; s4 step 2.80; s3 step 2.80; s2 step 2.80; s1 step 2.80; s0 step 2.80
+  lines: c4 step 3.57
+
+## blink_ff
+hybrid12.yaml 2047->2048 ff 110 C: on-weight min 1984 max 2048 LSB, error area -30 LSB ns
+  cells: xu32.swn step 2.79; s5 step 2.32; s4 step 2.30; s3 step 2.30; s2 step 2.30; s1 step 2.30; s0 step 2.30
+  lines: r4 step 2.69
+
+## blink_ss
+hybrid12.yaml 2047->2048 ss -40 C: on-weight min 1984 max 2048 LSB, error area -26 LSB ns
+  cells: xu32.swn step 3.12; s5 step 2.72; s4 step 2.72; s3 step 2.72; s2 step 2.72; s1 step 2.72; s0 step 2.72
+  lines: r4 step 3.00
+
+## glitch
+glitch       tt_27C_3.3V                1275.3s  t_settle_us=0.06911, settled_in_window=True, glitch_peak_LSB=0.0438
+
+## glitch_639
+hybrid12.yaml 639->640 tt 27 C: output peak 1.28 LSB, area -178 LSB ns, settled to 0.5 LSB in 109 ns; core peak 23.9 LSB, area -122 LSB ns
+hybrid12.yaml 640->639 tt 27 C: output peak 0.25 LSB, area +99 LSB ns, settled to 0.5 LSB in 86 ns; core peak 20.0 LSB, area +43 LSB ns
+hybrid12.yaml 1151->1152 tt 27 C: output peak 0.43 LSB, area -113 LSB ns, settled to 0.5 LSB in 92 ns; core peak 11.3 LSB, area -58 LSB ns
+
+## glitch_639_v1
+hybrid12.yaml 639->640 tt 27 C: output peak 0.10 LSB, area -229 LSB ns, settled to 0.5 LSB in 199 ns; core peak 22.3 LSB, area -60 LSB ns
+
+## glitch_carries
+hybrid12.yaml 1535->1536 tt 27 C: output peak 0.20 LSB, area -93 LSB ns, settled to 0.5 LSB in 82 ns; core peak 10.9 LSB, area -38 LSB ns
+hybrid12.yaml 1536->1535 tt 27 C: output peak 0.00 LSB, area +52 LSB ns, settled to 0.5 LSB in 47 ns; core peak 5.3 LSB, area -4 LSB ns
+hybrid12.yaml 3071->3072 tt 27 C: output peak 0.63 LSB, area -129 LSB ns, settled to 0.5 LSB in 95 ns; core peak 12.4 LSB, area -72 LSB ns
+
+## glitch_ff
+hybrid12.yaml 2047->2048 ff 110 C: output peak 0.07 LSB, area -89 LSB ns, settled to 0.5 LSB in 81 ns; core peak 12.2 LSB, area -26 LSB ns
+
+## glitch_skew1_v1
+hybrid12.yaml 2047->2048 tt 27 C skew 1 ns: output peak 12.96 LSB, area -3017 LSB ns, settled to 0.5 LSB in 519 ns; core peak 800.9 LSB, area -2835 LSB ns
+
+## glitch_skew1_v2
+hybrid12.yaml 2047->2048 tt 27 C skew 1 ns: output peak 14.35 LSB, area -1083 LSB ns, settled to 0.5 LSB in 131 ns; core peak 165.7 LSB, area -1017 LSB ns
+
+## glitch_skew_v2
+hybrid12.yaml 2047->2048 tt 27 C skew 0.25 ns: output peak 0.18 LSB, area -92 LSB ns, settled to 0.5 LSB in 80 ns; core peak 10.4 LSB, area -35 LSB ns
+
+## glitch_ss
+hybrid12.yaml 2047->2048 ss -40 C: output peak 0.03 LSB, area -65 LSB ns, settled to 0.5 LSB in 58 ns; core peak 11.4 LSB, area -14 LSB ns
+
+## glitch_wave_v1
+hybrid12.yaml 2047->2048 tt 27 C: output peak 1.26 LSB, area -497 LSB ns, settled to 0.5 LSB in 305 ns; core peak 270.5 LSB, area -322 LSB ns
+
+## glitch_wave_v2
+hybrid12.yaml 2047->2048 tt 27 C: output peak 0.04 LSB, area -76 LSB ns, settled to 0.5 LSB in 69 ns; core peak 11.8 LSB, area -19 LSB ns
+
+## idd
+idd          tt_27C_3.3V                  82.7s  enabled={'i_avdd_uA': 337.804107, 'i_dvdd_uA': 7.93262738e-05, 'i_vrefh_uA': 1.32103854e-05}, disabled={'i_avdd_uA': 0.00915766669, 'i_dvdd_uA': 7.932671789999999e-05, 'i_vrefh_uA': 6.44800223e-05}
+
+## noise
+noise        tt_27C_3.3V                 767.7s  noise_uVrms=31.24, noise_uVrms_ngspice=31.24
+
+## settle_ff_hh_down
+settle_down  ff_hh_110C_3.6V             332.1s  t_settle_us=1.055, settled_in_window=True, glitch_peak_LSB=0.9762
+
+## settle_ff_hh_up
+settle_up    ff_hh_110C_3.6V             394.6s  t_settle_us=1.031, settled_in_window=True, glitch_peak_LSB=1.197
+
+## settle_ss_hh_up
+settle_up    ss_hh_110C_3V               397.5s  t_settle_us=0.9819, settled_in_window=True, glitch_peak_LSB=1.063
+
+## settledirdown
+settle_down  tt_27C_3.3V                 437.1s  t_settle_us=0.7755, settled_in_window=True, glitch_peak_LSB=4.748
+
+## settledirup
+settle_up    tt_27C_3.3V                 427.9s  t_settle_us=0.7984, settled_in_window=True, glitch_peak_LSB=1.098
+
+## ss
+row                 mean     sigma   mean-3s .. mean+3s   limit
+dnl_min           -0.343     0.121     -0.705 .. 0.020     -1..  PASS
+dnl_max            0.288     0.123     -0.080 .. 0.657     ..1  PASS
+inl_buf_neg       -0.714     0.310     -1.644 .. 0.217     -4..  PASS
+inl_buf_pos        0.632     0.331     -0.360 .. 1.623     ..4  PASS
+inl_core_neg      -0.762     0.310     -1.692 .. 0.167     -3..  PASS
+inl_core_pos       0.612     0.310     -0.319 .. 1.542     ..3  PASS
+offset_mV         -0.225     1.892     -5.902 .. 5.451     -10..10  PASS
+gain_pct          -0.051     0.101     -0.353 .. 0.251     -1..1  PASS
+monotonic: 40 of 40 chips
+
+## tt
+row                 mean     sigma   mean-3s .. mean+3s   limit
+dnl_min           -0.288     0.102     -0.593 .. 0.018     -1..  PASS
+dnl_max            0.242     0.103     -0.068 .. 0.552     ..1  PASS
+inl_buf_neg       -0.600     0.260     -1.381 .. 0.181     -4..  PASS
+inl_buf_pos        0.531     0.278     -0.302 .. 1.364     ..4  PASS
+inl_core_neg      -0.641     0.260     -1.422 .. 0.140     -3..  PASS
+inl_core_pos       0.513     0.260     -0.268 .. 1.294     ..3  PASS
+offset_mV         -0.276     1.880     -5.917 .. 5.365     -10..10  PASS
+gain_pct          -0.053     0.092     -0.328 .. 0.223     -1..1  PASS
+monotonic: 40 of 40 chips
+
+## wake
+wake         tt_27C_3.3V                 578.3s  t_settle_us=8.827, settled_in_window=True
+
+## all codes, buffered output, tt 27 C 3.3 V, 16 of 16 pieces
+    0 
+  256 
+  512 
+  768 
+ 1024 
+ 1280 
+ 1536 
+ 1792 
+ 2048 
+ 2304 
+ 2560 
+ 2816 
+ 3072 
+ 3328 
+ 3584 
+ 3840 
+joined: 4096 codes, monotonic True, DNL -0.041 / -0.000, squeezed (DNL < -0.5) 0, INL end points 128..3967 -0.004 / +0.040

@@ -1,0 +1,33 @@
+255 gates, 63 cells, 200 random delay sets per step: 27 of 126 unary steps have a blinking cell
+  2->1 (code 128->127): 1 cells, in up to 1 of 200 sets
+  6->5 (code 384->383): 1 cells, in up to 1 of 200 sets
+  9->10 (code 639->640): 1 cells, in up to 1 of 200 sets
+  10->9 (code 640->639): 1 cells, in up to 2 of 200 sets
+  12->11 (code 768->767): 1 cells, in up to 5 of 200 sets
+  13->14 (code 895->896): 1 cells, in up to 2 of 200 sets
+  18->17 (code 1152->1151): 2 cells, in up to 1 of 200 sets
+  25->26 (code 1663->1664): 1 cells, in up to 1 of 200 sets
+  26->25 (code 1664->1663): 1 cells, in up to 1 of 200 sets
+  28->27 (code 1792->1791): 1 cells, in up to 2 of 200 sets
+  29->30 (code 1919->1920): 1 cells, in up to 2 of 200 sets
+  30->29 (code 1920->1919): 1 cells, in up to 1 of 200 sets
+  33->34 (code 2175->2176): 1 cells, in up to 1 of 200 sets
+  35->36 (code 2303->2304): 1 cells, in up to 4 of 200 sets
+  36->35 (code 2304->2303): 1 cells, in up to 1 of 200 sets
+  37->38 (code 2431->2432): 2 cells, in up to 1 of 200 sets
+  41->42 (code 2687->2688): 1 cells, in up to 1 of 200 sets
+  42->41 (code 2688->2687): 1 cells, in up to 1 of 200 sets
+  43->44 (code 2815->2816): 1 cells, in up to 1 of 200 sets
+  44->43 (code 2816->2815): 1 cells, in up to 3 of 200 sets
+  46->45 (code 2944->2943): 1 cells, in up to 1 of 200 sets
+  49->50 (code 3199->3200): 2 cells, in up to 2 of 200 sets
+  50->49 (code 3200->3199): 1 cells, in up to 3 of 200 sets
+  51->52 (code 3327->3328): 1 cells, in up to 2 of 200 sets
+  57->58 (code 3711->3712): 1 cells, in up to 1 of 200 sets
+  60->59 (code 3840->3839): 1 cells, in up to 1 of 200 sets
+  62->61 (code 3968->3967): 2 cells, in up to 1 of 200 sets
+
+first filter:
+261 gates, 63 cells, 40 random delay sets per step: 48 of 126 unary steps have a blinking cell
+v1:
+154 gates, 63 cells, 40 random delay sets per step: 62 of 126 unary steps have a blinking cell

@@ -79,9 +79,24 @@ called a hazard: two gates that should hand over a line do it at slightly differ
 - **Hazard-free decoder ("make before break"):** each input bit gets an early and a late copy. Lines that must stay on see the new reason to be on
   before the old reason disappears.
 - The first safe version was clean at 2047 to 2048 but still blinked at 1535 to 1536 and 639 to 640. The XOR gates of the snake order make
-  their own short pulses. A small pulse filter behind each XOR and one more buffer in the lowest bit's path fixed that.
-- **Check every step, not only the famous one.** `scripts/hazard_check.py` tests all decoder steps with random gate delays (+-30 %) in
-  seconds: 14 of 30 steps blinked in the old 4-bit decoder and 6 of 14 in the 3-bit one, now 0.
+  their own short pulses, so a pulse filter (`hd_filt`) went behind each XOR.
+- **My first filter had a flaw that my own check missed.** It delayed falling edges one step more than rising ones, which used up the decoder's
+  margin: 639 to 640 still showed 2.05 LSB. The quick check had tested the decoders alone, with ideal inputs. `scripts/path_check.py` now tests the
+  complete path from the input bits to all 63 cells, with random gate delays (+-30 %), over all 126 steps:
+
+| Design | Steps with a blinking cell, 40 delay sets | |
+|---|---|---|
+| v1 | 62 of 126 | up to 62 cells affected, at 2047 to 2048 |
+| v2, first filter | 48 of 126 | 1 cell, in up to 29 of 40 sets |
+| v2, majority filter (final) | 5 of 126 | 1 cell, in 1 of 40 sets |
+
+- The final filter takes the majority of three delayed copies, delays both edges equally and needs 2 gates less.
+- It is not perfect: with 200 sets per step, 27 steps show 1 or 2 blinking cells in at most 5 of the 200 sets. The layout must keep the delay lines short and similar.
+- **The simulator had the last word.** At 639 to 640 the final circuit still blinks for 0.5 ns (1.28 LSB, before 2.05). The logic check calls this
+  step almost clean because it gives rising and falling edges the same delay; real gates do not. Use it to find problems, not to prove there are none.
+- **Bit skew at the input is a separate problem.** 0.25 ns between rising and falling bits is harmless (0.18 LSB); 1 ns gives 14 LSB in v2 and 13 in
+  v1. No decoder can fix that, only a register or well-aligned inputs.
+- **Check every step, not only the famous one, and check the whole path, not only the block you changed.**
 
 ## 16. 7+1+4 or 6+2+4?
 7+1+4 has the better 3-sigma DNL (0.44 instead of 0.62 LSB in the model). It also needs 127 cells instead of 63 and 2 % more area. The other reason

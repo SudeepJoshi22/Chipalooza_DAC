@@ -114,9 +114,9 @@ def hd_dec3():
 
 def hd_filt():
     symbol('hd_filt', 'avdd avss x q', dict(x=('l', 0, 'in'), q=('r', 0, 'out'), avdd=('t', 0, 'inout'), avss=('b', 0, 'inout')), 60, 40)
-    s = Sheet('hd_filt', 'Pulse filter: removes pulses shorter than one delay step (3 buffers), high or low'); delay(s, 'x', 1, 0)
-    logic(s, 'xA', 'and2_1', 0, 180, dict(A='x', B='x_t1'), 'y', port=False); delay(s, 'y', 2, 360, port=False); logic(s, 'xO', 'or2_1', 0, 540, dict(A='y', B='y_t2'), 'q')
-    s.pinlist(-160, 680, ['avdd', 'avss']); s.save((-320, -120, 1180, 800))
+    s = Sheet('hd_filt', 'Pulse filter: majority of x now, 1 and 2 steps ago'); delay(s, 'x', 2, 0)
+    logic(s, 'xA', 'and2_1', 0, 180, dict(A='x', B='x_t1'), 'y', port=False); logic(s, 'xO', 'or2_1', 0, 340, dict(A='x', B='x_t1'), 'z', port=False); logic(s, 'xM', 'a21o_1', 520, 260, dict(A1='z', A2='x_t2', B1='y'), 'q')
+    s.pinlist(-160, 480, ['avdd', 'avss']); s.save((-320, -120, 1180, 620))
 
 
 def hd_bdrv():

@@ -17,5 +17,5 @@ if __name__ == '__main__':
         a.set(title=ti, xlabel='time after the code change (us)', ylabel='output (V)', xlim=(-.3, 4.5)); a.legend(frameon=False)
     for n, d, c in C:
         t, v, _ = np.loadtxt('%s/hybrid_v2/results/glitch_%s.txt' % (R, n)).T; m = (t > -50) & (t < 700); ax[2].plot(t[m], (v[m] - v[0]) / (3.3 / 4096), color=c, lw=2, label=n)
-    ax[2].set(title='Hardest single step, 2047 to 2048', xlabel='time after the code change (ns)', ylabel='change of the output (LSB)', xlim=(-50, 700)); ax[2].legend(frameon=False)
+    ax[2].set(title='Single step, 2047 to 2048', xlabel='time after the code change (ns)', ylabel='change of the output (LSB)', xlim=(-50, 700)); ax[2].legend(frameon=False)
     f.tight_layout(); f.savefig(R + '/hybrid_v2/img/v1_v2.png', dpi=130)

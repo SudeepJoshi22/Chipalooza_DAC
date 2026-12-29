@@ -267,8 +267,8 @@ def snake(L, S):
 
 
 def hd_filt():
-    """removes pulses shorter than one delay step, both polarities: y = x AND x(1 step), q = y OR y(2 steps)"""
-    return ['.subckt hd_filt avdd avss x q'] + taps('x', 1) + [hvl('A', 'and2_1', ['x', 'x_t1'], 'y')] + taps('y', 2) + [hvl('O', 'or2_1', ['y', 'y_t2'], 'q'), '.ends hd_filt']
+    """majority of x now, one and two delay steps ago: removes pulses shorter than one step and delays both edges equally (one step)"""
+    return ['.subckt hd_filt avdd avss x q'] + taps('x', 2) + [hvl('A', 'and2_1', ['x', 'x_t1'], 'y'), hvl('O', 'or2_1', ['x', 'x_t1'], 'z'), hvl('M', 'a21o_1', ['z', 'x_t2', 'y'], 'q'), '.ends hd_filt']
 
 
 def match_binary(L, S):
