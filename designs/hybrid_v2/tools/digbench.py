@@ -4,7 +4,7 @@ part is replaced by fixed voltages, so ALL 126 steps where a big cell switches r
 
   digbench.py [netlist] [corner temp avdd dvdd ...]      e.g. digbench.py hybrid12_ref.spice tt 27 3.3 1.8 ss -40 3.0 1.62
 
-Environment: JOBS (parallel ngspice, default 3; up to 1.5 GB each), MC=<seed> (random device mismatch), CW (extra wire capacitance on every net, fF), SKEW_NS (rising bits late).
+Environment: JOBS (parallel ngspice, default 2; up to 1.5 GB each), MC=<seed> (random device mismatch), CW (extra wire capacitance on every net, fF), SKEW_NS (rising bits late).
 For each step it reports the error area: integral of the switched-on weight outside the range between the two codes, in LSB ns."""
 import os, re, subprocess, sys, tempfile
 from concurrent.futures import ThreadPoolExecutor
@@ -58,7 +58,7 @@ def run(q):
     return r
 
 
-def sweep(path, corner, temp, avdd, dvdd, jobs=int(E('JOBS', 3))):
+def sweep(path, corner, temp, avdd, dvdd, jobs=int(E('JOBS', 2))):
     net, ls = cut(path); S = codes(); n = -(-len(S) // jobs); P = [S[i:i + n] for i in range(0, len(S), n)]
     with ThreadPoolExecutor(jobs) as ex: return [x for r in ex.map(run, [(net, ls, corner, temp, avdd, dvdd, p) for p in P]) for x in r]
 

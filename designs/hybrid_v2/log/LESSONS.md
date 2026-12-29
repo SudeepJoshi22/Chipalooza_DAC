@@ -106,3 +106,21 @@ February. The 7+1+4 netlist is kept (`cand/B7f`).
 ## 17. Load
 v2 is stable with 5 to 100 pF (phase margin 44 degrees at 100 pF); at 200 pF it is 35 degrees and the output rings. With 10 kohm instead of
 100 kohm it still works but 6 top codes are squeezed.
+
+## 18. The real cause of the blinking, and the latch that ended it
+Testing 8 steps had shown one bad one. A bench with only the digital path (`tools/digbench.py`) can run all 126 steps, and it reproduces the complete
+DAC (-144 against -143 LSB ns at 639 to 640). It showed **24 of 126 steps with a blinking cell** in the version with the hazard-free decoders.
+Following the edges through the gates gave the cause: the level shifters pass a rising edge 0.5 ns later than a falling one. In every second row the
+XOR inverts the bit, so the two errors add up to 0.76 ns, more than the decoder's margin.
+
+Instead of more margin, the final version uses self-timed latches (README):
+
+| All 126 steps, tt 27 C | Steps with a blinking cell | Error area, median / worst (LSB ns) |
+|---|---|---|
+| Hazard-free decoders | 24 | 80 / 216 |
+| Self-timed latches | **0** | 8 / 24 |
+| Self-timed latches, rising bits 1 ns late | **0** | 9 / 24 |
+
+- **Do not trust a sample of 8 when 126 can be tested.** Building the smaller bench took less time than arguing about the one bad step.
+- Fixing timing at one place (the last gate before the cells) beats making every path before it perfect.
+- The latches replaced the hazard-free decoders, the pulse filters and the matched delays of sections 15 and 16.

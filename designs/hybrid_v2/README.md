@@ -21,11 +21,11 @@ Complete DAC, transistor level, before layout, tt 27 C 3.3 V, 100 kohm || 30 pF,
 | Offset, 3 sigma, tt | +-10 mV | -7.7 / +8.2 mV | **-5.9 / +5.4 mV** | |
 | Gain error, 3 sigma, tt | +-1 % | -0.55 / +0.52 % | **-0.33 / +0.22 %** | |
 | Glitch 2047 to 2048 | 10 LSB | 1.26 LSB | **0.04 LSB** | |
-| Glitch, largest of the 8 steps checked | | 1.26 LSB (2 steps checked) | 1.28 LSB, at 639 to 640 | v1 has 0.10 LSB there |
+| Steps with a blinking cell (digital path, all 126 steps) | | not run | **0 of 126** | worst error 24 LSB ns |
 | Noise at code 2048 | 50 uV | 33.9 uV | 31.2 uV | |
 | Supply current, on / off | | 340 / 0.007 uA | 338 / 0.009 uA | |
 | Wake-up | 20 us | **5.3 us** | 8.8 us | worse |
-| Area estimate, expected | 0.12 mm2 in the older v2 proposal | 0.145 mm2 | 0.148 mm2 | estimate, no layout |
+| Area estimate, expected | 0.12 mm2 in the older v2 proposal | 0.145 mm2 | 0.151 mm2 | estimate, no layout |
 
 Mismatch rows: 40 simulated chips per condition; all 80 v2 chips are monotonic.
 
@@ -37,8 +37,7 @@ Mismatch rows: 40 simulated chips per condition; all 80 v2 chips are monotonic.
 | Amplifier input pair | | 80/2 x 3 | less offset |
 | Reference servo | 20/2 input pair | 80/2 input pair, half the current | less gain error, 20 uA saved, slower wake-up |
 | Column order | every row left to right | snake: every second row backwards | columns do not all switch when a new row starts |
-| Decoder (`hd_dec3`) | plain gates | make before break, pulse filter (`hd_filt`) | no row of cells blinks at a carry; one single cell still does at 639 to 640 |
-| Binary cells | driven directly | driver `hd_bdrv` with the delay of the big cells | all bits switch together |
+| Digital timing | none | self-timed latches (`hd_edge`, `hd_strobe`, `hd_lat`) | all cells switch together: no blinking cell at any of the 126 steps |
 
 Unchanged: the current cell, its size and the ladder. They set DNL and INL, and both already had margin.
 
@@ -49,10 +48,15 @@ amplifier's speed.
 
 ## What it costs
 - Wake-up is slower (limit 20 us).
-- More devices to lay out: 824 devices and gates (v1: 649), most of the extra ones small logic gates. Area +2 %.
-- At 639 to 640 one cell still blinks for 0.5 ns: 1.28 LSB, where v1 has 0.10. Steps of the same kind may do the same; I simulated 8 of the 126.
+- More devices to lay out: 926 devices and gates (v1: 649), most of the extra ones small logic gates. Area +4 %.
+- About 8 ns extra delay in the latches; it does not matter against 800 ns settling.
 - Noise is only slightly better. The spec is measured at mid-scale; **near full scale it is 49 uV typical and up to 60 uV hot**, v1 was no better
   (52 uV typical). The proposal defines the 50 uV limit at code 2048, so both pass it; see decision 3.
+
+## The self-timed latches
+A code change makes the decoder outputs wobble for a few ns. v2 hides that: `hd_edge` notices any change of an input bit, `hd_strobe` then closes 20
+latches (7 rows, 7 columns, 6 small bits) and opens them again about 5 ns later, when the decoders are quiet. All cells then switch at the same moment.
+It needs no clock pin. When nothing changes the latches are open, so the DAC cannot get stuck on an old code.
 
 ## Read more
 | File | Content |
@@ -70,20 +74,20 @@ python3 designs/hybrid_v2/tools/summary.py                             # collect
 scripts/dk.sh designs/hybrid_v2 "python3 lab.py log/plans/05_combine_again.py"    # repeat one block experiment
 ```
 `gen_netlist.py` holds all sizes (table `V2`), `gen_sch.py` draws the sheets from it, and `designs/hybrid/compare_ref.py` proves that both are the same
-circuit (824 devices and gates). `lab.py` is the fast block bench: real amplifier, servo, bias and ladder, with the cell array merged.
+circuit (926 devices and gates). `lab.py` is the fast block bench: real amplifier, servo, bias and ladder, with the cell array merged.
 
 ## Not done
-- No layout, so no wiring capacitance or resistance. The hazard-free decoder relies on gate delays; repeat `blink.py` after layout.
+- No layout, so no wiring capacitance or resistance. The latches rely on gate delays; repeat `tools/digbench.py` after layout.
 - Corners: the block bench covers 12; the complete DAC only those in `log/final_results.txt`.
 - 40 mismatch chips per condition, not 200.
 - Settling and glitch have not been simulated together with mismatch.
-- The all-code sweep, mismatch, noise, current and wake-up runs were made before the last change of the pulse filter (logic only, same truth table).
-  Codes 512 to 768 were swept again afterwards and agree; all settling and glitch results are from the final version.
+- **Being repeated now:** the table above comes from the version before the latches (commit 648a6bb); its glitch and settling rows are being simulated
+  again. The static rows should not change, because the latches only affect timing. New results: `log/pvt_results.txt`, `log/digbench.txt`.
 
 ## Decisions for you
 1. **Adopt v2 as the main design?** My recommendation is yes. The cost is a more complex amplifier to lay out by the review week of 8 February.
 2. **Split:** keep 6+2+4 (recommended) or take 7+1+4: model DNL 0.44 instead of 0.62 LSB at 3 sigma, but 127 cells to place.
 3. **Noise:** +32 uA in the reference branch lowers the noise near full scale from 49 to 42 uV (variant `n1`, plan 20). Not included.
-4. **Register at the input:** there is no clock pin, so the harness must change all 12 bits together. With 0.25 ns between the bits the
-   glitch is 0.18 LSB, with 1 ns it is 14 LSB (v1: 13), above the 10 LSB limit. A 12-bit register would solve it but needs a clock pin.
+4. **Input timing (solved, please review):** the latches also absorb bits that arrive at different times. With 1 ns between the bits no cell blinks
+   at any step; before, this gave a 14 LSB glitch (v1: 13).
 5. The open points of v1 (ibias direction, `tst` pins, output when disabled) are unchanged: `designs/hybrid/DESIGN.md` section 7.
