@@ -1,0 +1,3 @@
+hybrid12_ref: 1 job(s), 4 in parallel -> /foss/designs/designs/hybrid_v2/results/pvt/settle_tt_up
+settle_up    tt_27C_3.3V                1391.9s  t_settle_us=0.8061, settled_in_window=True, glitch_peak_LSB=2.427
+report: /foss/designs/designs/hybrid_v2/results/pvt/settle_tt_up/report.md

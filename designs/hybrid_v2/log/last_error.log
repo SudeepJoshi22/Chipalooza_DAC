@@ -1,0 +1,169 @@
+* lab
+.lib /foss/pdks/sky130A/libs.tech/combined/sky130.lib.spice tt
+.temp 27
+.option reltol=1e-5 vntol=1e-9
+.param non=8 nsw=0
+Vavdd avdd 0 3.3
+Vavss avss 0 0
+Vvrefh vrefh 0 3.3
+Ven en 0 3.3
+Venb enb 0 0
+Vibs ibsup 0 3.3
+Iib ibsup ibias 1e-05
+Rload out 0 100k noisy=0
+Cload out 0 30p
+Vsw sw 0 0
+Esw swb 0 avdd sw 1
+.subckt cs_cell avdd vbp vcp sw swb out dump nu=1
+XS1 x1 vbp avdd avdd sky130_fd_pr__pfet_g5v0d10v5 w=2.4 l=20 nf=1 ad=0.696 as=0.696 pd=5.38 ps=5.38 mult={nu} m={nu}
+XS2 x2 vbp x1 avdd sky130_fd_pr__pfet_g5v0d10v5 w=2.4 l=20 nf=1 ad=0.696 as=0.696 pd=5.38 ps=5.38 mult={nu} m={nu}
+XC p vcp x2 avdd sky130_fd_pr__pfet_g5v0d10v5 w=2 l=1 nf=1 ad=0.58 as=0.58 pd=4.58 ps=4.58 mult={nu} m={nu}
+XA out sw p avdd sky130_fd_pr__pfet_g5v0d10v5 w=1 l=0.5 nf=1 ad=0.29 as=0.29 pd=2.58 ps=2.58 mult={nu} m={nu}
+XB dump swb p avdd sky130_fd_pr__pfet_g5v0d10v5 w=1 l=0.5 nf=1 ad=0.29 as=0.29 pd=2.58 ps=2.58 mult={nu} m={nu}
+.ends cs_cell
+.subckt r2r4 n0 n1 n2 n3 n4 avss
+XRL0_0 n0 L0_0 avss sky130_fd_pr__res_high_po w=2.85 l=111 mult=1 m=1
+XRL0_1 L0_0 avss avss sky130_fd_pr__res_high_po w=2.85 l=111 mult=1 m=1
+XRS0_0 n0 n1 avss sky130_fd_pr__res_high_po w=2.85 l=111 mult=1 m=1
+XRL1_0 n1 L1_0 avss sky130_fd_pr__res_high_po w=2.85 l=111 mult=1 m=1
+XRL1_1 L1_0 avss avss sky130_fd_pr__res_high_po w=2.85 l=111 mult=1 m=1
+XRS1_0 n1 n2 avss sky130_fd_pr__res_high_po w=2.85 l=111 mult=1 m=1
+XRL2_0 n2 L2_0 avss sky130_fd_pr__res_high_po w=2.85 l=111 mult=1 m=1
+XRL2_1 L2_0 avss avss sky130_fd_pr__res_high_po w=2.85 l=111 mult=1 m=1
+XRS2_0 n2 n3 avss sky130_fd_pr__res_high_po w=2.85 l=111 mult=1 m=1
+XRL3_0 n3 L3_0 avss sky130_fd_pr__res_high_po w=2.85 l=111 mult=1 m=1
+XRL3_1 L3_0 avss avss sky130_fd_pr__res_high_po w=2.85 l=111 mult=1 m=1
+XRS3_0 n3 n4 avss sky130_fd_pr__res_high_po w=2.85 l=111 mult=1 m=1
+XRT_0 n4 avss avss sky130_fd_pr__res_high_po w=2.85 l=111 mult=1 m=1
+.ends r2r4
+.subckt hd_bias avdd avss ibias en enb nb pb vbnc vbpc vcp
+* ibias pushed into the pin by the harness (10 uA); diode always on, mirrors gated by en
+XB0 ibias ibias avss avss sky130_fd_pr__nfet_g5v0d10v5 w=14 l=16 nf=1 ad=4.06 as=4.06 pd=28.58 ps=28.58 mult=1 m=1
+XE1 nb en ibias avss sky130_fd_pr__nfet_g5v0d10v5 w=5 l=0.5 nf=1 ad=1.45 as=1.45 pd=10.58 ps=10.58 mult=1 m=1
+XE2 nb enb ibias avdd sky130_fd_pr__pfet_g5v0d10v5 w=5 l=0.5 nf=1 ad=1.45 as=1.45 pd=10.58 ps=10.58 mult=1 m=1
+XE3 nb enb avss avss sky130_fd_pr__nfet_g5v0d10v5 w=2 l=0.5 nf=1 ad=0.58 as=0.58 pd=4.58 ps=4.58 mult=1 m=1
+XB1 pb nb avss avss sky130_fd_pr__nfet_g5v0d10v5 w=14 l=16 nf=1 ad=4.06 as=4.06 pd=28.58 ps=28.58 mult=1 m=1
+XP1 pb pb avdd avdd sky130_fd_pr__pfet_g5v0d10v5 w=28 l=4 nf=1 ad=8.12 as=8.12 pd=56.58 ps=56.58 mult=1 m=1
+XE4 pb en avdd avdd sky130_fd_pr__pfet_g5v0d10v5 w=2 l=0.5 nf=1 ad=0.58 as=0.58 pd=4.58 ps=4.58 mult=1 m=1
+XB2 vbpc nb avss avss sky130_fd_pr__nfet_g5v0d10v5 w=7 l=16 nf=1 ad=2.03 as=2.03 pd=14.58 ps=14.58 mult=1 m=1
+XP2 vbpc vbpc avdd avdd sky130_fd_pr__pfet_g5v0d10v5 w=3 l=5 nf=1 ad=0.87 as=0.87 pd=6.58 ps=6.58 mult=1 m=1
+XB3 vcp nb avss avss sky130_fd_pr__nfet_g5v0d10v5 w=7 l=16 nf=1 ad=2.03 as=2.03 pd=14.58 ps=14.58 mult=1 m=1
+XP3 vcp vcp avdd avdd sky130_fd_pr__pfet_g5v0d10v5 w=1 l=5 nf=1 ad=0.29 as=0.29 pd=2.58 ps=2.58 mult=1 m=1
+XP4 vbnc pb avdd avdd sky130_fd_pr__pfet_g5v0d10v5 w=14 l=4 nf=1 ad=4.06 as=4.06 pd=28.58 ps=28.58 mult=1 m=1
+XB4 vbnc vbnc avss avss sky130_fd_pr__nfet_g5v0d10v5 w=1 l=6.5 nf=1 ad=0.29 as=0.29 pd=2.58 ps=2.58 mult=1 m=1
+.ends hd_bias
+.subckt ota_ref avdd avss inp inn out pb nb vbnc vbpc en
+X0 tail pb avdd avdd sky130_fd_pr__pfet_g5v0d10v5 w=28 l=4 nf=1 ad=8.12 as=8.12 pd=56.58 ps=56.58 mult=2 m=2
+X1 f1 inp tail tail sky130_fd_pr__pfet_g5v0d10v5 w=20 l=2 nf=1 ad=5.8 as=5.8 pd=40.58 ps=40.58 mult=2 m=2
+X2 f2 inn tail tail sky130_fd_pr__pfet_g5v0d10v5 w=20 l=2 nf=1 ad=5.8 as=5.8 pd=40.58 ps=40.58 mult=2 m=2
+X3 f1 nb avss avss sky130_fd_pr__nfet_g5v0d10v5 w=14 l=16 nf=1 ad=4.06 as=4.06 pd=28.58 ps=28.58 mult=2 m=2
+X4 f2 nb avss avss sky130_fd_pr__nfet_g5v0d10v5 w=14 l=16 nf=1 ad=4.06 as=4.06 pd=28.58 ps=28.58 mult=2 m=2
+X5 y1 vbnc f1 avss sky130_fd_pr__nfet_g5v0d10v5 w=10 l=1 nf=1 ad=2.9 as=2.9 pd=20.58 ps=20.58 mult=1 m=1
+X6 out vbnc f2 avss sky130_fd_pr__nfet_g5v0d10v5 w=10 l=1 nf=1 ad=2.9 as=2.9 pd=20.58 ps=20.58 mult=1 m=1
+X7 z1 y1 avdd avdd sky130_fd_pr__pfet_g5v0d10v5 w=24 l=4 nf=1 ad=6.96 as=6.96 pd=48.58 ps=48.58 mult=1 m=1
+X8 z2 y1 avdd avdd sky130_fd_pr__pfet_g5v0d10v5 w=24 l=4 nf=1 ad=6.96 as=6.96 pd=48.58 ps=48.58 mult=1 m=1
+X9 y1 vbpc z1 avdd sky130_fd_pr__pfet_g5v0d10v5 w=20 l=1 nf=1 ad=5.8 as=5.8 pd=40.58 ps=40.58 mult=1 m=1
+X10 out vbpc z2 avdd sky130_fd_pr__pfet_g5v0d10v5 w=20 l=1 nf=1 ad=5.8 as=5.8 pd=40.58 ps=40.58 mult=1 m=1
+XE out en avdd avdd sky130_fd_pr__pfet_g5v0d10v5 w=4 l=0.5 nf=1 ad=1.16 as=1.16 pd=8.58 ps=8.58 mult=1 m=1
+.ends ota_ref
+.subckt hd_ref avdd avss vrefh selav_b selex selex_b en pb nb vbnc vbpc vcp vbp fb
+XSA vtop selav_b avdd avdd sky130_fd_pr__pfet_g5v0d10v5 w=20 l=0.5 nf=1 ad=5.8 as=5.8 pd=40.58 ps=40.58 mult=4 m=4
+XSXn vtop selex vrefh avss sky130_fd_pr__nfet_g5v0d10v5 w=20 l=0.5 nf=1 ad=5.8 as=5.8 pd=40.58 ps=40.58 mult=4 m=4
+XSXp vtop selex_b vrefh avdd sky130_fd_pr__pfet_g5v0d10v5 w=20 l=0.5 nf=1 ad=5.8 as=5.8 pd=40.58 ps=40.58 mult=4 m=4
+XRD2_0 vtop D2_0 avss sky130_fd_pr__res_high_po w=2.85 l=111 mult=1 m=1
+XRD2_1 D2_0 D2_1 avss sky130_fd_pr__res_high_po w=2.85 l=111 mult=1 m=1
+XRD2_2 D2_1 D2_2 avss sky130_fd_pr__res_high_po w=2.85 l=111 mult=1 m=1
+XRD2_3 D2_2 D2_3 avss sky130_fd_pr__res_high_po w=2.85 l=111 mult=1 m=1
+XRD2_4 D2_3 D2_4 avss sky130_fd_pr__res_high_po w=2.85 l=111 mult=1 m=1
+XRD2_5 D2_4 D2_5 avss sky130_fd_pr__res_high_po w=2.85 l=111 mult=1 m=1
+XRD2_6 D2_5 D2_6 avss sky130_fd_pr__res_high_po w=2.85 l=111 mult=1 m=1
+XRD2_7 D2_6 vr avss sky130_fd_pr__res_high_po w=2.85 l=111 mult=1 m=1
+XRD1_0 vr D1_0 avss sky130_fd_pr__res_high_po w=2.85 l=111 mult=1 m=1
+XRD1_1 D1_0 D1_1 avss sky130_fd_pr__res_high_po w=2.85 l=111 mult=1 m=1
+XRD1_2 D1_1 D1_2 avss sky130_fd_pr__res_high_po w=2.85 l=111 mult=1 m=1
+XRD1_3 D1_2 D1_3 avss sky130_fd_pr__res_high_po w=2.85 l=111 mult=1 m=1
+XRD1_4 D1_3 D1_4 avss sky130_fd_pr__res_high_po w=2.85 l=111 mult=1 m=1
+XRD1_5 D1_4 D1_5 avss sky130_fd_pr__res_high_po w=2.85 l=111 mult=1 m=1
+XRD1_6 D1_5 D1_6 avss sky130_fd_pr__res_high_po w=2.85 l=111 mult=1 m=1
+XRD1_7 D1_6 avss avss sky130_fd_pr__res_high_po w=2.85 l=111 mult=1 m=1
+XO avdd avss fb vr vbp pb nb vbnc vbpc en ota_ref
+XC avdd vbp vcp avss avdd fb avss cs_cell nu=64
+XRF_0 fb F_0 avss sky130_fd_pr__res_high_po w=2.85 l=111 mult=1 m=1
+XRF_1 F_0 F_1 avss sky130_fd_pr__res_high_po w=2.85 l=111 mult=1 m=1
+XRF_2 F_1 F_2 avss sky130_fd_pr__res_high_po w=2.85 l=111 mult=1 m=1
+XRF_3 F_2 avss avss sky130_fd_pr__res_high_po w=2.85 l=111 mult=1 m=1
+.ends hd_ref
+.subckt ota_buf avdd avss inp inn out pb nb vbnc vbpc en
+X0 tail pb avdd avdd sky130_fd_pr__pfet_g5v0d10v5 w=28 l=4 nf=1 ad=8.12 as=8.12 pd=56.58 ps=56.58 mult=1 m=1
+X1 f1 inp tail tail sky130_fd_pr__pfet_g5v0d10v5 w=80 l=2 nf=1 ad=23.2 as=23.2 pd=160.6 ps=160.6 mult=2 m=2
+X2 f2 inn tail tail sky130_fd_pr__pfet_g5v0d10v5 w=80 l=2 nf=1 ad=23.2 as=23.2 pd=160.6 ps=160.6 mult=2 m=2
+X3 f1 nb avss avss sky130_fd_pr__nfet_g5v0d10v5 w=14 l=16 nf=1 ad=4.06 as=4.06 pd=28.58 ps=28.58 mult=1 m=1
+X4 f2 nb avss avss sky130_fd_pr__nfet_g5v0d10v5 w=14 l=16 nf=1 ad=4.06 as=4.06 pd=28.58 ps=28.58 mult=1 m=1
+X5 y1 vbnc f1 avss sky130_fd_pr__nfet_g5v0d10v5 w=10 l=1 nf=1 ad=2.9 as=2.9 pd=20.58 ps=20.58 mult=1 m=1
+X6 out vbnc f2 avss sky130_fd_pr__nfet_g5v0d10v5 w=10 l=1 nf=1 ad=2.9 as=2.9 pd=20.58 ps=20.58 mult=1 m=1
+X7 z1 y1 avdd avdd sky130_fd_pr__pfet_g5v0d10v5 w=24 l=8 nf=1 ad=6.96 as=6.96 pd=48.58 ps=48.58 mult=1 m=1
+X8 z2 y1 avdd avdd sky130_fd_pr__pfet_g5v0d10v5 w=24 l=8 nf=1 ad=6.96 as=6.96 pd=48.58 ps=48.58 mult=1 m=1
+X9 y1 vbpc z1 avdd sky130_fd_pr__pfet_g5v0d10v5 w=20 l=1 nf=1 ad=5.8 as=5.8 pd=40.58 ps=40.58 mult=1 m=1
+X10 out vbpc z2 avdd sky130_fd_pr__pfet_g5v0d10v5 w=20 l=1 nf=1 ad=5.8 as=5.8 pd=40.58 ps=40.58 mult=1 m=1
+XE out en avdd avdd sky130_fd_pr__pfet_g5v0d10v5 w=4 l=0.5 nf=1 ad=1.16 as=1.16 pd=8.58 ps=8.58 mult=1 m=1
+.ends ota_buf
+.subckt amp2 avdd avss in out pb nb vbnc vbpc en enb
+* local gating of the bias lines so the whole amplifier is off in bypass and power-down
+XGNn nba en nb avss sky130_fd_pr__nfet_g5v0d10v5 w=2 l=0.5 nf=1 ad=0.58 as=0.58 pd=4.58 ps=4.58 mult=1 m=1
+XGNp nba enb nb avdd sky130_fd_pr__pfet_g5v0d10v5 w=4 l=0.5 nf=1 ad=1.16 as=1.16 pd=8.58 ps=8.58 mult=1 m=1
+XGN0 nba enb avss avss sky130_fd_pr__nfet_g5v0d10v5 w=2 l=0.5 nf=1 ad=0.58 as=0.58 pd=4.58 ps=4.58 mult=1 m=1
+XGPn pba en pb avss sky130_fd_pr__nfet_g5v0d10v5 w=2 l=0.5 nf=1 ad=0.58 as=0.58 pd=4.58 ps=4.58 mult=1 m=1
+XGPp pba enb pb avdd sky130_fd_pr__pfet_g5v0d10v5 w=4 l=0.5 nf=1 ad=1.16 as=1.16 pd=8.58 ps=8.58 mult=1 m=1
+XGP0 pba en avdd avdd sky130_fd_pr__pfet_g5v0d10v5 w=4 l=0.5 nf=1 ad=1.16 as=1.16 pd=8.58 ps=8.58 mult=1 m=1
+Llg fb lgi 1T
+Clg lgi lga 1T
+Vlg lga 0 AC 1
+XOTA avdd avss lgi in vo1 pba nba vbnc vbpc en ota_buf
+XO1 out vo1 avdd avdd sky130_fd_pr__pfet_g5v0d10v5 w=20 l=0.5 nf=1 ad=5.8 as=5.8 pd=40.58 ps=40.58 mult=5 m=5
+XO2 out nba avss avss sky130_fd_pr__nfet_g5v0d10v5 w=14 l=8 nf=1 ad=4.06 as=4.06 pd=28.58 ps=28.58 mult=3 m=3
+XCC vo1 zc sky130_fd_pr__cap_mim_m3_1 w=30 l=30 mult=4 m=4
+XRZ zc out avss sky130_fd_pr__res_high_po w=1 l=4 mult=1 m=1
+XRF2_0 out F2_0 avss sky130_fd_pr__res_high_po w=2.85 l=111 mult=1 m=1
+XRF2_1 F2_0 F2_1 avss sky130_fd_pr__res_high_po w=2.85 l=111 mult=1 m=1
+XRF2_2 F2_1 F2_2 avss sky130_fd_pr__res_high_po w=2.85 l=111 mult=1 m=1
+XRF2_3 F2_2 fb avss sky130_fd_pr__res_high_po w=2.85 l=111 mult=1 m=1
+XRF1_0 fb F1_0 avss sky130_fd_pr__res_high_po w=2.85 l=111 mult=1 m=1
+XRF1_1 F1_0 F1_1 avss sky130_fd_pr__res_high_po w=2.85 l=111 mult=1 m=1
+XRF1_2 F1_1 F1_2 avss sky130_fd_pr__res_high_po w=2.85 l=111 mult=1 m=1
+XRF1_3 F1_2 avss avss sky130_fd_pr__res_high_po w=2.85 l=111 mult=1 m=1
+.ends amp2
+XBIAS avdd avss ibias en enb nb pb vbnc vbpc vcp hd_bias
+XREF avdd avss vrefh enb 0 avdd en pb nb vbnc vbpc vcp vbp fb hd_ref
+XA1 avdd vbp vcp 0 avdd core avss cs_cell nu={non}
+XA2 avdd vbp vcp sw swb core avss cs_cell nu={nsw}
+XA3 avdd vbp vcp avdd 0 core avss cs_cell nu={256-non-nsw}
+XLAD core n1 n2 n3 n4 avss r2r4
+XAMP avdd avss core out pb nb vbnc vbpc en enb amp2
+
+.control
+set wr_singlescale
+set wr_vecnames
+ac dec 20 0.01 200Meg
+wrdata a.txt vdb(xamp.fb) cph(xamp.fb)
+.endc
+.end
+
+=====
+
+Note: Compatibility modes selected: hs a
+
+
+Circuit: * lab
+
+option SCALE: Scale is set to 1e-06 for instance and model parameters
+option SCALE: Scale is set to 1e-06 for instance and model parameters
+option SCALE: Scale is set to 1e-06 for instance and model parameters
+option SCALE: Scale is set to 1e-06 for instance and model parameters
+Error on line 1500 or its substitute:
+  m.xa2.xs1.msky130_fd_pr__pfet_g5v0d10v5 xa2.x1 vbp avdd avdd xa2.xs1:phv_model l=    2.000000000000000e+01     w=    2.400000000000000e+00     ad=    6.960000000000000e-01     as=    6.960000000000000e-01     pd=    5.380000000000000e+00     ps=    5.380000000000000e+00     nrd=    5.833333333333334e-02     nrs=    5.833333333333334e-02     sa=    0.000000000000000e+00     sb=    0.000000000000000e+00     sd=    0.000000000000000e+00     nf=    1.000000000000000e+00     delvto=                     -nan     m=    0.000000000000000e+00   
+  unknown parameter (-nan) 
+    Simulation interrupted due to error!
+
+Error: incomplete or empty netlist
+       or no ".plot", ".print", or ".fourier" lines in batch mode;
+no simulations run!

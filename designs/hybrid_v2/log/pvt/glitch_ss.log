@@ -1,0 +1,2 @@
+hybrid12_ref.yaml 2047->2048 ss -40 C: output peak 0.02 LSB, area -48 LSB ns, settled to 0.5 LSB in 43 ns; core peak 5.6 LSB, area +3 LSB ns
+hybrid12_ref.yaml 1919->1920 ss -40 C: output peak 0.01 LSB, area -46 LSB ns, settled to 0.5 LSB in 42 ns; core peak 2.2 LSB, area +5 LSB ns

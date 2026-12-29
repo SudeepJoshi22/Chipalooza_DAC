@@ -1,19 +1,25 @@
-# What to do next (state of 29 December 2026, 10:30)
+# What to do next (state of 29 December 2026, 12:20)
 
 Work on this list happens on branch `explore-hybrid-v2`. `main` holds v2 as the main design.
 
-## 1. Running when this was written: finish it first
-The wide simulation set: corners, external reference, bias current, load, 125 C, and 200 mismatch chips at two conditions (about 100 jobs, several hours).
-It is safe to interrupt: finished jobs are skipped, only the jobs in progress start again.
+## 1. The wide simulation set: 22 of 85 jobs done, stopped on request
+To continue (finished jobs are skipped; the logs in `results/pvt/` say which are finished):
 ```bash
 git checkout explore-hybrid-v2
+mkdir -p designs/hybrid_v2/results/pvt && cp -n designs/hybrid_v2/log/pvt/*.log designs/hybrid_v2/results/pvt/   # only needed in a new clone
 bash designs/hybrid_v2/run_pvt.sh 3                    # 3 simulators at a time, up to 1.8 GB each
 python3 designs/hybrid_v2/tools/summary_pvt.py         # collects everything into log/pvt_results.txt (works at any time)
 ```
-The raw results are in `results/pvt/`, which git ignores. They exist only on this computer until `summary_pvt.py` has run and its output is committed.
+The computer must stay awake: on 29 December it slept for about 45 minutes and the simulations stood still.
 
-**Not known until these jobs are done**, for the version with latches: settling, wake-up and noise at the corners, the last 64 codes at the corners,
-the external reference below 3.3 V, bias current of 8 and 12 uA, load to mid-supply, 125 C, and 200 instead of 40 mismatch chips.
+**Done, no mismatch** (`pvt_results.txt`; logs in `log/pvt/`; limits in brackets):
+- Last 64 codes at 6 corners: DNL -0.087 LSB at worst (+-1), monotonic, no lost codes.
+- Every 63rd code at the same 6 corners: INL -0.04 / +0.11 LSB (+-4), offset -0.13 mV (+-10), gain error -0.071 % (+-1).
+- External reference 1.0 V and 3.0 V, tt: INL -0.13 LSB at worst, gain error -0.05 %; 129 codes around mid-scale at 1.0 V monotonic. Here 1 LSB = reference / 4096.
+- Glitch at tt, ss -40 C, ff 110 C, and with the bits 1 and 3 ns apart: at most 0.03 LSB (10). Settling at tt: 0.81 / 0.78 us (20).
+
+**Not known yet for the version with latches (63 jobs):** external reference 2.0 V, 1.0 V at ss -40 C, settling and noise at 1.0 V; settling, wake-up, noise and
+current at the corners; bias current 8 and 12 uA; load to mid-supply; 125 C; wake-up at code 4000; 200 mismatch chips at tt and 200 at ss -40 C.
 
 ## 2. Experiments not started
 | Idea | Why | First step |

@@ -1,0 +1,3 @@
+hybrid12_ref: 1 job(s), 4 in parallel -> /foss/designs/designs/hybrid_v2/results/pvt/top_4
+static_buf   ff_ll_-40C_3.6V             430.0s  monotonic=True, dnl_min=-0.02156, dnl_max=0.001411, inl_ep_neg=0, inl_ep_pos=0.05732, offset_mV=5.574, gain_err_pct=-0.1973
+report: /foss/designs/designs/hybrid_v2/results/pvt/top_4/report.md

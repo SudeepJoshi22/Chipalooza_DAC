@@ -4,8 +4,8 @@
 v1 (`designs/hybrid`): 63 equal current cells + 2 binary cells + 4-bit R-2R ladder, then a x2 amplifier. The amplifier, the reference servo and the digital
 timing are new. How the cells and the ladder work, with a worked example: [designs/hybrid/README.md](../hybrid/README.md).
 
-**Status:** schematic complete, no layout yet. Every number is from simulation. A wide set of corner simulations is still running: see
-[log/NEXT.md](log/NEXT.md) for what is not known yet. Further experiments happen on branch `explore-hybrid-v2`.
+**Status:** schematic complete, no layout yet. Every number is from simulation. A wide set of corner simulations is partly done (22 of 85 jobs):
+see [log/NEXT.md](log/NEXT.md) for the results so far and what is not known yet. Further experiments happen on branch `explore-hybrid-v2`.
 
 ![v1 against v2](img/v1_v2.png)
 
@@ -18,6 +18,7 @@ Complete DAC, transistor level, before layout, tt 27 C 3.3 V, 100 kohm || 30 pF,
 | Settling, slowest corner simulated | 20 us | not run | 1.03 / 1.06 us | ff, 110 C, high R and C; before the latches, which add 0.007 us |
 | Codes lost at the top (DNL < -0.5) | | 9 | **0** | |
 | DNL, all 4096 codes, no mismatch | +-1 LSB | -0.95 | **-0.04** | monotonic |
+| DNL, last 64 codes, worst of 6 corners | +-1 LSB | not run | **-0.09** | sf, 110 C, 3.0 V; no lost codes |
 | DNL with mismatch, 3 sigma, ss -40 C 3.0 V | +-1 LSB | -0.70 / +0.76 | -0.71 / +0.66 | same cells, so the same |
 | INL with mismatch, 3 sigma, ss -40 C 3.0 V | +-4 LSB | -1.96 / +1.46 | -1.64 / +1.62 | about the same |
 | Offset, 3 sigma, tt | +-10 mV | -7.7 / +8.2 mV | **-5.9 / +5.4 mV** | |
@@ -65,7 +66,7 @@ It needs no clock pin. When nothing changes the latches are open, so the DAC can
 |---|---|
 | `log/LESSONS.md` | every question asked, the answer, and the failed ideas |
 | `log/EXPERIMENTS.md` | all runs in tables; exact changes in `log/plans/`, raw data in `log/experiments.jsonl` |
-| `log/NEXT.md` | what is still running, and ideas not tried yet |
+| `log/NEXT.md` | results so far, what is left to run, and ideas not tried yet |
 | `log/digbench.txt` | all 126 steps of the digital path at 7 corners |
 | `log/final_results.txt` | checks of the version before the latches |
 | `img/*.png` | the sheets as pictures |
@@ -87,7 +88,7 @@ circuit (926 devices and gates). `lab.py` is the fast block bench: real amplifie
 - 40 mismatch chips per condition, not 200.
 - Settling and glitch have not been simulated together with mismatch.
 - The latches came last. Settling, glitch and the digital path were simulated with them; the all-code sweep, mismatch, noise, current and wake-up rows are from
-  the version just before (commit 648a6bb). The analog circuit is the same, so these rows should not change; the running set repeats most of them.
+  the version just before (commit 648a6bb). The analog circuit is the same, so these rows should not change; the wide set repeats most of them.
 
 ## Decisions
 Made by the user on 29 December 2026: v2 is the main design.

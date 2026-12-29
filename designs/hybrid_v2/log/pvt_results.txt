@@ -2,12 +2,29 @@ Wide simulation set of v2 with self-timed latches, transistor level, before layo
 
 ## 64 codes over the range (step 63) and the last 64 codes, one code at a time
 job            condition                              INL-     INL+  offs mV   gain %    minDNL squeezed / monotonic
+line_1         ss_-40C_3V                           -0.003   +0.009   -0.025   -0.043
+line_2         ss_hh_110C_3V                        -0.019   +0.055   -0.050   -0.055
+line_3         ff_hh_110C_3.6V                      -0.039   +0.055   -0.050   -0.047
+line_4         ff_ll_-40C_3.6V                      -0.001   +0.061   -0.096   -0.038
+line_5         sf_110C_3V                           -0.036   +0.107   -0.126   -0.071
+line_6         fs_-40C_3V                           -0.002   +0.031   -0.030   -0.039
+top_1          ss_-40C_3V                                                                -0.026 0 / True
+top_2          ss_hh_110C_3V                                                             -0.079 0 / True
+top_3          ff_hh_110C_3.6V                                                           -0.041 0 / True
+top_4          ff_ll_-40C_3.6V                                                           -0.023 0 / True
+top_5          sf_110C_3V                                                                -0.087 0 / True
+top_6          fs_-40C_3V                                                                -0.025 0 / True
+vref_1.0       tt_27C_3.3V_vrefh1                   -0.125   +0.000   -0.013   -0.028
+vref_1.0_steps tt_27C_3.3V_vrefh1                                                        -0.000 0 / True
+vref_3.0       tt_27C_3.3V_vrefh3                   -0.008   +0.019   -0.082   -0.050
 
 ## settling, wake-up, noise, current
 glitch_ff        hybrid12_ref.yaml 2047->2048 ff 110 C: output peak 0.02 LSB, area -66 LSB ns, settled to 0.5 LSB in 61 ns; core peak 6.6 LSB, area -3 LSB ns
 glitch_ff        hybrid12_ref.yaml 1919->1920 ff 110 C: output peak 0.01 LSB, area -64 LSB ns, settled to 0.5 LSB in 59 ns; core peak 3.2 LSB, area -1 LSB ns
 glitch_skew1     hybrid12_ref.yaml 2047->2048 tt 27 C skew 1 ns: output peak 0.02 LSB, area -57 LSB ns, settled to 0.5 LSB in 51 ns; core peak 6.0 LSB, area -1 LSB ns
 glitch_skew3     hybrid12_ref.yaml 2047->2048 tt 27 C skew 3 ns: output peak 0.02 LSB, area -59 LSB ns, settled to 0.5 LSB in 53 ns; core peak 6.0 LSB, area -3 LSB ns
+glitch_ss        hybrid12_ref.yaml 2047->2048 ss -40 C: output peak 0.02 LSB, area -48 LSB ns, settled to 0.5 LSB in 43 ns; core peak 5.6 LSB, area +3 LSB ns
+glitch_ss        hybrid12_ref.yaml 1919->1920 ss -40 C: output peak 0.01 LSB, area -46 LSB ns, settled to 0.5 LSB in 42 ns; core peak 2.2 LSB, area +5 LSB ns
 glitch_tt        hybrid12_ref.yaml 2047->2048 tt 27 C: output peak 0.02 LSB, area -56 LSB ns, settled to 0.5 LSB in 50 ns; core peak 6.0 LSB, area +0 LSB ns
 glitch_tt        hybrid12_ref.yaml 2048->2047 tt 27 C: output peak 0.00 LSB, area +58 LSB ns, settled to 0.5 LSB in 52 ns; core peak 6.3 LSB, area +2 LSB ns
 glitch_tt        hybrid12_ref.yaml 639->640 tt 27 C: output peak 0.03 LSB, area -48 LSB ns, settled to 0.5 LSB in 46 ns; core peak 2.7 LSB, area +8 LSB ns
