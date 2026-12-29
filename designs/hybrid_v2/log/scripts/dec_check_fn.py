@@ -1,0 +1,1 @@
+F = dict(or3_1=lambda a, b, c: a | b | c, or2_1=lambda a, b: a | b, and2_1=lambda a, b: a & b, and3_1=lambda a, b, c: a & b & c, a21o_1=lambda a, b, c: (a & b) | c, o21a_1=lambda a, b, c: (a | b) & c, buf_1=lambda a: a, buf_4=lambda a: a, a21oi_1=lambda a, b, c: 1 - ((a & b) | c), inv_1=lambda a: 1 - a, inv_2=lambda a: 1 - a, xor2_1=lambda a, b: a ^ b)

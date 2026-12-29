@@ -59,21 +59,23 @@ XB7 x7 avss avss avdd avdd t7 sky130_fd_sc_hvl__buf_4
 .ends hd_dec3
 .subckt hd_dec4 avdd avss a b c d t1 t2 t3 t4 t5 t6 t7 t8 t9 t10 t11 t12 t13 t14 t15
 XD avdd avss b c d u1 u2 u3 u4 u5 u6 u7 hd_dec3
-XO1 a u1 avss avss avdd avdd x1 sky130_fd_sc_hvl__or2_1
-XA1 a u1 avss avss avdd avdd x9 sky130_fd_sc_hvl__and2_1
-XO2 a u2 avss avss avdd avdd x2 sky130_fd_sc_hvl__or2_1
-XA2 a u2 avss avss avdd avdd x10 sky130_fd_sc_hvl__and2_1
-XO3 a u3 avss avss avdd avdd x3 sky130_fd_sc_hvl__or2_1
-XA3 a u3 avss avss avdd avdd x11 sky130_fd_sc_hvl__and2_1
-XO4 a u4 avss avss avdd avdd x4 sky130_fd_sc_hvl__or2_1
-XA4 a u4 avss avss avdd avdd x12 sky130_fd_sc_hvl__and2_1
-XO5 a u5 avss avss avdd avdd x5 sky130_fd_sc_hvl__or2_1
-XA5 a u5 avss avss avdd avdd x13 sky130_fd_sc_hvl__and2_1
-XO6 a u6 avss avss avdd avdd x6 sky130_fd_sc_hvl__or2_1
-XA6 a u6 avss avss avdd avdd x14 sky130_fd_sc_hvl__and2_1
-XO7 a u7 avss avss avdd avdd x7 sky130_fd_sc_hvl__or2_1
-XA7 a u7 avss avss avdd avdd x15 sky130_fd_sc_hvl__and2_1
-XM a avss avss avdd avdd x8 sky130_fd_sc_hvl__buf_1
+XM1 a avss avss avdd avdd a1 sky130_fd_sc_hvl__buf_1
+XM2 a1 avss avss avdd avdd a2 sky130_fd_sc_hvl__buf_4
+XO1 a2 u1 avss avss avdd avdd x1 sky130_fd_sc_hvl__or2_1
+XA1 a2 u1 avss avss avdd avdd x9 sky130_fd_sc_hvl__and2_1
+XO2 a2 u2 avss avss avdd avdd x2 sky130_fd_sc_hvl__or2_1
+XA2 a2 u2 avss avss avdd avdd x10 sky130_fd_sc_hvl__and2_1
+XO3 a2 u3 avss avss avdd avdd x3 sky130_fd_sc_hvl__or2_1
+XA3 a2 u3 avss avss avdd avdd x11 sky130_fd_sc_hvl__and2_1
+XO4 a2 u4 avss avss avdd avdd x4 sky130_fd_sc_hvl__or2_1
+XA4 a2 u4 avss avss avdd avdd x12 sky130_fd_sc_hvl__and2_1
+XO5 a2 u5 avss avss avdd avdd x5 sky130_fd_sc_hvl__or2_1
+XA5 a2 u5 avss avss avdd avdd x13 sky130_fd_sc_hvl__and2_1
+XO6 a2 u6 avss avss avdd avdd x6 sky130_fd_sc_hvl__or2_1
+XA6 a2 u6 avss avss avdd avdd x14 sky130_fd_sc_hvl__and2_1
+XO7 a2 u7 avss avss avdd avdd x7 sky130_fd_sc_hvl__or2_1
+XA7 a2 u7 avss avss avdd avdd x15 sky130_fd_sc_hvl__and2_1
+XM a2 avss avss avdd avdd x8 sky130_fd_sc_hvl__buf_1
 XB1 x1 avss avss avdd avdd t1 sky130_fd_sc_hvl__buf_4
 XB2 x2 avss avss avdd avdd t2 sky130_fd_sc_hvl__buf_4
 XB3 x3 avss avss avdd avdd t3 sky130_fd_sc_hvl__buf_4

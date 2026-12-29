@@ -1,0 +1,12 @@
+A6.yaml 63->64 tt 27 C: output peak 0.21 LSB, area -162 LSB ns, settled to 0.5 LSB in 135 ns; core peak 12.0 LSB, area -58 LSB ns
+A6m.yaml 2047->2048 tt 27 C: output peak 3.69 LSB, area -341 LSB ns, settled to 0.5 LSB in 117 ns; core peak 166.5 LSB, area -283 LSB ns
+B7.yaml 2047->2048 tt 27 C: output peak 1.02 LSB, area -153 LSB ns, settled to 0.5 LSB in 99 ns; core peak 68.1 LSB, area -97 LSB ns
+B7m.yaml 2047->2048 tt 27 C: output peak 0.74 LSB, area -133 LSB ns, settled to 0.5 LSB in 95 ns; core peak 66.1 LSB, area -77 LSB ns
+A6.yaml 2048->2047 tt 27 C: output peak 5.51 LSB, area -356 LSB ns, settled to 0.5 LSB in 121 ns; core peak 161.0 LSB, area -408 LSB ns
+A6s.yaml 2048->2047 tt 27 C: output peak 8.27 LSB, area -548 LSB ns, settled to 0.5 LSB in 125 ns; core peak 155.2 LSB, area -598 LSB ns
+A6s.yaml 2047->2048 tt 27 C: output peak 2.84 LSB, area -282 LSB ns, settled to 0.5 LSB in 114 ns; core peak 166.4 LSB, area -224 LSB ns
+B7s.yaml 2047->2048 tt 27 C: output peak 0.04 LSB, area -76 LSB ns, settled to 0.5 LSB in 69 ns; core peak 19.5 LSB, area -19 LSB ns
+B7.yaml 2048->2047 tt 27 C: output peak 0.76 LSB, area -25 LSB ns, settled to 0.5 LSB in 89 ns; core peak 52.1 LSB, area -81 LSB ns
+B7s.yaml 2048->2047 tt 27 C: output peak 1.58 LSB, area -83 LSB ns, settled to 0.5 LSB in 105 ns; core peak 77.7 LSB, area -138 LSB ns
+A6f.yaml 2047->2048 tt 27 C: output peak 0.04 LSB, area -76 LSB ns, settled to 0.5 LSB in 69 ns; core peak 11.8 LSB, area -19 LSB ns
+A6f.yaml 2048->2047 tt 27 C: output peak 0.10 LSB, area +30 LSB ns, settled to 0.5 LSB in 31 ns; core peak 9.4 LSB, area -26 LSB ns

@@ -1,0 +1,11 @@
+# complete DAC, candidate A6s, written by make_cand.py
+name: A6s
+netlist: A6s.spice
+subckt: hybrid12
+nbits: 12
+logic_supply: dvdd                     # d0..d11, ena, ref_sel, buf_byp are 1.8 V; hd_ls shifts them to 3.3 V
+ibias: {direction: into_dut}           # ASSUMED: harness pushes 10 uA into the pin (open decision 2 in DESIGN.md)
+includes:
+  - $PDK_ROOT/sky130A/libs.ref/sky130_fd_sc_hvl/spice/sky130_fd_sc_hvl.spice
+port_map: {avdd: avdd, avss: avss, dvdd: dvdd, dvss: dvss, vrefh: vrefh, ibias: ibias, ena: ena, ref_sel: ref_sel, buf_byp: buf_byp, "tst{i}": nc, "d{i}": "d{i}", out: out, out_unbuf: out_unbuf}
+results: results_A6s

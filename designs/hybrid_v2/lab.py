@@ -33,7 +33,7 @@ def deck(S, c, non, nsw, body, ctl, mc=0, sw='dc 0'):
     return '\n'.join(['* lab', '.lib %s %s%s' % (LIB, c['corner'], '_mm' if mc else '')] + (['.option seed=%d' % mc] if mc else []) + [
         '.temp %g' % c['temp'], '.option reltol=1e-5 vntol=1e-9', '.param non=%d nsw=%d' % (non, nsw), 'Vavdd avdd 0 dc %g ac %d' % (v, 'noise v(out)' in ctl), 'Vavss avss 0 0',
         'Vvrefh vrefh 0 %g' % v, 'Ven en 0 %g' % v, 'Venb enb 0 0', 'Vibs ibsup 0 %g' % v, 'Iib ibsup ibias 1e-05',
-        'Rload out 0 100k noisy=0', 'Cload out 0 30p', 'Vsw sw 0 ' + sw.replace('VDD', '%g' % v), 'Esw swb 0 avdd sw 1']) + '\n' + (block(S) if nsw else re.sub(r'(?m)^XA2 .*$', '', block(S))) + body + '\n.control\nset wr_singlescale\nset wr_vecnames\n' + ctl + '\n.endc\n.end\n'
+        'Rload out 0 %g noisy=0' % S.get('_rl', 1e5), 'Cload out 0 %g' % S.get('_cl', 3e-11), 'Vsw sw 0 ' + sw.replace('VDD', '%g' % v), 'Esw swb 0 avdd sw 1']) + '\n' + (block(S) if nsw else re.sub(r'(?m)^XA2 .*$', '', block(S))) + body + '\n.control\nset wr_singlescale\nset wr_vecnames\n' + ctl + '\n.endc\n.end\n'
 
 
 TRACK = 'Bx 0 core I=v(k)*i(Vsns)/non\nVk k 0 0\nVsns corea core 0'           # extra current = k x the array's own unit current
@@ -135,7 +135,7 @@ TESTS = dict(settle=settle, loop=loop, top=top, noise=noise, idd=idd, nbreak=nbr
 
 
 def experiment(name, ov, tests=None, c=None, j=3, why=''):
-    S = dict(g.S); bad = [k for k in ov if k not in S]; assert not bad, bad; S.update(ov)
+    S = dict(g.S); bad = [k for k in ov if k not in S and k[0] != '_']; assert not bad, bad; S.update(ov)
     c = c or dict(corner=os.environ.get('CORNER', 'tt'), temp=float(os.environ.get('TEMP', 27)), avdd=float(os.environ.get('AVDD', 3.3)))
     def one(t):
         try: return TESTS[t](S, c)

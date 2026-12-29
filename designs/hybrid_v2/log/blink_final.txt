@@ -1,0 +1,12 @@
+A6f.yaml 2047->2048: on-weight min 1984 max 2048 LSB, error area -28 LSB ns
+  cells: xu32.swn step 2.91; s5 step 2.47; s4 step 2.45; s3 step 2.45; s2 step 2.45; s1 step 2.45; s0 step 2.45
+  lines: r4 step 2.79
+A6f.yaml 1535->1536: on-weight min 1472 max 1536 LSB, error area -47 LSB ns
+  cells: xu24.swn step 3.22; s5 step 2.47; s4 step 2.45; s3 step 2.45; s2 step 2.45; s1 step 2.45; s0 step 2.45
+  lines: r3 step 3.10
+A6f.yaml 2048->2047: on-weight min 1984 max 2048 LSB, error area -12 LSB ns
+  cells: xu32.swn step 2.61; s5 step 2.80; s4 step 2.80; s3 step 2.80; s2 step 2.80; s1 step 2.80; s0 step 2.80
+  lines: r4 step 2.45
+A6f.yaml 1536->1535: on-weight min 1535 max 1599 LSB, error area +8 LSB ns
+  cells: xu24.swn step 2.92; s5 step 2.79; s4 step 2.79; s3 step 2.79; s2 step 2.79; s1 step 2.79; s0 step 2.79
+  lines: r3 step 2.77

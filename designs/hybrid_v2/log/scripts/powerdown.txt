@@ -1,0 +1,6 @@
+v1  ('tt', 27, 3.3): on 355 uA, off 0.0080 uA (after 75-99 us), wake-up to 0.5 LSB 5.22 us
+v2  ('tt', 27, 3.3): on 348 uA, off 0.0081 uA (after 75-99 us), wake-up to 0.5 LSB 8.82 us
+v1  ('ss', -40, 3.0): on 341 uA, off 0.0083 uA (after 75-99 us), wake-up to 0.5 LSB 5.32 us
+v2  ('ss', -40, 3.0): on 325 uA, off 0.0083 uA (after 75-99 us), wake-up to 0.5 LSB 8.77 us
+v1  ('ff', 110, 3.6): on 364 uA, off 0.0078 uA (after 75-99 us), wake-up to 0.5 LSB 5.38 us
+v2  ('ff', 110, 3.6): on 363 uA, off 0.0089 uA (after 75-99 us), wake-up to 0.5 LSB 8.89 us

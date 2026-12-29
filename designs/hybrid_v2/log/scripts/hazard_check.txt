@@ -1,0 +1,4 @@
+hd_dec3 safe=0: 14 gates, steps with a line that blinks: 6 of 14  {'1->2': ['t1', 't3'], '2->1': ['t1', 't3'], '3->4': ['t1', 't2', 't3', 't5', 't6', 't7'], '4->3': ['t1', 't2', 't3', 't5', 't6', 't7'], '5->6': ['t5', 't7']}
+hd_dec4 safe=0: 46 gates, steps with a line that blinks: 14 of 30  {'1->2': ['t1', 't3'], '2->1': ['t1', 't3'], '3->4': ['t1', 't2', 't3', 't5', 't6', 't7'], '4->3': ['t1', 't2', 't3', 't5', 't6', 't7'], '5->6': ['t5', 't7']}
+hd_dec3 safe=1: 46 gates, steps with a line that blinks: 0 of 14  {}
+hd_dec4 safe=1: 99 gates, steps with a line that blinks: 0 of 30  {}
