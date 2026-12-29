@@ -124,3 +124,17 @@ Instead of more margin, the final version uses self-timed latches (README):
 - **Do not trust a sample of 8 when 126 can be tested.** Building the smaller bench took less time than arguing about the one bad step.
 - Fixing timing at one place (the last gate before the cells) beats making every path before it perfect.
 - The latches replaced the hazard-free decoders, the pulse filters and the matched delays of sections 15 and 16.
+
+The same map at the corners (`log/digbench.txt`): **0 blinking cells at all 126 steps in all 7 conditions** (tt, ss and ff cold and hot with the supplies at
+their limits, sf, fs); worst error area 28 LSB ns. On the complete DAC the glitch is at most 0.03 LSB, also with the bits 3 ns apart.
+
+## 19. When the simulator does not find the starting point
+With the latches ngspice found no DC solution at ss -40 C, and a code sweep became 13 times slower. Four things were tried:
+1. Starting hints for the latch signal: no effect. 2. A loose solve first: works at code 0 only. 3. Calculated levels for all 469 gates: not enough.
+4. **Solving once with buffers in place of the open latches and using all voltages as first guess: always works** (`bench/dacbench/twin.py`).
+
+The code sweep stayed slow for another reason: each solver iteration moves the logic about one gate forward, and the delay lines are about 40 gates long. DC runs
+therefore use `hybrid12_dc.spice`: the same analog circuit without the timing cells. Checked: same switch pattern at all 4096 codes
+(`tools/dc_equiv.py`), and the output differs by 0.0000 LSB from the real circuit at 3 codes, both at tt 27 C and at ss -40 C.
+
+It was a solver problem and not a circuit problem: the solution has the latches open, and a transient check of the complete DAC shows the latch signal flat after a step.

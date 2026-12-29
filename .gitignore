@@ -22,3 +22,5 @@ __pycache__/
 bench/.scratch/
 bench/.setup_*.log
 designs/**/buffer_err/
+designs/**/_v*.yaml
+designs/**/_p*.yaml

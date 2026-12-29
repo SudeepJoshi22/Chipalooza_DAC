@@ -422,3 +422,5 @@ def netlist(S=S, name='hybrid12', probes=()):
 if __name__ == '__main__':
     import sys
     open(sys.argv[1], 'w').write(netlist(V2))
+    # for DC sweeps: same analog circuit and truth table, without the latches and delay lines (they do nothing at DC but cost 20 s per code)
+    open(sys.argv[1].replace('_ref', '_dc'), 'w').write(netlist(dict(V2, hold=0)))

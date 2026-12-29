@@ -9,3 +9,5 @@ includes:
   - $PDK_ROOT/sky130A/libs.ref/sky130_fd_sc_hvl/spice/sky130_fd_sc_hvl.spice
 port_map: {avdd: avdd, avss: avss, dvdd: dvdd, dvss: dvss, vrefh: vrefh, ibias: ibias, ena: ena, ref_sel: ref_sel, buf_byp: buf_byp, "tst{i}": nc, "d{i}": "d{i}", out: out, out_unbuf: out_unbuf}
 results: results_ref
+latch_twin: true                       # find the DC starting point with buffers in place of the open latches (bench/dacbench/twin.py)
+dc_netlist: hybrid12_dc.spice           # DC sweeps: same analog circuit and truth table without the timing cells

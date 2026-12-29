@@ -1,0 +1,4 @@
+codes with a different switch pattern or a wrong sum: 0 of 4096
+blocks with identical text: cs_cell r2r4 hd_bias hd_ls hd_dec3 hd_ucell ota_ref hd_ref ota_ab amp2 hybrid12
+different: hd_array
+only in the real one: hd_edge hd_strobe hd_lat hd_latc hd_bdrv

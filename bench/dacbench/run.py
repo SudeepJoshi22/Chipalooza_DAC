@@ -2,7 +2,7 @@
 import json, os, subprocess, time, shutil, threading, functools
 import numpy as np
 import yaml
-from . import deck as D, metrics as M
+from . import deck as D, metrics as M, twin
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SPEC_FILE = os.path.join(HERE, '..', 'spec_v3.yaml')
@@ -51,6 +51,7 @@ class Job:
 
     def simulate(self):
         t = time.time()
+        twin.add_guess(self.d, os.path.join(self.dir, 'deck.spice'))
         with open(os.path.join(self.dir, 'ngspice.log'), 'w') as log:
             p = subprocess.run(['ngspice', '-b', 'deck.spice'], cwd=self.dir, stdout=log, stderr=subprocess.STDOUT,
                                timeout=self.timeout)

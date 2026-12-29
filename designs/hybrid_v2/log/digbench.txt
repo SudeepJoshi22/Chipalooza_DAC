@@ -3,3 +3,9 @@ hybrid12_ref tt 27 C 3.3 V / 1.8 V: 126 steps, 24 with a blinking cell; error ar
     blinking at: 639->640 640->639 767->768 768->767 895->896 896->895 1663->1664 1664->1663 1791->1792 1792->1791 1919->1920 1920->1919 2687->2688 2688->2687 2815->2816 2816->2815 ...
 [] A6h tt 27 C 3.3 V / 1.8 V: 126 steps, 0 with a blinking cell; error area median 8, worst 24 (448->447), 24 (3456->3455), 24 (1472->1471) LSB ns; wrong end codes 0
 [SKEW_NS=1] A6h tt 27 C 3.3 V / 1.8 V: 126 steps, 0 with a blinking cell; error area median 9, worst 24 (2368->2367), 24 (1280->1279), 24 (1152->1151) LSB ns; wrong end codes 0
+[] A6h ss -40 C 3 V / 1.62 V: 126 steps, 0 with a blinking cell; error area median 9, worst 25 (1344->1343), 25 (2368->2367), 25 (320->319) LSB ns; wrong end codes 0
+A6h ff 110 C 3.6 V / 1.98 V: 126 steps, 0 with a blinking cell; error area median 9, worst 21 (3328->3327), 20 (3200->3199), 20 (2176->2175) LSB ns; wrong end codes 0
+A6h ss 110 C 3 V / 1.62 V: 126 steps, 0 with a blinking cell; error area median 12, worst 28 (256->255), 28 (1280->1279), 28 (128->127) LSB ns; wrong end codes 0
+A6h ff -40 C 3.6 V / 1.98 V: 126 steps, 0 with a blinking cell; error area median 6, worst 19 (1408->1407), 17 (3392->3391), 17 (2368->2367) LSB ns; wrong end codes 0
+A6h sf 27 C 3.3 V / 1.8 V: 126 steps, 0 with a blinking cell; error area median 10, worst 25 (3136->3135), 25 (1088->1087), 25 (2112->2111) LSB ns; wrong end codes 0
+A6h fs 27 C 3.3 V / 1.8 V: 126 steps, 0 with a blinking cell; error area median 8, worst 23 (3520->3519), 23 (2112->2111), 23 (448->447) LSB ns; wrong end codes 0

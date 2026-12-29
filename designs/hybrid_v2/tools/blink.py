@@ -3,7 +3,7 @@
 import os, re, subprocess, sys, tempfile
 import numpy as np
 H = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.join(H, '..', '..', '..', 'bench'))
-from dacbench import deck as D
+from dacbench import twin, deck as D
 def one(yaml, a, b):
     d = D.Design(yaml); E = os.environ.get; c = D.full_cond(corner=E('CORNER', 'tt'), temp=float(E('TEMP', 27)), avdd=float(E('AVDD', 3.3))); L, vl = D._common(d, c, 'blink'); L += D._load(d, c, 'out'); txt = open(d.netlist).read(); U = 7 if 'hd_dec4' in txt else 6
     for k in range(12):
@@ -12,7 +12,7 @@ def one(yaml, a, b):
     rows = ['xdut.xarr.r%d' % j for j in range(1, 16 if U == 7 else 8)] + ['xdut.xarr.c%d' % j for j in range(1, 8)]
     L = L[:2] + ['.option reltol=1e-4 vntol=1e-7'] + L[2:] + ['.control', 'set wr_singlescale', 'set wr_vecnames', 'save ' + ' '.join('v(%s)' % s for s in sig + rows), 'tran 20p 33n 19n 20p', 'wrdata a.txt ' + ' '.join('v(%s)' % s for s in sig + rows), '.endc', '.end']
     with tempfile.TemporaryDirectory(prefix='bl_') as w:
-        open(w + '/.spiceinit', 'w').write(D.SPICEINIT % 1); open(w + '/d.spice', 'w').write('\n'.join(L) + '\n'); p = subprocess.run(['ngspice', '-b', 'd.spice'], cwd=w, capture_output=True, text=True)
+        open(w + '/.spiceinit', 'w').write(D.SPICEINIT % 1); open(w + '/d.spice', 'w').write('\n'.join(L) + '\n'); twin.add_guess(d, w + '/d.spice'); p = subprocess.run(['ngspice', '-b', 'd.spice'], cwd=w, capture_output=True, text=True)
         if not os.path.exists(w + '/a.txt'): return (p.stdout + p.stderr)[-800:]
         A = np.loadtxt(w + '/a.txt', skiprows=1)
     t = A[:, 0] * 1e9 - 20; on = (A[:, 1:1 + len(sig)] < c['avdd'] / 2 - .25); W = on @ np.array(w8); o = ['%s %d->%d %s %g C: on-weight min %d max %d LSB, error area %+.0f LSB ns' % (os.path.basename(yaml), a, b, c['corner'], c['temp'], W.min(), W.max(), np.trapezoid(W - np.clip(W, min(a, b), max(a, b)), t))]

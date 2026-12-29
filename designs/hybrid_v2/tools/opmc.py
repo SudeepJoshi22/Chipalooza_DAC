@@ -26,7 +26,10 @@ RES = ['xrl0_0', 'xrl0_1', 'xrs0_0', 'xrl1_0', 'xrl1_1', 'xrs1_0', 'xrl2_0', 'xr
 
 
 def simulate(d, cond, keep=None):
-    L, vl = D._common(d, cond, 'op monte carlo'); L += D._load(d, cond, 'out')
+    w = tempfile.mkdtemp(prefix='opmc_', dir=keep)
+    L, vl = D._common(d, cond, 'op monte carlo'); inc = '.include %s' % d.netlist
+    if d.cfg.get('dc_netlist') and not os.environ.get('REAL_LATCH'): L[L.index(inc)] = '.include %s' % d._abs(d.cfg['dc_netlist'])   # same analog circuit, no timing cells
+    L += D._load(d, cond, 'out')
     c0 = 3967
     L += ['Vd%d d%d 0 %g' % (k, k, vl * ((c0 >> k) & 1)) for k in range(12)]
     ids = ['@m.xdut.xarr.%s.x%s.%s[id]' % (c, s, FET) for c in cells() for s in 'ab']
@@ -34,7 +37,6 @@ def simulate(d, cond, keep=None):
     ctl = ['.control', 'op', 'print v(out) v(xdut.core) v(xdut.xref.vr) v(xdut.fb)'] + ['print ' + x for x in ids + rs]
     ctl += ['alter vd%d dc = %g' % (k, vl * ((128 >> k) & 1)) for k in range(12)] + ['op', 'print v(out) v(xdut.core)', '.endc', '.end']
     L = L[:2] + ['.option reltol=1e-6 vntol=1e-9'] + L[2:] + ctl
-    w = tempfile.mkdtemp(prefix='opmc_', dir=keep)
     open(w + '/.spiceinit', 'w').write(D.SPICEINIT % 1); open(w + '/deck.spice', 'w').write('\n'.join(L) + '\n')
     p = subprocess.run(['ngspice', '-b', 'deck.spice'], cwd=w, capture_output=True, text=True); o = p.stdout + p.stderr
     num = r'([-+]?\d[\d.]*(?:e[-+]?\d+)?)'

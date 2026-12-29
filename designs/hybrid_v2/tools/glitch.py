@@ -4,7 +4,7 @@ the step at 0.2 us), so a run takes 1-3 min instead of 14.   glitch.py cand/A6.y
 import os, re, subprocess, sys, tempfile
 import numpy as np
 H = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.join(H, '..', '..', '..', 'bench'))
-from dacbench import deck as D
+from dacbench import twin, deck as D
 SK = float(os.environ.get('SKEW_NS', 0))                                              # rising bits arrive this much later than falling bits
 def one(yaml, a, b, corner='tt', temp=27, avdd=3.3, keep=None):
     d = D.Design(yaml); c = D.full_cond(corner=corner, temp=temp, avdd=avdd); L, vl = D._common(d, c, 'glitch'); L += D._load(d, c, 'out'); LSB = avdd / 4096
@@ -12,7 +12,7 @@ def one(yaml, a, b, corner='tt', temp=27, avdd=3.3, keep=None):
         x, y = (a >> k) & 1, (b >> k) & 1; L.append('Vd%d d%d 0 ' % (k, k) + ('%g' % (vl * x) if x == y else 'PWL(0 %g %gn %g %gn %g)' % (vl * x, 200 + SK * (y > x), vl * x, 201 + SK * (y > x), vl * y)))
     L = L[:2] + ['.option reltol=1e-5 vntol=1e-9'] + L[2:] + ['.control', 'set wr_singlescale', 'set wr_vecnames', 'save v(out) v(xdut.core)', 'tran 0.5n 2.2u 0 0.5n', 'wrdata a.txt v(out) v(xdut.core)', '.endc', '.end']
     with tempfile.TemporaryDirectory(prefix='gl_') as w:
-        open(w + '/.spiceinit', 'w').write(D.SPICEINIT % 1); open(w + '/d.spice', 'w').write('\n'.join(L) + '\n'); p = subprocess.run(['ngspice', '-b', 'd.spice'], cwd=w, capture_output=True, text=True); A = np.loadtxt(w + '/a.txt', skiprows=1)
+        open(w + '/.spiceinit', 'w').write(D.SPICEINIT % 1); open(w + '/d.spice', 'w').write('\n'.join(L) + '\n'); twin.add_guess(d, w + '/d.spice'); p = subprocess.run(['ngspice', '-b', 'd.spice'], cwd=w, capture_output=True, text=True); A = np.loadtxt(w + '/a.txt', skiprows=1)
     t, v, k = A[:, 0] * 1e9 - 200, A[:, 1], 2 * A[:, 2]; r = []
     for q in (v, k):
         e = (q - np.where(t < 0, q[0], q[-1])) / LSB; m = t > 0; lo, hi = min(q[0], q[-1]), max(q[0], q[-1]); over = np.maximum(q - hi, lo - q) / LSB; r += [over[m].max(), np.trapezoid(e[m], t[m])]
