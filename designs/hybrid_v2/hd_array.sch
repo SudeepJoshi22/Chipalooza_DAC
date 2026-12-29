@@ -4,10 +4,10 @@ K {}
 V {}
 S {}
 E {}
-L 4 -1140 -860 4960 -860 {}
-L 4 4960 -860 4960 2880 {}
-L 4 -1140 2880 4960 2880 {}
-L 4 -1140 -860 -1140 2880 {}
+L 4 -1900 -1220 4960 -1220 {}
+L 4 4960 -1220 4960 2880 {}
+L 4 -1900 2880 4960 2880 {}
+L 4 -1900 -1220 -1900 2880 {}
 N 140 -140 2525 -140 {}
 C {devices/lab_pin.sym} 140 -140 0 0 {name=l1 sig_type=std_logic lab=avdd}
 N 285 -140 285 -80 {}
@@ -149,49 +149,49 @@ N 215 180 215 330 {}
 N 215 330 240 330 {}
 N 215 540 215 390 {}
 N 215 390 240 390 {}
-N 190 360 240 360 {}
+N 172 360 240 360 {}
 N 400 360 430 360 {}
 C {hd_ucell.sym} 640 360 0 0 {name=xU10}
 N 535 180 535 330 {}
 N 535 330 560 330 {}
 N 535 540 535 390 {}
 N 535 390 560 390 {}
-N 510 360 560 360 {}
+N 492 360 560 360 {}
 N 720 360 750 360 {}
 C {hd_ucell.sym} 960 360 0 0 {name=xU11}
 N 855 180 855 330 {}
 N 855 330 880 330 {}
 N 855 540 855 390 {}
 N 855 390 880 390 {}
-N 830 360 880 360 {}
+N 812 360 880 360 {}
 N 1040 360 1070 360 {}
 C {hd_ucell.sym} 1280 360 0 0 {name=xU12}
 N 1175 180 1175 330 {}
 N 1175 330 1200 330 {}
 N 1175 540 1175 390 {}
 N 1175 390 1200 390 {}
-N 1150 360 1200 360 {}
+N 1132 360 1200 360 {}
 N 1360 360 1390 360 {}
 C {hd_ucell.sym} 1600 360 0 0 {name=xU13}
 N 1495 180 1495 330 {}
 N 1495 330 1520 330 {}
 N 1495 540 1495 390 {}
 N 1495 390 1520 390 {}
-N 1470 360 1520 360 {}
+N 1452 360 1520 360 {}
 N 1680 360 1710 360 {}
 C {hd_ucell.sym} 1920 360 0 0 {name=xU14}
 N 1815 180 1815 330 {}
 N 1815 330 1840 330 {}
 N 1815 540 1815 390 {}
 N 1815 390 1840 390 {}
-N 1790 360 1840 360 {}
+N 1772 360 1840 360 {}
 N 2000 360 2030 360 {}
 C {hd_ucell.sym} 2240 360 0 0 {name=xU15}
 N 2135 180 2135 330 {}
 N 2135 330 2160 330 {}
 N 2135 540 2135 390 {}
 N 2135 390 2160 390 {}
-N 2110 360 2160 360 {}
+N 2092 360 2160 360 {}
 N 2320 360 2350 360 {}
 C {hd_ucell.sym} 2560 360 0 0 {name=xU16}
 N 2455 180 2455 330 {}
@@ -341,49 +341,49 @@ N 215 900 215 1050 {}
 N 215 1050 240 1050 {}
 N 215 1260 215 1110 {}
 N 215 1110 240 1110 {}
-N 190 1080 240 1080 {}
+N 172 1080 240 1080 {}
 N 400 1080 430 1080 {}
 C {hd_ucell.sym} 640 1080 0 0 {name=xU26}
 N 535 900 535 1050 {}
 N 535 1050 560 1050 {}
 N 535 1260 535 1110 {}
 N 535 1110 560 1110 {}
-N 510 1080 560 1080 {}
+N 492 1080 560 1080 {}
 N 720 1080 750 1080 {}
 C {hd_ucell.sym} 960 1080 0 0 {name=xU27}
 N 855 900 855 1050 {}
 N 855 1050 880 1050 {}
 N 855 1260 855 1110 {}
 N 855 1110 880 1110 {}
-N 830 1080 880 1080 {}
+N 812 1080 880 1080 {}
 N 1040 1080 1070 1080 {}
 C {hd_ucell.sym} 1280 1080 0 0 {name=xU28}
 N 1175 900 1175 1050 {}
 N 1175 1050 1200 1050 {}
 N 1175 1260 1175 1110 {}
 N 1175 1110 1200 1110 {}
-N 1150 1080 1200 1080 {}
+N 1132 1080 1200 1080 {}
 N 1360 1080 1390 1080 {}
 C {hd_ucell.sym} 1600 1080 0 0 {name=xU29}
 N 1495 900 1495 1050 {}
 N 1495 1050 1520 1050 {}
 N 1495 1260 1495 1110 {}
 N 1495 1110 1520 1110 {}
-N 1470 1080 1520 1080 {}
+N 1452 1080 1520 1080 {}
 N 1680 1080 1710 1080 {}
 C {hd_ucell.sym} 1920 1080 0 0 {name=xU30}
 N 1815 900 1815 1050 {}
 N 1815 1050 1840 1050 {}
 N 1815 1260 1815 1110 {}
 N 1815 1110 1840 1110 {}
-N 1790 1080 1840 1080 {}
+N 1772 1080 1840 1080 {}
 N 2000 1080 2030 1080 {}
 C {hd_ucell.sym} 2240 1080 0 0 {name=xU31}
 N 2135 900 2135 1050 {}
 N 2135 1050 2160 1050 {}
 N 2135 1260 2135 1110 {}
 N 2135 1110 2160 1110 {}
-N 2110 1080 2160 1080 {}
+N 2092 1080 2160 1080 {}
 N 2320 1080 2350 1080 {}
 C {hd_ucell.sym} 2560 1080 0 0 {name=xU32}
 N 2455 900 2455 1050 {}
@@ -533,49 +533,49 @@ N 215 1620 215 1770 {}
 N 215 1770 240 1770 {}
 N 215 1980 215 1830 {}
 N 215 1830 240 1830 {}
-N 190 1800 240 1800 {}
+N 172 1800 240 1800 {}
 N 400 1800 430 1800 {}
 C {hd_ucell.sym} 640 1800 0 0 {name=xU42}
 N 535 1620 535 1770 {}
 N 535 1770 560 1770 {}
 N 535 1980 535 1830 {}
 N 535 1830 560 1830 {}
-N 510 1800 560 1800 {}
+N 492 1800 560 1800 {}
 N 720 1800 750 1800 {}
 C {hd_ucell.sym} 960 1800 0 0 {name=xU43}
 N 855 1620 855 1770 {}
 N 855 1770 880 1770 {}
 N 855 1980 855 1830 {}
 N 855 1830 880 1830 {}
-N 830 1800 880 1800 {}
+N 812 1800 880 1800 {}
 N 1040 1800 1070 1800 {}
 C {hd_ucell.sym} 1280 1800 0 0 {name=xU44}
 N 1175 1620 1175 1770 {}
 N 1175 1770 1200 1770 {}
 N 1175 1980 1175 1830 {}
 N 1175 1830 1200 1830 {}
-N 1150 1800 1200 1800 {}
+N 1132 1800 1200 1800 {}
 N 1360 1800 1390 1800 {}
 C {hd_ucell.sym} 1600 1800 0 0 {name=xU45}
 N 1495 1620 1495 1770 {}
 N 1495 1770 1520 1770 {}
 N 1495 1980 1495 1830 {}
 N 1495 1830 1520 1830 {}
-N 1470 1800 1520 1800 {}
+N 1452 1800 1520 1800 {}
 N 1680 1800 1710 1800 {}
 C {hd_ucell.sym} 1920 1800 0 0 {name=xU46}
 N 1815 1620 1815 1770 {}
 N 1815 1770 1840 1770 {}
 N 1815 1980 1815 1830 {}
 N 1815 1830 1840 1830 {}
-N 1790 1800 1840 1800 {}
+N 1772 1800 1840 1800 {}
 N 2000 1800 2030 1800 {}
 C {hd_ucell.sym} 2240 1800 0 0 {name=xU47}
 N 2135 1620 2135 1770 {}
 N 2135 1770 2160 1770 {}
 N 2135 1980 2135 1830 {}
 N 2135 1830 2160 1830 {}
-N 2110 1800 2160 1800 {}
+N 2092 1800 2160 1800 {}
 N 2320 1800 2350 1800 {}
 C {hd_ucell.sym} 2560 1800 0 0 {name=xU48}
 N 2455 1620 2455 1770 {}
@@ -721,49 +721,49 @@ N 215 2340 215 2490 {}
 N 215 2490 240 2490 {}
 N 215 2700 215 2550 {}
 N 215 2550 240 2550 {}
-N 190 2520 240 2520 {}
+N 172 2520 240 2520 {}
 N 400 2520 430 2520 {}
 C {hd_ucell.sym} 640 2520 0 0 {name=xU58}
 N 535 2340 535 2490 {}
 N 535 2490 560 2490 {}
 N 535 2700 535 2550 {}
 N 535 2550 560 2550 {}
-N 510 2520 560 2520 {}
+N 492 2520 560 2520 {}
 N 720 2520 750 2520 {}
 C {hd_ucell.sym} 960 2520 0 0 {name=xU59}
 N 855 2340 855 2490 {}
 N 855 2490 880 2490 {}
 N 855 2700 855 2550 {}
 N 855 2550 880 2550 {}
-N 830 2520 880 2520 {}
+N 812 2520 880 2520 {}
 N 1040 2520 1070 2520 {}
 C {hd_ucell.sym} 1280 2520 0 0 {name=xU60}
 N 1175 2340 1175 2490 {}
 N 1175 2490 1200 2490 {}
 N 1175 2700 1175 2550 {}
 N 1175 2550 1200 2550 {}
-N 1150 2520 1200 2520 {}
+N 1132 2520 1200 2520 {}
 N 1360 2520 1390 2520 {}
 C {hd_ucell.sym} 1600 2520 0 0 {name=xU61}
 N 1495 2340 1495 2490 {}
 N 1495 2490 1520 2490 {}
 N 1495 2700 1495 2550 {}
 N 1495 2550 1520 2550 {}
-N 1470 2520 1520 2520 {}
+N 1452 2520 1520 2520 {}
 N 1680 2520 1710 2520 {}
 C {hd_ucell.sym} 1920 2520 0 0 {name=xU62}
 N 1815 2340 1815 2490 {}
 N 1815 2490 1840 2490 {}
 N 1815 2700 1815 2550 {}
 N 1815 2550 1840 2550 {}
-N 1790 2520 1840 2520 {}
+N 1772 2520 1840 2520 {}
 N 2000 2520 2030 2520 {}
 C {hd_ucell.sym} 2240 2520 0 0 {name=xU63}
 N 2135 2340 2135 2490 {}
 N 2135 2490 2160 2490 {}
 N 2135 2700 2135 2550 {}
 N 2135 2550 2160 2550 {}
-N 2110 2520 2160 2520 {}
+N 2092 2520 2160 2520 {}
 N 2320 2520 2350 2520 {}
 C {hd_dec3.sym} -760 1260 0 0 {name=xR}
 N 140 -180 2455 -180 {}
@@ -799,44 +799,107 @@ N -550 2340 2455 2340 {}
 C {devices/lab_wire.sym} -300 2340 0 0 {name=l41 sig_type=std_logic lab=r7}
 C {hd_dec3.sym} -760 -520 2 1 {name=xK}
 N -660 -400 190 -400 {}
-N 190 -400 190 2520 {}
+N 190 -400 190 2160 {}
 C {devices/lab_wire.sym} 190 -300 0 0 {name=l42 sig_type=std_logic lab=c1}
+N 172 -240 172 2520 {}
+C {devices/lab_pin.sym} 172 -240 0 0 {name=l43 sig_type=std_logic lab=cb7}
+C {sky130_stdcells/inv_2.sym} 320 -760 0 0 {name=xIC1 VGND=avss VNB=avss VPB=avdd VPWR=avdd prefix=sky130_fd_sc_hvl__}
+C {devices/lab_pin.sym} 280 -760 0 0 {name=l44 sig_type=std_logic lab=c1}
+C {devices/lab_pin.sym} 360 -760 0 1 {name=l45 sig_type=std_logic lab=cb1}
 N -660 -440 510 -440 {}
-N 510 -440 510 2520 {}
-C {devices/lab_wire.sym} 510 -300 0 0 {name=l43 sig_type=std_logic lab=c2}
+N 510 -440 510 2160 {}
+C {devices/lab_wire.sym} 510 -300 0 0 {name=l46 sig_type=std_logic lab=c2}
+N 492 -240 492 2520 {}
+C {devices/lab_pin.sym} 492 -240 0 0 {name=l47 sig_type=std_logic lab=cb6}
+C {sky130_stdcells/inv_2.sym} 640 -760 0 0 {name=xIC2 VGND=avss VNB=avss VPB=avdd VPWR=avdd prefix=sky130_fd_sc_hvl__}
+C {devices/lab_pin.sym} 600 -760 0 0 {name=l48 sig_type=std_logic lab=c2}
+C {devices/lab_pin.sym} 680 -760 0 1 {name=l49 sig_type=std_logic lab=cb2}
 N -660 -480 830 -480 {}
-N 830 -480 830 2520 {}
-C {devices/lab_wire.sym} 830 -300 0 0 {name=l44 sig_type=std_logic lab=c3}
+N 830 -480 830 2160 {}
+C {devices/lab_wire.sym} 830 -300 0 0 {name=l50 sig_type=std_logic lab=c3}
+N 812 -240 812 2520 {}
+C {devices/lab_pin.sym} 812 -240 0 0 {name=l51 sig_type=std_logic lab=cb5}
+C {sky130_stdcells/inv_2.sym} 960 -760 0 0 {name=xIC3 VGND=avss VNB=avss VPB=avdd VPWR=avdd prefix=sky130_fd_sc_hvl__}
+C {devices/lab_pin.sym} 920 -760 0 0 {name=l52 sig_type=std_logic lab=c3}
+C {devices/lab_pin.sym} 1000 -760 0 1 {name=l53 sig_type=std_logic lab=cb3}
 N -660 -520 1150 -520 {}
-N 1150 -520 1150 2520 {}
-C {devices/lab_wire.sym} 1150 -300 0 0 {name=l45 sig_type=std_logic lab=c4}
+N 1150 -520 1150 2160 {}
+C {devices/lab_wire.sym} 1150 -300 0 0 {name=l54 sig_type=std_logic lab=c4}
+N 1132 -240 1132 2520 {}
+C {devices/lab_pin.sym} 1132 -240 0 0 {name=l55 sig_type=std_logic lab=cb4}
+C {sky130_stdcells/inv_2.sym} 1280 -760 0 0 {name=xIC4 VGND=avss VNB=avss VPB=avdd VPWR=avdd prefix=sky130_fd_sc_hvl__}
+C {devices/lab_pin.sym} 1240 -760 0 0 {name=l56 sig_type=std_logic lab=c4}
+C {devices/lab_pin.sym} 1320 -760 0 1 {name=l57 sig_type=std_logic lab=cb4}
 N -660 -560 1470 -560 {}
-N 1470 -560 1470 2520 {}
-C {devices/lab_wire.sym} 1470 -300 0 0 {name=l46 sig_type=std_logic lab=c5}
+N 1470 -560 1470 2160 {}
+C {devices/lab_wire.sym} 1470 -300 0 0 {name=l58 sig_type=std_logic lab=c5}
+N 1452 -240 1452 2520 {}
+C {devices/lab_pin.sym} 1452 -240 0 0 {name=l59 sig_type=std_logic lab=cb3}
+C {sky130_stdcells/inv_2.sym} 1600 -760 0 0 {name=xIC5 VGND=avss VNB=avss VPB=avdd VPWR=avdd prefix=sky130_fd_sc_hvl__}
+C {devices/lab_pin.sym} 1560 -760 0 0 {name=l60 sig_type=std_logic lab=c5}
+C {devices/lab_pin.sym} 1640 -760 0 1 {name=l61 sig_type=std_logic lab=cb5}
 N -660 -600 1790 -600 {}
-N 1790 -600 1790 2520 {}
-C {devices/lab_wire.sym} 1790 -300 0 0 {name=l47 sig_type=std_logic lab=c6}
+N 1790 -600 1790 2160 {}
+C {devices/lab_wire.sym} 1790 -300 0 0 {name=l62 sig_type=std_logic lab=c6}
+N 1772 -240 1772 2520 {}
+C {devices/lab_pin.sym} 1772 -240 0 0 {name=l63 sig_type=std_logic lab=cb2}
+C {sky130_stdcells/inv_2.sym} 1920 -760 0 0 {name=xIC6 VGND=avss VNB=avss VPB=avdd VPWR=avdd prefix=sky130_fd_sc_hvl__}
+C {devices/lab_pin.sym} 1880 -760 0 0 {name=l64 sig_type=std_logic lab=c6}
+C {devices/lab_pin.sym} 1960 -760 0 1 {name=l65 sig_type=std_logic lab=cb6}
 N -660 -640 2110 -640 {}
-N 2110 -640 2110 2520 {}
-C {devices/lab_wire.sym} 2110 -300 0 0 {name=l48 sig_type=std_logic lab=c7}
+N 2110 -640 2110 2160 {}
+C {devices/lab_wire.sym} 2110 -300 0 0 {name=l66 sig_type=std_logic lab=c7}
+N 2092 -240 2092 2520 {}
+C {devices/lab_pin.sym} 2092 -240 0 0 {name=l67 sig_type=std_logic lab=cb1}
+C {sky130_stdcells/inv_2.sym} 2240 -760 0 0 {name=xIC7 VGND=avss VNB=avss VPB=avdd VPWR=avdd prefix=sky130_fd_sc_hvl__}
+C {devices/lab_pin.sym} 2200 -760 0 0 {name=l68 sig_type=std_logic lab=c7}
+C {devices/lab_pin.sym} 2280 -760 0 1 {name=l69 sig_type=std_logic lab=cb7}
 N 2430 -260 2430 2160 {}
-C {devices/lab_pin.sym} 2430 -260 0 1 {name=l49 sig_type=std_logic lab=avss}
+C {devices/lab_pin.sym} 2430 -260 0 1 {name=l70 sig_type=std_logic lab=avss}
 N -980 1220 -860 1220 {}
 C {devices/ipin.sym} -980 1220 0 0 {name=p1 lab=b11}
 N -980 1260 -860 1260 {}
 C {devices/ipin.sym} -980 1260 0 0 {name=p2 lab=b10}
 N -980 1300 -860 1300 {}
 C {devices/ipin.sym} -980 1300 0 0 {name=p3 lab=b9}
-C {devices/lab_pin.sym} -760 1090 0 1 {name=l50 sig_type=std_logic lab=avdd}
-C {devices/lab_pin.sym} -760 1430 0 1 {name=l51 sig_type=std_logic lab=avss}
-N -980 -480 -860 -480 {}
-C {devices/ipin.sym} -980 -480 0 0 {name=p4 lab=b8}
-N -980 -520 -860 -520 {}
-C {devices/ipin.sym} -980 -520 0 0 {name=p5 lab=b7}
-N -980 -560 -860 -560 {}
-C {devices/ipin.sym} -980 -560 0 0 {name=p6 lab=b6}
-C {devices/lab_pin.sym} -760 -350 0 1 {name=l52 sig_type=std_logic lab=avdd}
-C {devices/lab_pin.sym} -760 -690 0 1 {name=l53 sig_type=std_logic lab=avss}
+C {devices/lab_pin.sym} -760 1090 0 1 {name=l71 sig_type=std_logic lab=avdd}
+C {devices/lab_pin.sym} -760 1430 0 1 {name=l72 sig_type=std_logic lab=avss}
+C {devices/lab_pin.sym} -760 -350 0 1 {name=l73 sig_type=std_logic lab=avdd}
+C {devices/lab_pin.sym} -760 -690 0 1 {name=l74 sig_type=std_logic lab=avss}
+T {column code: XOR with the lowest row bit makes every second row count backwards} -1700 -1130 0 0 0.35 0.35 {}
+C {sky130_stdcells/xor2_1.sym} -1500 -1000 0 0 {name=xX0 VGND=avss VNB=avss VPB=avdd VPWR=avdd prefix=sky130_fd_sc_hvl__}
+C {hd_filt.sym} -1280 -1000 0 0 {name=xF0}
+N -1440 -1000 -1360 -1000 {}
+C {devices/lab_wire.sym} -1400 -1000 0 0 {name=l75 sig_type=std_logic lab=x0}
+N -1700 -1020 -1560 -1020 {}
+C {devices/ipin.sym} -1700 -1020 0 0 {name=p4 lab=b8}
+C {devices/lab_pin.sym} -1560 -980 0 0 {name=l76 sig_type=std_logic lab=b9}
+C {devices/lab_pin.sym} -1280 -1060 0 1 {name=l77 sig_type=std_logic lab=avdd}
+C {devices/lab_pin.sym} -1280 -940 0 1 {name=l78 sig_type=std_logic lab=avss}
+C {devices/lab_pin.sym} -1200 -1000 0 1 {name=l79 sig_type=std_logic lab=k0}
+C {devices/lab_pin.sym} -860 -480 0 0 {name=l80 sig_type=std_logic lab=k0}
+C {sky130_stdcells/xor2_1.sym} -1500 -870 0 0 {name=xX1 VGND=avss VNB=avss VPB=avdd VPWR=avdd prefix=sky130_fd_sc_hvl__}
+C {hd_filt.sym} -1280 -870 0 0 {name=xF1}
+N -1440 -870 -1360 -870 {}
+C {devices/lab_wire.sym} -1400 -870 0 0 {name=l81 sig_type=std_logic lab=x1}
+N -1700 -890 -1560 -890 {}
+C {devices/ipin.sym} -1700 -890 0 0 {name=p5 lab=b7}
+C {devices/lab_pin.sym} -1560 -850 0 0 {name=l82 sig_type=std_logic lab=b9}
+C {devices/lab_pin.sym} -1280 -930 0 1 {name=l83 sig_type=std_logic lab=avdd}
+C {devices/lab_pin.sym} -1280 -810 0 1 {name=l84 sig_type=std_logic lab=avss}
+C {devices/lab_pin.sym} -1200 -870 0 1 {name=l85 sig_type=std_logic lab=k1}
+C {devices/lab_pin.sym} -860 -520 0 0 {name=l86 sig_type=std_logic lab=k1}
+C {sky130_stdcells/xor2_1.sym} -1500 -740 0 0 {name=xX2 VGND=avss VNB=avss VPB=avdd VPWR=avdd prefix=sky130_fd_sc_hvl__}
+C {hd_filt.sym} -1280 -740 0 0 {name=xF2}
+N -1440 -740 -1360 -740 {}
+C {devices/lab_wire.sym} -1400 -740 0 0 {name=l87 sig_type=std_logic lab=x2}
+N -1700 -760 -1560 -760 {}
+C {devices/ipin.sym} -1700 -760 0 0 {name=p6 lab=b6}
+C {devices/lab_pin.sym} -1560 -720 0 0 {name=l88 sig_type=std_logic lab=b9}
+C {devices/lab_pin.sym} -1280 -800 0 1 {name=l89 sig_type=std_logic lab=avdd}
+C {devices/lab_pin.sym} -1280 -680 0 1 {name=l90 sig_type=std_logic lab=avss}
+C {devices/lab_pin.sym} -1200 -740 0 1 {name=l91 sig_type=std_logic lab=k2}
+C {devices/lab_pin.sym} -860 -560 0 0 {name=l92 sig_type=std_logic lab=k2}
 N 430 0 430 2780 {}
 N 750 0 750 2780 {}
 N 1070 0 1070 2780 {}
@@ -849,95 +912,130 @@ N 430 2780 2780 2780 {}
 N 2780 2780 2780 20 {}
 N 2780 20 4800 20 {}
 C {devices/opin.sym} 4800 20 0 0 {name=p7 lab=core}
-C {devices/lab_wire.sym} 2840 20 0 0 {name=l54 sig_type=std_logic lab=core}
-C {r2r4.sym} 4320 1000 0 0 {name=xLAD}
-C {devices/lab_pin.sym} 4320 1180 0 1 {name=l55 sig_type=std_logic lab=avss}
-N 3800 20 3800 880 {}
-N 3800 880 4200 880 {}
-C {cs_cell.sym} 3500 200 0 0 {name=xB5 nu=2}
-N 3260 170 3400 170 {}
-C {devices/ipin.sym} 3260 170 0 0 {name=p8 lab=b5b}
-N 3260 230 3400 230 {}
-C {devices/ipin.sym} 3260 230 0 0 {name=p9 lab=b5}
-C {devices/lab_pin.sym} 3450 110 0 0 {name=l56 sig_type=std_logic lab=avdd}
-N 3500 110 3500 80 {}
-C {devices/lab_pin.sym} 3500 80 0 1 {name=l57 sig_type=std_logic lab=vbp}
-C {devices/lab_pin.sym} 3550 110 0 1 {name=l58 sig_type=std_logic lab=vcp}
-C {devices/lab_pin.sym} 3600 230 0 1 {name=l59 sig_type=std_logic lab=avss}
-N 3600 170 3800 170 {}
-C {cs_cell.sym} 3500 500 0 0 {name=xB4 nu=1}
-N 3260 470 3400 470 {}
-C {devices/ipin.sym} 3260 470 0 0 {name=p10 lab=b4b}
-N 3260 530 3400 530 {}
-C {devices/ipin.sym} 3260 530 0 0 {name=p11 lab=b4}
-C {devices/lab_pin.sym} 3450 410 0 0 {name=l60 sig_type=std_logic lab=avdd}
-N 3500 410 3500 380 {}
-C {devices/lab_pin.sym} 3500 380 0 1 {name=l61 sig_type=std_logic lab=vbp}
-C {devices/lab_pin.sym} 3550 410 0 1 {name=l62 sig_type=std_logic lab=vcp}
-C {devices/lab_pin.sym} 3600 530 0 1 {name=l63 sig_type=std_logic lab=avss}
-N 3600 470 3800 470 {}
-C {cs_cell.sym} 3500 800 0 0 {name=xB3 nu=1}
-N 3260 770 3400 770 {}
-C {devices/ipin.sym} 3260 770 0 0 {name=p12 lab=b3b}
-N 3260 830 3400 830 {}
-C {devices/ipin.sym} 3260 830 0 0 {name=p13 lab=b3}
-C {devices/lab_pin.sym} 3450 710 0 0 {name=l64 sig_type=std_logic lab=avdd}
-N 3500 710 3500 680 {}
-C {devices/lab_pin.sym} 3500 680 0 1 {name=l65 sig_type=std_logic lab=vbp}
-C {devices/lab_pin.sym} 3550 710 0 1 {name=l66 sig_type=std_logic lab=vcp}
-C {devices/lab_pin.sym} 3600 830 0 1 {name=l67 sig_type=std_logic lab=avss}
-N 3600 770 3860 770 {}
-N 3860 770 3860 940 {}
-N 3860 940 4200 940 {}
-C {cs_cell.sym} 3500 1100 0 0 {name=xB2 nu=1}
-N 3260 1070 3400 1070 {}
-C {devices/ipin.sym} 3260 1070 0 0 {name=p14 lab=b2b}
-N 3260 1130 3400 1130 {}
-C {devices/ipin.sym} 3260 1130 0 0 {name=p15 lab=b2}
-C {devices/lab_pin.sym} 3450 1010 0 0 {name=l68 sig_type=std_logic lab=avdd}
-N 3500 1010 3500 980 {}
-C {devices/lab_pin.sym} 3500 980 0 1 {name=l69 sig_type=std_logic lab=vbp}
-C {devices/lab_pin.sym} 3550 1010 0 1 {name=l70 sig_type=std_logic lab=vcp}
-C {devices/lab_pin.sym} 3600 1130 0 1 {name=l71 sig_type=std_logic lab=avss}
-N 3600 1070 3920 1070 {}
-N 3920 1070 3920 1000 {}
-N 3920 1000 4200 1000 {}
-C {cs_cell.sym} 3500 1400 0 0 {name=xB1 nu=1}
-N 3260 1370 3400 1370 {}
-C {devices/ipin.sym} 3260 1370 0 0 {name=p16 lab=b1b}
-N 3260 1430 3400 1430 {}
-C {devices/ipin.sym} 3260 1430 0 0 {name=p17 lab=b1}
-C {devices/lab_pin.sym} 3450 1310 0 0 {name=l72 sig_type=std_logic lab=avdd}
-N 3500 1310 3500 1280 {}
-C {devices/lab_pin.sym} 3500 1280 0 1 {name=l73 sig_type=std_logic lab=vbp}
-C {devices/lab_pin.sym} 3550 1310 0 1 {name=l74 sig_type=std_logic lab=vcp}
-C {devices/lab_pin.sym} 3600 1430 0 1 {name=l75 sig_type=std_logic lab=avss}
-N 3600 1370 3980 1370 {}
-N 3980 1370 3980 1060 {}
-N 3980 1060 4200 1060 {}
-C {cs_cell.sym} 3500 1700 0 0 {name=xB0 nu=1}
-N 3260 1670 3400 1670 {}
-C {devices/ipin.sym} 3260 1670 0 0 {name=p18 lab=b0b}
-N 3260 1730 3400 1730 {}
-C {devices/ipin.sym} 3260 1730 0 0 {name=p19 lab=b0}
-C {devices/lab_pin.sym} 3450 1610 0 0 {name=l76 sig_type=std_logic lab=avdd}
-N 3500 1610 3500 1580 {}
-C {devices/lab_pin.sym} 3500 1580 0 1 {name=l77 sig_type=std_logic lab=vbp}
-C {devices/lab_pin.sym} 3550 1610 0 1 {name=l78 sig_type=std_logic lab=vcp}
-C {devices/lab_pin.sym} 3600 1730 0 1 {name=l79 sig_type=std_logic lab=avss}
-N 3600 1670 4040 1670 {}
-N 4040 1670 4040 1120 {}
-N 4040 1120 4200 1120 {}
-C {devices/iopin.sym} -980 1700 0 1 {name=p20 lab=avdd}
-C {devices/iopin.sym} -980 1740 0 1 {name=p21 lab=avss}
-C {devices/ipin.sym} -980 1780 0 0 {name=p22 lab=vbp}
-C {devices/ipin.sym} -980 1820 0 0 {name=p23 lab=vcp}
+C {devices/lab_wire.sym} 2840 20 0 0 {name=l93 sig_type=std_logic lab=core}
+C {r2r4.sym} 4420 1000 0 0 {name=xLAD}
+C {devices/lab_pin.sym} 4420 1180 0 1 {name=l94 sig_type=std_logic lab=avss}
+N 3950 20 3950 880 {}
+N 3950 880 4300 880 {}
+C {cs_cell.sym} 3650 200 0 0 {name=xB5 nu=2}
+C {hd_bdrv.sym} 3350 200 0 0 {name=xD5}
+N 3130 200 3260 200 {}
+C {devices/ipin.sym} 3130 200 0 0 {name=p8 lab=b5}
+C {devices/lab_pin.sym} 3350 130 0 1 {name=l95 sig_type=std_logic lab=avdd}
+C {devices/lab_pin.sym} 3350 270 0 1 {name=l96 sig_type=std_logic lab=avss}
+N 3440 170 3550 170 {}
+C {devices/lab_wire.sym} 3480 170 0 0 {name=l97 sig_type=std_logic lab=s5}
+N 3440 230 3550 230 {}
+C {devices/lab_wire.sym} 3480 230 0 0 {name=l98 sig_type=std_logic lab=s5b}
+C {devices/lab_pin.sym} 3600 110 0 0 {name=l99 sig_type=std_logic lab=avdd}
+N 3650 110 3650 80 {}
+C {devices/lab_pin.sym} 3650 80 0 1 {name=l100 sig_type=std_logic lab=vbp}
+C {devices/lab_pin.sym} 3700 110 0 1 {name=l101 sig_type=std_logic lab=vcp}
+C {devices/lab_pin.sym} 3750 230 0 1 {name=l102 sig_type=std_logic lab=avss}
+N 3750 170 3950 170 {}
+C {cs_cell.sym} 3650 500 0 0 {name=xB4 nu=1}
+C {hd_bdrv.sym} 3350 500 0 0 {name=xD4}
+N 3130 500 3260 500 {}
+C {devices/ipin.sym} 3130 500 0 0 {name=p9 lab=b4}
+C {devices/lab_pin.sym} 3350 430 0 1 {name=l103 sig_type=std_logic lab=avdd}
+C {devices/lab_pin.sym} 3350 570 0 1 {name=l104 sig_type=std_logic lab=avss}
+N 3440 470 3550 470 {}
+C {devices/lab_wire.sym} 3480 470 0 0 {name=l105 sig_type=std_logic lab=s4}
+N 3440 530 3550 530 {}
+C {devices/lab_wire.sym} 3480 530 0 0 {name=l106 sig_type=std_logic lab=s4b}
+C {devices/lab_pin.sym} 3600 410 0 0 {name=l107 sig_type=std_logic lab=avdd}
+N 3650 410 3650 380 {}
+C {devices/lab_pin.sym} 3650 380 0 1 {name=l108 sig_type=std_logic lab=vbp}
+C {devices/lab_pin.sym} 3700 410 0 1 {name=l109 sig_type=std_logic lab=vcp}
+C {devices/lab_pin.sym} 3750 530 0 1 {name=l110 sig_type=std_logic lab=avss}
+N 3750 470 3950 470 {}
+C {cs_cell.sym} 3650 800 0 0 {name=xB3 nu=1}
+C {hd_bdrv.sym} 3350 800 0 0 {name=xD3}
+N 3130 800 3260 800 {}
+C {devices/ipin.sym} 3130 800 0 0 {name=p10 lab=b3}
+C {devices/lab_pin.sym} 3350 730 0 1 {name=l111 sig_type=std_logic lab=avdd}
+C {devices/lab_pin.sym} 3350 870 0 1 {name=l112 sig_type=std_logic lab=avss}
+N 3440 770 3550 770 {}
+C {devices/lab_wire.sym} 3480 770 0 0 {name=l113 sig_type=std_logic lab=s3}
+N 3440 830 3550 830 {}
+C {devices/lab_wire.sym} 3480 830 0 0 {name=l114 sig_type=std_logic lab=s3b}
+C {devices/lab_pin.sym} 3600 710 0 0 {name=l115 sig_type=std_logic lab=avdd}
+N 3650 710 3650 680 {}
+C {devices/lab_pin.sym} 3650 680 0 1 {name=l116 sig_type=std_logic lab=vbp}
+C {devices/lab_pin.sym} 3700 710 0 1 {name=l117 sig_type=std_logic lab=vcp}
+C {devices/lab_pin.sym} 3750 830 0 1 {name=l118 sig_type=std_logic lab=avss}
+N 3750 770 4010 770 {}
+N 4010 770 4010 940 {}
+N 4010 940 4300 940 {}
+C {cs_cell.sym} 3650 1100 0 0 {name=xB2 nu=1}
+C {hd_bdrv.sym} 3350 1100 0 0 {name=xD2}
+N 3130 1100 3260 1100 {}
+C {devices/ipin.sym} 3130 1100 0 0 {name=p11 lab=b2}
+C {devices/lab_pin.sym} 3350 1030 0 1 {name=l119 sig_type=std_logic lab=avdd}
+C {devices/lab_pin.sym} 3350 1170 0 1 {name=l120 sig_type=std_logic lab=avss}
+N 3440 1070 3550 1070 {}
+C {devices/lab_wire.sym} 3480 1070 0 0 {name=l121 sig_type=std_logic lab=s2}
+N 3440 1130 3550 1130 {}
+C {devices/lab_wire.sym} 3480 1130 0 0 {name=l122 sig_type=std_logic lab=s2b}
+C {devices/lab_pin.sym} 3600 1010 0 0 {name=l123 sig_type=std_logic lab=avdd}
+N 3650 1010 3650 980 {}
+C {devices/lab_pin.sym} 3650 980 0 1 {name=l124 sig_type=std_logic lab=vbp}
+C {devices/lab_pin.sym} 3700 1010 0 1 {name=l125 sig_type=std_logic lab=vcp}
+C {devices/lab_pin.sym} 3750 1130 0 1 {name=l126 sig_type=std_logic lab=avss}
+N 3750 1070 4070 1070 {}
+N 4070 1070 4070 1000 {}
+N 4070 1000 4300 1000 {}
+C {cs_cell.sym} 3650 1400 0 0 {name=xB1 nu=1}
+C {hd_bdrv.sym} 3350 1400 0 0 {name=xD1}
+N 3130 1400 3260 1400 {}
+C {devices/ipin.sym} 3130 1400 0 0 {name=p12 lab=b1}
+C {devices/lab_pin.sym} 3350 1330 0 1 {name=l127 sig_type=std_logic lab=avdd}
+C {devices/lab_pin.sym} 3350 1470 0 1 {name=l128 sig_type=std_logic lab=avss}
+N 3440 1370 3550 1370 {}
+C {devices/lab_wire.sym} 3480 1370 0 0 {name=l129 sig_type=std_logic lab=s1}
+N 3440 1430 3550 1430 {}
+C {devices/lab_wire.sym} 3480 1430 0 0 {name=l130 sig_type=std_logic lab=s1b}
+C {devices/lab_pin.sym} 3600 1310 0 0 {name=l131 sig_type=std_logic lab=avdd}
+N 3650 1310 3650 1280 {}
+C {devices/lab_pin.sym} 3650 1280 0 1 {name=l132 sig_type=std_logic lab=vbp}
+C {devices/lab_pin.sym} 3700 1310 0 1 {name=l133 sig_type=std_logic lab=vcp}
+C {devices/lab_pin.sym} 3750 1430 0 1 {name=l134 sig_type=std_logic lab=avss}
+N 3750 1370 4130 1370 {}
+N 4130 1370 4130 1060 {}
+N 4130 1060 4300 1060 {}
+C {cs_cell.sym} 3650 1700 0 0 {name=xB0 nu=1}
+C {hd_bdrv.sym} 3350 1700 0 0 {name=xD0}
+N 3130 1700 3260 1700 {}
+C {devices/ipin.sym} 3130 1700 0 0 {name=p13 lab=b0}
+C {devices/lab_pin.sym} 3350 1630 0 1 {name=l135 sig_type=std_logic lab=avdd}
+C {devices/lab_pin.sym} 3350 1770 0 1 {name=l136 sig_type=std_logic lab=avss}
+N 3440 1670 3550 1670 {}
+C {devices/lab_wire.sym} 3480 1670 0 0 {name=l137 sig_type=std_logic lab=s0}
+N 3440 1730 3550 1730 {}
+C {devices/lab_wire.sym} 3480 1730 0 0 {name=l138 sig_type=std_logic lab=s0b}
+C {devices/lab_pin.sym} 3600 1610 0 0 {name=l139 sig_type=std_logic lab=avdd}
+N 3650 1610 3650 1580 {}
+C {devices/lab_pin.sym} 3650 1580 0 1 {name=l140 sig_type=std_logic lab=vbp}
+C {devices/lab_pin.sym} 3700 1610 0 1 {name=l141 sig_type=std_logic lab=vcp}
+C {devices/lab_pin.sym} 3750 1730 0 1 {name=l142 sig_type=std_logic lab=avss}
+N 3750 1670 4190 1670 {}
+N 4190 1670 4190 1120 {}
+N 4190 1120 4300 1120 {}
+C {devices/iopin.sym} -980 1700 0 1 {name=p14 lab=avdd}
+C {devices/iopin.sym} -980 1740 0 1 {name=p15 lab=avss}
+C {devices/ipin.sym} -980 1780 0 0 {name=p16 lab=vbp}
+C {devices/ipin.sym} -980 1820 0 0 {name=p17 lab=vcp}
 T {not used inside:} -980 1880 0 0 0.3 0.3 {}
-C {devices/ipin.sym} -980 1950 0 0 {name=p24 lab=b11b}
-C {devices/ipin.sym} -980 1990 0 0 {name=p25 lab=b10b}
-C {devices/ipin.sym} -980 2030 0 0 {name=p26 lab=b9b}
-C {devices/ipin.sym} -980 2070 0 0 {name=p27 lab=b8b}
-C {devices/ipin.sym} -980 2110 0 0 {name=p28 lab=b7b}
-C {devices/ipin.sym} -980 2150 0 0 {name=p29 lab=b6b}
-T {one more unary cell turns on every 64 codes; cells are only added, never swapped} -1120 -790 0 0 0.4 0.4 {}
-T {Current-cell array: 63 unary cells (d11..d6), binary cells (d5..d0), 4-bit R-2R ladder} -1120 -845 0 0 0.5 0.5 {}
+C {devices/ipin.sym} -980 1950 0 0 {name=p18 lab=b11b}
+C {devices/ipin.sym} -980 1990 0 0 {name=p19 lab=b10b}
+C {devices/ipin.sym} -980 2030 0 0 {name=p20 lab=b9b}
+C {devices/ipin.sym} -980 2070 0 0 {name=p21 lab=b8b}
+C {devices/ipin.sym} -980 2110 0 0 {name=p22 lab=b7b}
+C {devices/ipin.sym} -980 2150 0 0 {name=p23 lab=b6b}
+C {devices/ipin.sym} -980 2190 0 0 {name=p24 lab=b5b}
+C {devices/ipin.sym} -980 2230 0 0 {name=p25 lab=b4b}
+C {devices/ipin.sym} -980 2270 0 0 {name=p26 lab=b3b}
+C {devices/ipin.sym} -980 2310 0 0 {name=p27 lab=b2b}
+C {devices/ipin.sym} -980 2350 0 0 {name=p28 lab=b1b}
+C {devices/ipin.sym} -980 2390 0 0 {name=p29 lab=b0b}
+T {Current-cell array: 63 unary cells in snake order (d11..d6), binary cells (d5..d0), 4-bit R-2R ladder} -1880 -1205 0 0 0.5 0.5 {}
